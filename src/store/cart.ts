@@ -1,0 +1,108 @@
+"use client";
+
+import { create } from "zustand";
+import { createJSONStorage, persist } from "zustand/middleware";
+import type { OrderType } from "@/lib/types";
+
+export type CartLine = {
+  /** same item + variant + add-ons = same line */
+  key: string;
+  itemId: string;
+  variantId: string;
+  addOnIds: string[];
+  quantity: number;
+  notes: string;
+  // display snapshot (used if the item later disappears from the menu)
+  name: string;
+  variantLabel: string;
+  addOnNames: string[];
+  imageUrl: string | null;
+};
+
+type CartState = {
+  lines: CartLine[];
+  orderType: OrderType;
+  add: (line: Omit<CartLine, "key">) => void;
+  setQuantity: (key: string, quantity: number) => void;
+  remove: (key: string) => void;
+  clear: () => void;
+  setOrderType: (t: OrderType) => void;
+};
+
+export function lineKey(itemId: string, variantId: string, addOnIds: string[], notes: string) {
+  return [itemId, variantId, [...addOnIds].sort().join("+"), notes.trim().toLowerCase()].join("|");
+}
+
+export const useCart = create<CartState>()(
+  persist(
+    (set) => ({
+      lines: [],
+      orderType: "DELIVERY",
+      add: (line) =>
+        set((s) => {
+          const key = lineKey(line.itemId, line.variantId, line.addOnIds, line.notes);
+          const existing = s.lines.find((l) => l.key === key);
+          if (existing) {
+            return {
+              lines: s.lines.map((l) =>
+                l.key === key ? { ...l, quantity: Math.min(50, l.quantity + line.quantity) } : l,
+              ),
+            };
+          }
+          return { lines: [...s.lines, { ...line, key }] };
+        }),
+      setQuantity: (key, quantity) =>
+        set((s) => ({
+          lines:
+            quantity <= 0
+              ? s.lines.filter((l) => l.key !== key)
+              : s.lines.map((l) => (l.key === key ? { ...l, quantity: Math.min(50, quantity) } : l)),
+        })),
+      remove: (key) => set((s) => ({ lines: s.lines.filter((l) => l.key !== key) })),
+      clear: () => set({ lines: [] }),
+      setOrderType: (orderType) => set({ orderType }),
+    }),
+    {
+      name: "spices-cafe-cart",
+      version: 1,
+      storage: createJSONStorage(() => {
+        try {
+          return localStorage;
+        } catch {
+          // private mode / blocked storage: keep the cart in memory only
+          const mem = new Map<string, string>();
+          return {
+            getItem: (k: string) => mem.get(k) ?? null,
+            setItem: (k: string, v: string) => void mem.set(k, v),
+            removeItem: (k: string) => void mem.delete(k),
+          };
+        }
+      }),
+    },
+  ),
+);
+
+/** Non-persisted UI state: which item sheet is open, cart drawer, toasts. */
+type UiState = {
+  sheetItemId: string | null;
+  cartOpen: boolean;
+  toast: { id: number; text: string } | null;
+  bump: number;
+  openItem: (id: string) => void;
+  closeItem: () => void;
+  setCartOpen: (open: boolean) => void;
+  showToast: (text: string) => void;
+  bumpCart: () => void;
+};
+
+export const useUi = create<UiState>()((set) => ({
+  sheetItemId: null,
+  cartOpen: false,
+  toast: null,
+  bump: 0,
+  openItem: (id) => set({ sheetItemId: id }),
+  closeItem: () => set({ sheetItemId: null }),
+  setCartOpen: (cartOpen) => set({ cartOpen }),
+  showToast: (text) => set({ toast: { id: Date.now(), text } }),
+  bumpCart: () => set((s) => ({ bump: s.bump + 1 })),
+}));

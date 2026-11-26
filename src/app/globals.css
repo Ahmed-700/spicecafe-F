@@ -1,0 +1,235 @@
+@import "tailwindcss";
+
+/* ---------------------------------------------------------------------------
+   Spices Cafe design tokens, ported from the Google Stitch export
+   ("Spices Dark Neon"). Strict dark mode, like the Stitch screens.
+   --------------------------------------------------------------------------- */
+@theme {
+  /* surfaces */
+  --color-surface: #111317;
+  --color-surface-base: #0f1115;
+  --color-surface-card: #161a22;
+  --color-surface-elevated: #1e232e;
+  --color-surface-container: #1e2024;
+  --color-surface-container-high: #282a2e;
+  --color-surface-container-lowest: #0c0e12;
+
+  /* brand */
+  --color-primary: #ffb3ac;
+  --color-on-primary: #680008;
+  --color-primary-container: #ff544e;
+  --color-on-primary-container: #5c0006;
+  --color-chili-neon: #ff4545;
+  --color-chili-subtle: rgba(239, 56, 56, 0.12);
+  --color-mint-glow: #00d084;
+  --color-mint-subtle: rgba(16, 185, 129, 0.12);
+  --color-on-secondary-fixed: #002113;
+  --color-amber-flame: #f59e0b;
+  --color-amber-subtle: rgba(245, 158, 11, 0.14);
+  --color-error: #ffb4ab;
+
+  /* text */
+  --color-text-primary: #f9fafb;
+  --color-text-secondary: #9ca3af;
+  --color-text-muted: #6b7280;
+  --color-on-surface: #e2e2e8;
+
+  /* borders */
+  --color-border-subtle: rgba(255, 255, 255, 0.08);
+  --color-border-interactive: rgba(255, 255, 255, 0.16);
+
+  /* fonts (set by next/font in layout.tsx) */
+  --font-display: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-label: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  /* radii (Stitch tailwind config) */
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.75rem;
+  --radius-2xl: 1rem;
+
+  /* type scale */
+  --text-headline-2xl: 56px;
+  --text-headline-2xl--line-height: 64px;
+  --text-headline-2xl--letter-spacing: -0.03em;
+  --text-headline-2xl--font-weight: 800;
+  --text-headline-2xl-mobile: 36px;
+  --text-headline-2xl-mobile--line-height: 44px;
+  --text-headline-2xl-mobile--letter-spacing: -0.02em;
+  --text-headline-2xl-mobile--font-weight: 800;
+  --text-headline-xl: 40px;
+  --text-headline-xl--line-height: 48px;
+  --text-headline-xl--letter-spacing: -0.025em;
+  --text-headline-xl--font-weight: 700;
+  --text-headline-xl-mobile: 28px;
+  --text-headline-xl-mobile--line-height: 36px;
+  --text-headline-xl-mobile--letter-spacing: -0.02em;
+  --text-headline-xl-mobile--font-weight: 700;
+  --text-headline-lg: 28px;
+  --text-headline-lg--line-height: 36px;
+  --text-headline-lg--letter-spacing: -0.02em;
+  --text-headline-lg--font-weight: 700;
+  --text-headline-md: 22px;
+  --text-headline-md--line-height: 28px;
+  --text-headline-md--letter-spacing: -0.015em;
+  --text-headline-md--font-weight: 600;
+  --text-headline-sm: 18px;
+  --text-headline-sm--line-height: 24px;
+  --text-headline-sm--letter-spacing: -0.01em;
+  --text-headline-sm--font-weight: 600;
+  --text-body-lg: 16px;
+  --text-body-lg--line-height: 26px;
+  --text-body-md: 14px;
+  --text-body-md--line-height: 22px;
+  --text-body-sm: 12px;
+  --text-body-sm--line-height: 18px;
+  --text-label-lg: 14px;
+  --text-label-lg--line-height: 20px;
+  --text-label-lg--letter-spacing: 0.01em;
+  --text-label-lg--font-weight: 600;
+  --text-label-md: 12px;
+  --text-label-md--line-height: 16px;
+  --text-label-md--letter-spacing: 0.02em;
+  --text-label-md--font-weight: 600;
+  --text-label-sm: 11px;
+  --text-label-sm--line-height: 14px;
+  --text-label-sm--letter-spacing: 0.04em;
+  --text-label-sm--font-weight: 700;
+  --text-price: 20px;
+  --text-price--line-height: 24px;
+  --text-price--letter-spacing: -0.02em;
+  --text-price--font-weight: 700;
+}
+
+html {
+  color-scheme: dark;
+  background: var(--color-surface);
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background: var(--color-surface);
+  color: var(--color-on-surface);
+  font-family: var(--font-body);
+  overscroll-behavior-y: none;
+}
+
+/* hide scrollbars on horizontal pill rows / carousels, like Stitch */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* visible keyboard focus everywhere */
+:focus-visible {
+  outline: 2px solid var(--color-primary-container);
+  outline-offset: 2px;
+}
+
+/* placeholder food tile (used until real photos are uploaded) */
+.food-placeholder {
+  background:
+    radial-gradient(120% 90% at 20% 10%, rgba(239, 56, 56, 0.22), transparent 55%),
+    radial-gradient(120% 90% at 90% 100%, rgba(245, 158, 11, 0.18), transparent 55%),
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.025) 0 2px, transparent 2px 10px),
+    var(--color-surface-elevated);
+}
+
+/* ---------------------------------------------------------------------------
+   CSS-only motion (runs from first paint, no JavaScript needed)
+   --------------------------------------------------------------------------- */
+@keyframes rise-in {
+  from { transform: translateY(45%); }
+  to { transform: none; }
+}
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes hero-zoom {
+  from { transform: scale(1.1); }
+  to { transform: none; }
+}
+@keyframes reveal-up {
+  from { opacity: 0; transform: translateY(28px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes pop {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes roll {
+  from { opacity: 0; transform: translateY(60%); }
+  to { opacity: 1; transform: none; }
+}
+
+/* hero headline words: visible from the first frame (good for LCP), just slide up */
+.hero-word {
+  display: inline-block;
+  animation: rise-in 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+.fade-up {
+  animation: fade-up 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+.hero-zoom {
+  animation: hero-zoom 1.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.anim-pop {
+  animation: pop 0.18s ease-out both;
+}
+.anim-roll {
+  animation: roll 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* sections and cards fade + rise as they scroll into view */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      animation: reveal-up linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 45%;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* kitchen ticket / receipt printing (80 mm thermal printers) */
+@media print {
+  @page {
+    size: 80mm auto;
+    margin: 3mm;
+  }
+  html,
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+}
+.print-only {
+  display: none;
+}

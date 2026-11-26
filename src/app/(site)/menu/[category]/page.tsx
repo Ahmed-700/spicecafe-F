@@ -1,0 +1,61 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Icon } from "@/components/Icon";
+import { MenuBrowser } from "@/components/site/MenuBrowser";
+import { getMenu } from "@/lib/menu";
+
+export async function generateStaticParams() {
+  const menu = await getMenu();
+  // at least one param is required for a prerendered dynamic route
+  return menu.categories.length ? menu.categories.map((c) => ({ category: c.slug })) : [{ category: "burgers" }];
+}
+
+export async function generateMetadata({ params }: PageProps<"/menu/[category]">): Promise<Metadata> {
+  const { category } = await params;
+  const menu = await getMenu();
+  const c = menu.categories.find((x) => x.slug === category);
+  if (!c) return { title: "Menu" };
+  return {
+    title: c.name,
+    description: `${c.name} at Spices Cafe: ${c.items.map((i) => i.name).slice(0, 6).join(", ")}. Order online for delivery, take away or dine-in.`,
+    alternates: { canonical: `/menu/${c.slug}` },
+  };
+}
+
+export default async function CategoryPage({ params }: PageProps<"/menu/[category]">) {
+  const { category } = await params;
+  const menu = await getMenu();
+  const c = menu.categories.find((x) => x.slug === category);
+  if (!c) notFound();
+
+  return (
+    <>
+      <header className="mx-auto max-w-7xl px-4 pt-6 md:px-8">
+        <Link href="/menu" className="inline-flex min-h-11 items-center gap-1 font-label text-label-lg text-text-secondary hover:text-text-primary">
+          <Icon name="arrow_back" size={18} /> Full menu
+        </Link>
+        <h1 className="font-display text-headline-xl-mobile text-text-primary md:text-headline-xl">{c.name}</h1>
+        {c.subtitle && <p className="font-label text-label-md uppercase text-amber-flame">{c.subtitle}</p>}
+        {c.description && <p className="mt-1 max-w-3xl font-body text-body-md text-text-secondary">{c.description}</p>}
+      </header>
+      <MenuBrowser onlyCategorySlug={c.slug} />
+      <nav aria-label="Other categories" className="mx-auto mt-10 max-w-7xl px-4 md:px-8">
+        <h2 className="mb-3 font-label text-label-md uppercase text-text-secondary">More from the menu</h2>
+        <div className="flex flex-wrap gap-2">
+          {menu.categories
+            .filter((x) => x.slug !== c.slug)
+            .map((x) => (
+              <Link
+                key={x.id}
+                href={`/menu/${x.slug}`}
+                className="rounded-full bg-surface-elevated px-4 py-2 font-label text-label-md text-text-secondary hover:text-text-primary"
+              >
+                {x.name}
+              </Link>
+            ))}
+        </div>
+      </nav>
+    </>
+  );
+}

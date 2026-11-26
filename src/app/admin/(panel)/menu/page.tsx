@@ -1,0 +1,30 @@
+import Link from "next/link";
+import { MenuCatalog } from "@/components/admin/MenuCatalog";
+import { btnPrimary, PageHeader } from "@/components/admin/ui";
+import { Icon } from "@/components/Icon";
+import { getAdminMenu } from "@/lib/admin-data";
+import { requireStaff } from "@/lib/auth";
+
+export const metadata = { title: "Menu items" };
+
+export default async function AdminMenuPage() {
+  const staff = await requireStaff();
+  const categories = await getAdminMenu();
+  return (
+    <>
+      <PageHeader
+        crumb="Catalog"
+        title="Menu Items & Prices"
+        description="Mark items sold out, change prices and sizes, and upload photos. Changes show on the website straight away."
+        actions={
+          staff.role === "OWNER" ? (
+            <Link href="/admin/menu/new" className={btnPrimary}>
+              <Icon name="add_circle" size={20} /> Add new item
+            </Link>
+          ) : undefined
+        }
+      />
+      <MenuCatalog categories={categories} role={staff.role} />
+    </>
+  );
+}
