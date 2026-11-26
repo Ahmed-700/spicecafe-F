@@ -5,7 +5,7 @@ Next.js 16 (App Router, TypeScript) · Tailwind CSS 4 · Supabase (Postgres, Aut
 - **Customer site:** home, full menu with search and filters, item customisation (sizes, extras), cart, checkout (Delivery / Take Away / Dine-in, cash payment), live order tracking, WhatsApp ordering.
 - **Admin panel** (`/admin`): live orders with a sound alert, one-tap status updates, kitchen ticket and receipt printing (80 mm), menu, prices, photos, deals, add-ons, categories, cafe settings and opening hours, staff accounts, and a sales dashboard.
 
-The database, its security rules and the pricing logic live in [`../backend/supabase`](../backend/supabase).
+The database, its security rules and the pricing logic live in the separate **`spices-cafe-supabase`** repository (SQL files you run once in Supabase).
 
 ---
 
@@ -16,7 +16,7 @@ The database, its security rules and the pricing logic live in [`../backend/supa
 
 ## 2. Set up the database (one time)
 
-Follow [`../backend/README.md`](../backend/README.md):
+Follow the README in the **`spices-cafe-supabase`** repository:
 
 1. In the Supabase **SQL Editor**, run `01_schema.sql`, then `02_seed.sql` (the full menu).
 2. **Authentication → Users → Add user** (owner email + password, tick *Auto Confirm*), then run `03_create_owner.sql` with that email.
@@ -25,7 +25,7 @@ Follow [`../backend/README.md`](../backend/README.md):
 ## 3. Configure and run
 
 ```bash
-cd frontend
+cd spices-cafe-web
 npm install
 cp .env.example .env.local      # then fill in the 3 Supabase values
 npm run dev                     # http://localhost:3000   (admin: http://localhost:3000/admin)
@@ -64,7 +64,7 @@ Everything is done in the admin panel, with no code changes:
 
 ### Vercel (recommended)
 
-1. Push this repository to GitHub, then on [vercel.com](https://vercel.com): *Add New → Project*, and set **Root Directory = `frontend`**.
+1. Push this repository to GitHub, then on [vercel.com](https://vercel.com): *Add New → Project* → import it. The app is at the top of the repository, so leave **Root Directory** empty (`./`).
 2. Add the 4 environment variables from `.env.example` (`NEXT_PUBLIC_SITE_URL` = your real domain).
 3. Deploy, then add your domain under *Settings → Domains*.
 
@@ -73,7 +73,7 @@ The first build needs the database set up (step 2), because it reads the menu.
 ### Any Node server (VPS) with PM2
 
 ```bash
-cd frontend
+cd spices-cafe-web
 npm ci
 npm run build
 npx pm2 start "npm start -- -p 3000" --name spices-cafe

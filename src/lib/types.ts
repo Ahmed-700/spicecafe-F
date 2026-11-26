@@ -1,4 +1,4 @@
-// Shapes of the data the site works with (mirrors backend/supabase/01_schema.sql).
+// Shapes of the data the site works with (mirrors supabase/01_schema.sql in the spices-cafe-supabase repo).
 
 export type ItemType = "ITEM" | "DEAL";
 export type OrderType = "DELIVERY" | "TAKEAWAY" | "DINE_IN";
