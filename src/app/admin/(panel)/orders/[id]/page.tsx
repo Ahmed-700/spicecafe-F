@@ -10,8 +10,8 @@ import type { OrderStatus } from "@/lib/types";
 export const metadata = { title: "Order" };
 
 export default async function OrderDetailPage({ params }: PageProps<"/admin/orders/[id]">) {
-  await requireStaff();
-  const { id } = await params;
+  // Orders are never cached: status must always be live.
+  const [, { id }] = await Promise.all([requireStaff(), params]);
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const supabase = await createSessionClient();
 

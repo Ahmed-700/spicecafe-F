@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
-import { Suspense } from "react";
+import { Suspense, useState } from "react";
 import { Icon, type IconName } from "@/components/Icon";
 import type { StaffRole } from "@/lib/types";
 
@@ -18,42 +18,69 @@ const ITEMS: NavItem[] = [
   { href: "/admin/users", label: "Staff Accounts", icon: "group", owner: true },
 ];
 
-const active = (p: string | null, href: string) => p != null && (href === "/admin" ? p === "/admin" : p.startsWith(href));
+const matches = (p: string | null, href: string) => p != null && (href === "/admin" ? p === "/admin" : p.startsWith(href));
+
+/** Thin animated strip under a tab while its page is loading (only if it wasn't prefetched yet). */
+function PendingStrip() {
+  const { pending } = useLinkStatus();
+  return (
+    <span
+      aria-hidden
+      className={`pointer-events-none absolute inset-x-3 bottom-1 h-0.5 rounded-full bg-primary-container transition-opacity duration-150 ${
+        pending ? "animate-pulse opacity-100" : "opacity-0"
+      }`}
+    />
+  );
+}
 
 function Links({ role, pathname, layout }: { role: StaffRole; pathname: string | null; layout: "side" | "top" }) {
   const items = ITEMS.filter((i) => !i.owner || role === "OWNER");
+  // Highlight the clicked tab immediately, before the new page has arrived.
+  const [clicked, setClicked] = useState<{ href: string; from: string | null } | null>(null);
+  const isActive = (href: string) =>
+    clicked && clicked.from === pathname ? clicked.href === href : matches(pathname, href);
+
   if (layout === "top") {
     return (
       <nav aria-label="Admin" className="no-scrollbar flex gap-1 overflow-x-auto px-3 pb-2 lg:hidden">
-        {items.map((i) => (
-          <Link
-            key={i.href}
-            href={i.href}
-            aria-current={active(pathname, i.href) ? "page" : undefined}
-            className={`flex min-h-10 shrink-0 items-center gap-1.5 rounded-lg px-3 font-label text-label-md ${
-              active(pathname, i.href) ? "bg-chili-subtle text-primary-container" : "text-text-secondary"
-            }`}
-          >
-            <Icon name={i.icon} size={18} /> {i.label}
-          </Link>
-        ))}
+        {items.map((i) => {
+          const on = isActive(i.href);
+          return (
+            <Link
+              key={i.href}
+              href={i.href}
+              prefetch={true}
+              onClick={() => setClicked({ href: i.href, from: pathname })}
+              aria-current={matches(pathname, i.href) ? "page" : undefined}
+              className={`relative flex min-h-10 shrink-0 items-center gap-1.5 rounded-lg px-3 font-label text-label-md transition-colors ${
+                on ? "bg-chili-subtle text-primary-container" : "text-text-secondary"
+              }`}
+            >
+              <Icon name={i.icon} size={18} /> {i.label}
+              <PendingStrip />
+            </Link>
+          );
+        })}
       </nav>
     );
   }
   return (
     <nav aria-label="Admin" className="flex flex-col gap-1">
       {items.map((i) => {
-        const on = active(pathname, i.href);
+        const on = isActive(i.href);
         return (
           <Link
             key={i.href}
             href={i.href}
-            aria-current={on ? "page" : undefined}
-            className={`flex min-h-11 items-center gap-3 rounded-lg px-3 font-label text-label-lg transition-colors ${
+            prefetch={true}
+            onClick={() => setClicked({ href: i.href, from: pathname })}
+            aria-current={matches(pathname, i.href) ? "page" : undefined}
+            className={`relative flex min-h-11 items-center gap-3 rounded-lg px-3 font-label text-label-lg transition-colors ${
               on ? "bg-chili-subtle text-text-primary shadow-[inset_3px_0_0_#ff544e]" : "text-text-secondary hover:bg-surface-elevated hover:text-text-primary"
             }`}
           >
             <Icon name={i.icon} size={20} className={on ? "text-primary-container" : ""} /> {i.label}
+            <PendingStrip />
           </Link>
         );
       })}

@@ -8,8 +8,7 @@ import { requireOwner } from "@/lib/auth";
 export const metadata = { title: "Deals" };
 
 export default async function AdminDealsPage() {
-  const staff = await requireOwner();
-  const categories = await getAdminMenu();
+  const [staff, categories] = await Promise.all([requireOwner(), getAdminMenu()]);
   return (
     <>
       <PageHeader

@@ -8,8 +8,7 @@ import { requireStaff } from "@/lib/auth";
 export const metadata = { title: "Menu items" };
 
 export default async function AdminMenuPage() {
-  const staff = await requireStaff();
-  const categories = await getAdminMenu();
+  const [staff, categories] = await Promise.all([requireStaff(), getAdminMenu()]);
   return (
     <>
       <PageHeader

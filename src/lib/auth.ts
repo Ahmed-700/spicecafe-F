@@ -1,14 +1,16 @@
 import "server-only";
+import { cacheLife, cacheTag } from "next/cache";
 import { redirect } from "next/navigation";
-import { connection } from "next/server";
 import { isSupabaseConfigured } from "./env";
 import { createSessionClient } from "./supabase/server";
 import type { StaffRole } from "./types";
 
 export type Staff = { userId: string; name: string; email: string | null; role: StaffRole };
 
-/** The logged-in, active staff member, or null. Verifies the JWT (getClaims), then the staff table. */
-export async function getStaff(): Promise<Staff | null> {
+export const STAFF_TAG = "admin-staff";
+
+/** Verifies the login token (getClaims), then the staff table. Always live, never cached. */
+async function loadStaff(): Promise<Staff | null> {
   if (!isSupabaseConfigured()) return null;
   const supabase = await createSessionClient();
   const { data } = await supabase.auth.getClaims();
@@ -23,11 +25,23 @@ export async function getStaff(): Promise<Staff | null> {
   return { userId, name: row.name, email: row.email, role: row.role as StaffRole };
 }
 
+/**
+ * The logged-in staff member, for rendering admin PAGES.
+ *
+ * "use cache: private" keeps the result only in this user's browser (never in
+ * a shared server cache), so admin tabs can be prefetched and open instantly.
+ * A 5-minute lifetime lets it be part of each page's prefetched shell. Any
+ * admin save, login or logout clears it immediately. Data changes are still
+ * checked live by server actions (assertStaff) and by the database itself.
+ */
+export async function getStaff(): Promise<Staff | null> {
+  "use cache: private";
+  cacheTag(STAFF_TAG);
+  cacheLife({ stale: 300, revalidate: 300, expire: 300 });
+  return loadStaff();
+}
+
 export async function requireStaff(): Promise<Staff> {
-  // Admin pages are always rendered per request. Supabase checks the login
-  // token's expiry with the current time, which Next.js won't allow while
-  // prerendering, so stop prerendering here.
-  await connection();
   const staff = await getStaff();
   if (!staff) redirect("/admin/login");
   return staff;
@@ -40,9 +54,9 @@ export async function requireOwner(): Promise<Staff> {
   return staff;
 }
 
-/** For server actions: throw instead of redirecting. */
+/** For server actions: always a live check, throws instead of redirecting. */
 export async function assertStaff(): Promise<Staff> {
-  const staff = await getStaff();
+  const staff = await loadStaff();
   if (!staff) throw new Error("Please log in again.");
   return staff;
 }

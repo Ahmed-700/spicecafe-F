@@ -1,8 +1,10 @@
 "use server";
 
+import { updateTag } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { STAFF_TAG } from "@/lib/auth";
 import { isSupabaseConfigured } from "@/lib/env";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { createSessionClient } from "@/lib/supabase/server";
@@ -37,6 +39,8 @@ export async function login(_: unknown, formData: FormData): Promise<{ error: st
     return { error: GENERIC };
   }
   await supabase.rpc("touch_last_login");
+  // Clear any cached/prefetched admin pages in this browser from a previous login.
+  updateTag(STAFF_TAG);
   redirect(staff.role === "OWNER" ? "/admin" : "/admin/orders");
 }
 
@@ -45,5 +49,7 @@ export async function logout() {
     const supabase = await createSessionClient();
     await supabase.auth.signOut();
   }
+  // Remove all cached/prefetched admin pages from this browser.
+  updateTag(STAFF_TAG);
   redirect("/admin/login");
 }

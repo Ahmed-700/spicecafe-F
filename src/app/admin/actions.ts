@@ -3,7 +3,7 @@
 import { updateTag } from "next/cache";
 import sharp from "sharp";
 import { z } from "zod";
-import { assertOwner, assertStaff } from "@/lib/auth";
+import { assertOwner, assertStaff, STAFF_TAG } from "@/lib/auth";
 import { MENU_TAG, SETTINGS_TAG } from "@/lib/menu";
 import { createServiceClient } from "@/lib/supabase/admin";
 import { createSessionClient } from "@/lib/supabase/server";
@@ -479,6 +479,7 @@ export async function createStaff(input: z.input<typeof newStaffSchema>) {
       await admin.auth.admin.deleteUser(created.user.id);
       throw new Error(res.error.message);
     }
+    updateTag(STAFF_TAG);
   });
 }
 
@@ -491,6 +492,7 @@ export async function updateStaff(userId: string, patch: { role?: "OWNER" | "STA
     // A disabled account loses access on its next request: both the app (getStaff) and
     // the database (is_staff / is_owner) check is_active every time.
     check(await supabase.from("staff_members").update(fields).eq("user_id", userId));
+    updateTag(STAFF_TAG);
   });
 }
 

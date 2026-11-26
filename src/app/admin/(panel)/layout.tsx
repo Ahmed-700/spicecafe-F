@@ -4,8 +4,8 @@ import { Suspense } from "react";
 import { AdminNav } from "@/components/admin/AdminNav";
 import { StoreToggle } from "@/components/admin/StoreToggle";
 import { Icon } from "@/components/Icon";
+import { getStoreOpenFlag } from "@/lib/admin-data";
 import { requireStaff } from "@/lib/auth";
-import { createSessionClient } from "@/lib/supabase/server";
 import { logout } from "../auth-actions";
 
 export const metadata: Metadata = {
@@ -29,9 +29,7 @@ export default function PanelLayout({ children }: { children: React.ReactNode })
 }
 
 async function AdminShell({ children }: { children: React.ReactNode }) {
-  const staff = await requireStaff();
-  const supabase = await createSessionClient();
-  const { data: settings } = await supabase.from("settings").select("is_accepting_orders").maybeSingle();
+  const [staff, accepting] = await Promise.all([requireStaff(), getStoreOpenFlag()]);
 
   return (
     <div className="min-h-dvh bg-surface-base lg:grid lg:grid-cols-[260px_1fr]">
@@ -69,7 +67,7 @@ async function AdminShell({ children }: { children: React.ReactNode }) {
             </Link>
             <div className="hidden lg:block" />
             <div className="flex items-center gap-2">
-              <StoreToggle initial={settings?.is_accepting_orders ?? true} canEdit={staff.role === "OWNER"} />
+              <StoreToggle key={String(accepting)} initial={accepting} canEdit={staff.role === "OWNER"} />
               <Link
                 href="/"
                 target="_blank"

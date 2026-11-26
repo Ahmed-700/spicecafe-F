@@ -9,9 +9,7 @@ import { requireOwner } from "@/lib/auth";
 export const metadata = { title: "Edit item" };
 
 export default async function EditItemPage({ params, searchParams }: PageProps<"/admin/menu/[id]">) {
-  await requireOwner();
-  const [{ id }, sp] = await Promise.all([params, searchParams]);
-  const categories = await getAdminMenu();
+  const [{ id }, sp, , categories] = await Promise.all([params, searchParams, requireOwner(), getAdminMenu()]);
   const isNew = id === "new";
   const item = isNew ? null : (categories.flatMap((c) => c.items).find((i) => i.id === id) ?? null);
   if (!isNew && !item) notFound();
