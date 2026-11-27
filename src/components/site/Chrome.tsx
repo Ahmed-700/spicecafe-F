@@ -55,7 +55,7 @@ export function OpenBadge() {
   );
 }
 
-const DESKTOP_NAV = [...NAV.slice(1), { href: "/track", label: "Track order", icon: "receipt_long" as IconName }];
+const DESKTOP_NAV = NAV.slice(1);
 
 function DesktopLinksWithPath() {
   return <DesktopLinks pathname={usePathname()} />;
@@ -168,7 +168,7 @@ export function Banners() {
       {!open && (
         <p role="status" className="flex items-center justify-center gap-2 bg-chili-subtle px-4 py-2 text-center font-label text-label-md text-chili-neon">
           <Icon name="schedule" size={16} />
-          {settings.closed_message || "We're closed right now. You can still browse the menu."}
+          {settings.closed_message || "We're closed right now. You can still send your order on WhatsApp and we'll reply when we open."}
         </p>
       )}
     </div>

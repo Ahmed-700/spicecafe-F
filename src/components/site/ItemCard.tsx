@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Icon } from "@/components/Icon";
 import { formatRs } from "@/lib/format";
-import { groupsForItem, unitPrice } from "@/lib/pricing";
+import { groupsForItem, MENU_PRICE_TYPE, unitPrice } from "@/lib/pricing";
 import type { MenuItem } from "@/lib/types";
 import { useCart, useUi } from "@/store/cart";
 import { AnimatedPrice } from "./AnimatedPrice";
@@ -21,7 +21,7 @@ export function ItemCard({
   priority?: boolean;
 }) {
   const { menu } = useSite();
-  const orderType = useCart((s) => s.orderType);
+  const orderType = MENU_PRICE_TYPE;
   const add = useCart((s) => s.add);
   const { openItem, bumpCart, showToast } = useUi.getState();
 

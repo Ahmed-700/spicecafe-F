@@ -55,6 +55,17 @@ const nextConfig: NextConfig = {
   experimental: {
     serverActions: { bodySizeLimit: "6mb" }, // photo uploads (max 5 MB + form overhead)
   },
+  // Online checkout and order tracking were removed (orders go through WhatsApp now).
+  // Send old links to the menu instead of showing "page not found".
+  async redirects() {
+    return [
+      { source: "/checkout", destination: "/menu", permanent: false },
+      { source: "/track", destination: "/menu", permanent: false },
+      { source: "/order/:path*", destination: "/menu", permanent: false },
+      { source: "/admin/orders/:path*", destination: "/admin/menu", permanent: false },
+      { source: "/admin/users", destination: "/admin/menu", permanent: false },
+    ];
+  },
   async headers() {
     return [
       {

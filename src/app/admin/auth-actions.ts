@@ -41,7 +41,7 @@ export async function login(_: unknown, formData: FormData): Promise<{ error: st
   await supabase.rpc("touch_last_login");
   // Clear any cached/prefetched admin pages in this browser from a previous login.
   updateTag(STAFF_TAG);
-  redirect(staff.role === "OWNER" ? "/admin" : "/admin/orders");
+  redirect("/admin/menu");
 }
 
 export async function logout() {

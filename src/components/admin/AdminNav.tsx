@@ -8,14 +8,11 @@ import type { StaffRole } from "@/lib/types";
 
 type NavItem = { href: string; label: string; icon: IconName; owner?: boolean };
 const ITEMS: NavItem[] = [
-  { href: "/admin", label: "Dashboard", icon: "dashboard", owner: true },
-  { href: "/admin/orders", label: "Live Orders", icon: "bolt" },
   { href: "/admin/menu", label: "Menu Items", icon: "restaurant" },
   { href: "/admin/deals", label: "Deals", icon: "sell", owner: true },
   { href: "/admin/categories", label: "Categories", icon: "category", owner: true },
   { href: "/admin/add-ons", label: "Add-ons & Sizes", icon: "tune", owner: true },
   { href: "/admin/settings", label: "Cafe Settings", icon: "settings", owner: true },
-  { href: "/admin/users", label: "Staff Accounts", icon: "group", owner: true },
 ];
 
 const matches = (p: string | null, href: string) => p != null && (href === "/admin" ? p === "/admin" : p.startsWith(href));

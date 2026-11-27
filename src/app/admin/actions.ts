@@ -3,9 +3,8 @@
 import { updateTag } from "next/cache";
 import sharp from "sharp";
 import { z } from "zod";
-import { assertOwner, assertStaff, STAFF_TAG } from "@/lib/auth";
+import { assertOwner, assertStaff } from "@/lib/auth";
 import { MENU_TAG, SETTINGS_TAG } from "@/lib/menu";
-import { createServiceClient } from "@/lib/supabase/admin";
 import { createSessionClient } from "@/lib/supabase/server";
 
 export type ActionResult<T = undefined> = { ok: true; data?: T } | { ok: false; error: string };
@@ -336,12 +335,6 @@ const settingsSchema = z.object({
   opening_hours: z.partialRecord(z.enum(["mon", "tue", "wed", "thu", "fri", "sat", "sun"]), z.object({ open: time, close: time }).nullable()),
   is_accepting_orders: z.boolean(),
   closed_message: z.string().trim().max(200).nullable(),
-  delivery_fee: money,
-  free_delivery_above: money.nullable(),
-  minimum_order: money,
-  prep_minutes: z.coerce.number().int().min(0).max(300).nullable(),
-  delivery_minutes: z.coerce.number().int().min(0).max(300).nullable(),
-  delivery_areas: z.string().trim().max(300).nullable(),
   map_embed_url: z
     .string()
     .trim()
@@ -366,7 +359,6 @@ export async function saveSettings(input: SettingsInput) {
           tagline: data.tagline || null,
           address: data.address || null,
           closed_message: data.closed_message || null,
-          delivery_areas: data.delivery_areas || null,
           announcement: data.announcement || null,
           social_links: social,
           updated_by: staff.userId,
@@ -448,59 +440,5 @@ export async function saveAddOnGroup(input: z.input<typeof groupSchema>) {
     if (data.item_ids.length)
       check(await supabase.from("add_on_group_items").insert(data.item_ids.map((i) => ({ group_id: id, item_id: i }))));
     updateTag(MENU_TAG);
-  });
-}
-
-/* ---------------------------------- staff ---------------------------------- */
-
-const newStaffSchema = z.object({
-  name: z.string().trim().min(2).max(60),
-  email: z.string().trim().toLowerCase().email(),
-  password: z.string().min(8, "Password must be at least 8 characters").max(72),
-  role: z.enum(["OWNER", "STAFF"]),
-});
-
-export async function createStaff(input: z.input<typeof newStaffSchema>) {
-  return run(async () => {
-    await assertOwner();
-    const data = newStaffSchema.parse(input);
-    const admin = createServiceClient();
-    const { data: created, error } = await admin.auth.admin.createUser({
-      email: data.email,
-      password: data.password,
-      email_confirm: true,
-      user_metadata: { name: data.name },
-    });
-    if (error || !created.user) throw new Error(error?.message ?? "Could not create the login.");
-    const res = await admin
-      .from("staff_members")
-      .insert({ user_id: created.user.id, name: data.name, email: data.email, role: data.role, is_active: true });
-    if (res.error) {
-      await admin.auth.admin.deleteUser(created.user.id);
-      throw new Error(res.error.message);
-    }
-    updateTag(STAFF_TAG);
-  });
-}
-
-export async function updateStaff(userId: string, patch: { role?: "OWNER" | "STAFF"; is_active?: boolean }) {
-  return run(async () => {
-    const me = await assertOwner();
-    if (userId === me.userId) throw new Error("You can't change your own role or disable yourself.");
-    const supabase = await createSessionClient();
-    const fields = z.object({ role: z.enum(["OWNER", "STAFF"]).optional(), is_active: z.boolean().optional() }).parse(patch);
-    // A disabled account loses access on its next request: both the app (getStaff) and
-    // the database (is_staff / is_owner) check is_active every time.
-    check(await supabase.from("staff_members").update(fields).eq("user_id", userId));
-    updateTag(STAFF_TAG);
-  });
-}
-
-export async function resetStaffPassword(userId: string, password: string) {
-  return run(async () => {
-    await assertOwner();
-    const pw = z.string().min(8, "Password must be at least 8 characters").max(72).parse(password);
-    const { error } = await createServiceClient().auth.admin.updateUserById(userId, { password: pw });
-    if (error) throw new Error(error.message);
   });
 }

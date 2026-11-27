@@ -4,7 +4,9 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { saveItem, type ItemInput } from "@/app/admin/actions";
 import { Icon } from "@/components/Icon";
+import { formatRs } from "@/lib/format";
 import type { Category, MenuItem } from "@/lib/types";
+import { DealBuilder, type PickedLine, pickedLineText, pickedTotal } from "./DealBuilder";
 import { ImageUploader } from "./ImageUploader";
 import { btnPrimary, btnSecondary, Card, Field, inputCls, Switch } from "./ui";
 
@@ -16,11 +18,14 @@ const newKey = () => `v${++keySeq}`;
 export function ItemEditor({
   item,
   categories,
+  menu,
   defaultCategoryId,
   defaultType = "ITEM",
 }: {
   item: MenuItem | null;
   categories: Pick<Category, "id" | "name">[];
+  /** full menu, for picking items into a deal */
+  menu: Category[];
   defaultCategoryId?: string;
   defaultType?: "ITEM" | "DEAL";
 }) {
@@ -54,6 +59,13 @@ export function ItemEditor({
     })) ?? [{ key: newKey(), label: defaultType === "DEAL" ? "Deal" : "Regular", price: "", dine: "", is_available: true }],
   );
 
+  // deal builder: menu items picked into the deal (the "includes" box keeps the rest)
+  const [picked, setPicked] = useState<PickedLine[]>([]);
+  const isDeal = f.type === "DEAL";
+  const singleDealPrice = isDeal && variants.length === 1;
+  const normalPrice = pickedTotal(picked);
+  const dealPrice = Number(variants[0]?.price || 0);
+
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => {
     setSaved(false);
     setF((cur) => ({ ...cur, [k]: v }));
@@ -73,7 +85,10 @@ export function ItemEditor({
       section: f.section || null,
       tagline: f.tagline || null,
       description: f.description || null,
-      includes: f.includes.split("\n").map((s) => s.trim()).filter(Boolean),
+      includes: [
+        ...(isDeal ? picked.map(pickedLineText) : []),
+        ...f.includes.split("\n").map((s) => s.trim()).filter(Boolean),
+      ],
       serving_note: f.serving_note || null,
       is_spicy: f.is_spicy,
       is_new: f.is_new,
@@ -87,12 +102,16 @@ export function ItemEditor({
         is_available: v.is_available,
       })),
     };
-    if (input.variants.some((v) => Number.isNaN(v.price))) return setError("Every size needs a price.");
+    if (input.variants.some((v) => Number.isNaN(v.price))) return setError(isDeal ? "Enter the deal price." : "Every size needs a price.");
+    if (isDeal && input.includes.length === 0) return setError("Add at least one thing to the deal.");
     start(async () => {
       const res = await saveItem(input);
       if (!res.ok) return setError(res.error);
       setError(null);
       setSaved(true);
+      // picked items are now saved as "includes" lines
+      setPicked([]);
+      setF((cur) => ({ ...cur, includes: input.includes.join("\n") }));
       if (!item && res.data) router.replace(`/admin/menu/${res.data.id}?created=1`);
       else router.refresh();
     });
@@ -122,30 +141,88 @@ export function ItemEditor({
                 <option value="DEAL">Deal / bundle</option>
               </select>
             </Field>
-            <Field label="Sub-heading (optional)" hint='Groups items inside a category, e.g. "Curated Wings Selection".'>
-              <input className={inputCls} value={f.section} onChange={(e) => set("section", e.target.value)} maxLength={60} />
-            </Field>
+            {!isDeal && (
+              <Field label="Sub-heading (optional)" hint='Groups items inside a category, e.g. "Curated Wings Selection".'>
+                <input className={inputCls} value={f.section} onChange={(e) => set("section", e.target.value)} maxLength={60} />
+              </Field>
+            )}
             <Field label="Tagline (optional)" hint='Short line under the name, e.g. "Herb-Crusted Delight".'>
               <input className={inputCls} value={f.tagline} onChange={(e) => set("tagline", e.target.value)} maxLength={80} />
             </Field>
-            <Field label="Serving note (optional)" hint='e.g. "4 pcs + dip sauce".'>
-              <input className={inputCls} value={f.serving_note} onChange={(e) => set("serving_note", e.target.value)} maxLength={80} />
-            </Field>
+            {!isDeal && (
+              <Field label="Serving note (optional)" hint='e.g. "4 pcs + dip sauce".'>
+                <input className={inputCls} value={f.serving_note} onChange={(e) => set("serving_note", e.target.value)} maxLength={80} />
+              </Field>
+            )}
             <Field label="Description (optional)" className="md:col-span-2">
               <textarea className={inputCls} rows={3} value={f.description} onChange={(e) => set("description", e.target.value)} maxLength={600} />
             </Field>
-            <Field label="What's included (one per line)" hint="Shown as bullet points. Use for deals and platters." className="md:col-span-2">
-              <textarea
-                className={inputCls}
-                rows={4}
-                value={f.includes}
-                onChange={(e) => set("includes", e.target.value)}
-                placeholder={"3 Zinger burgers\nSmall plain fries\n1 ltr Coke"}
-              />
-            </Field>
+            {!isDeal && (
+              <Field label="What's included (optional, one per line)" hint="Shown as bullet points, e.g. for platters." className="md:col-span-2">
+                <textarea
+                  className={inputCls}
+                  rows={3}
+                  value={f.includes}
+                  onChange={(e) => set("includes", e.target.value)}
+                  placeholder={"4 spin rolls\n5 oven-baked wings\nRegular fries"}
+                />
+              </Field>
+            )}
           </div>
         </Card>
 
+        {isDeal && (
+          <Card>
+            <h2 className="mb-1 font-display text-headline-sm text-text-primary">What&apos;s in this deal</h2>
+            <p className="mb-4 font-body text-body-sm text-text-secondary">
+              Customers see these as a list under the deal. Pick menu items below, and add drinks or anything else in the last box.
+            </p>
+            <DealBuilder
+              menu={menu}
+              picked={picked}
+              onPickedChange={(next) => {
+                setSaved(false);
+                setPicked(next);
+              }}
+              extras={f.includes}
+              onExtrasChange={(v) => set("includes", v)}
+            />
+          </Card>
+        )}
+
+        {singleDealPrice && (
+          <Card>
+            <h2 className="mb-4 font-display text-headline-sm text-text-primary">Deal price</h2>
+            <div className="flex flex-wrap items-end gap-4">
+              <Field label="Price customers pay (Rs)" className="w-48">
+                <input
+                  className={inputCls}
+                  value={variants[0].price}
+                  onChange={(e) => setVar(variants[0].key, { price: e.target.value.replace(/\D/g, "") })}
+                  inputMode="numeric"
+                  required
+                  placeholder="e.g. 1000"
+                />
+              </Field>
+              {normalPrice > 0 && (
+                <div className="pb-2 font-body text-body-md">
+                  <p className="text-text-secondary">
+                    Picked items normally cost <b className="text-text-primary">{formatRs(normalPrice)}</b>
+                  </p>
+                  {dealPrice > 0 && dealPrice < normalPrice && <p className="text-mint-glow">Customers save {formatRs(normalPrice - dealPrice)}</p>}
+                  {dealPrice > 0 && dealPrice >= normalPrice && (
+                    <p className="text-amber-flame">The deal price is not lower than buying the items separately.</p>
+                  )}
+                </div>
+              )}
+            </div>
+            <div className="mt-3">
+              <Switch checked={variants[0].is_available} onChange={(x) => setVar(variants[0].key, { is_available: x })} label="Available" />
+            </div>
+          </Card>
+        )}
+
+        {!singleDealPrice && (
         <Card>
           <div className="mb-3 flex items-center justify-between">
             <h2 className="font-display text-headline-sm text-text-primary">Sizes & prices (Rs)</h2>
@@ -189,6 +266,7 @@ export function ItemEditor({
             ))}
           </div>
         </Card>
+        )}
       </div>
 
       <div className="flex flex-col gap-4">
@@ -214,7 +292,7 @@ export function ItemEditor({
           {error && <p role="alert" className="font-body text-body-sm text-chili-neon">{error}</p>}
           {saved && !error && <p className="font-body text-body-sm text-mint-glow">Saved. The website is updated.</p>}
           <button type="submit" disabled={pending} className={btnPrimary}>
-            <Icon name="check" size={18} /> {pending ? "Saving…" : item ? "Save changes" : "Create item"}
+            <Icon name="check" size={18} /> {pending ? "Saving…" : item ? "Save changes" : isDeal ? "Create deal" : "Create item"}
           </button>
         </div>
       </div>

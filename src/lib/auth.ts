@@ -47,10 +47,10 @@ export async function requireStaff(): Promise<Staff> {
   return staff;
 }
 
-/** OWNER-only pages: STAFF are sent to the orders screen. */
+/** OWNER-only pages: STAFF are sent to Menu Items (where they can mark items sold out). */
 export async function requireOwner(): Promise<Staff> {
   const staff = await requireStaff();
-  if (staff.role !== "OWNER") redirect("/admin/orders");
+  if (staff.role !== "OWNER") redirect("/admin/menu");
   return staff;
 }
 

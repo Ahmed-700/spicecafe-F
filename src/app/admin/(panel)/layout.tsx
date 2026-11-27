@@ -36,7 +36,7 @@ async function AdminShell({ children }: { children: React.ReactNode }) {
       {/* sidebar (desktop / tablet landscape) */}
       <aside className="no-print sticky top-0 hidden h-dvh flex-col justify-between border-r border-border-subtle bg-surface-card p-5 lg:flex">
         <div className="flex flex-col gap-8">
-          <Link href="/admin" className="flex items-center gap-2">
+          <Link href="/admin/menu" className="flex items-center gap-2">
             <Icon name="local_fire_department" fill size={30} className="text-primary-container" />
             <span>
               <span className="block font-display text-headline-sm font-bold text-text-primary">Spices Hub</span>
@@ -49,9 +49,6 @@ async function AdminShell({ children }: { children: React.ReactNode }) {
           </div>
         </div>
         <div className="flex flex-col gap-2">
-          <p className="flex items-center gap-2 px-3 font-label text-label-md text-text-primary">
-            <span className="h-2 w-2 animate-pulse rounded-full bg-mint-glow" /> Orders auto-sync
-          </p>
           <Link href="/" target="_blank" className="flex min-h-11 items-center justify-center gap-2 rounded-lg bg-surface-elevated font-label text-label-md text-text-primary ring-1 ring-border-subtle">
             <Icon name="storefront" size={18} /> Customer site
           </Link>
@@ -61,7 +58,7 @@ async function AdminShell({ children }: { children: React.ReactNode }) {
       <div className="min-w-0">
         <header className="no-print sticky top-0 z-30 border-b border-border-subtle bg-surface-base/85 backdrop-blur-xl">
           <div className="flex min-h-16 items-center justify-between gap-3 px-3 md:px-6">
-            <Link href="/admin" className="flex items-center gap-2 lg:hidden">
+            <Link href="/admin/menu" className="flex items-center gap-2 lg:hidden">
               <Icon name="local_fire_department" fill size={26} className="text-primary-container" />
               <span className="font-display text-body-lg font-bold text-text-primary">Spices Hub</span>
             </Link>

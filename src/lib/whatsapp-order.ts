@@ -1,0 +1,34 @@
+import { formatRs } from "./format";
+
+export type OrderMessageLine = {
+  name: string;
+  variantLabel: string;
+  quantity: number;
+  addOnNames: string[];
+  notes: string;
+  lineTotal: number;
+};
+
+// Size labels that add nothing to the message ("Zinger Burger (Regular)").
+const HIDDEN_LABELS = new Set(["regular", "deal"]);
+
+/**
+ * The pre-filled WhatsApp message, e.g.
+ *
+ *   Assalam-o-Alaikum Spices Cafe! I want to order:
+ *
+ *   • 2 × Chicken Tikka Pizza (Large) + Extra Chicken Topping – Rs 2,500
+ *   • 1 × Zinger Burger + Cheese Slice – Rs 360
+ *      Note: less spicy
+ *
+ *   Total: Rs 2,860
+ */
+export function buildOrderMessage(cafeName: string, lines: OrderMessageLine[], total: number) {
+  const items = lines.map((l) => {
+    const size = HIDDEN_LABELS.has(l.variantLabel.trim().toLowerCase()) ? "" : ` (${l.variantLabel})`;
+    const extras = l.addOnNames.length ? ` + ${l.addOnNames.join(", ")}` : "";
+    const note = l.notes.trim() ? `\n   Note: ${l.notes.trim()}` : "";
+    return `• ${l.quantity} × ${l.name}${size}${extras} – ${formatRs(l.lineTotal)}${note}`;
+  });
+  return [`Assalam-o-Alaikum ${cafeName}! I want to order:`, "", ...items, "", `Total: ${formatRs(total)}`].join("\n");
+}

@@ -79,7 +79,7 @@ export default async function HomePage() {
                 </a>
               </Reveal>
               <p className="font-label text-label-sm text-text-secondary">
-                Pay cash on delivery or at the counter · {itemCount > 0 ? `${itemCount} dishes & deals` : "Full menu online"}
+                Add to cart, then order on WhatsApp · {itemCount > 0 ? `${itemCount} dishes & deals` : "Full menu online"}
               </p>
             </div>
 
@@ -203,9 +203,9 @@ export default async function HomePage() {
           {(
             [
               { icon: "local_dining", title: `${menu.categories.length || 17} menu categories`, text: "Burgers, pizzas, shawarma, wings, pasta, platters and family deals." },
-              { icon: "payments", title: "Order online, pay cash", text: "Cash on delivery, or pay at the counter for take away and dine-in." },
-              { icon: "receipt_long", title: "Live order tracking", text: "See when your order is confirmed, being prepared and on its way." },
-              { icon: "chat", title: "WhatsApp anytime", text: "Prefer to chat? Message us your order on WhatsApp." },
+              { icon: "shopping_bag", title: "Build your order", text: "Pick sizes and extras, add everything to your cart and see the total." },
+              { icon: "chat", title: "Order on WhatsApp", text: "One tap sends your whole order to us on WhatsApp, already typed out." },
+              { icon: "call", title: "Call us anytime", text: "Prefer to talk? Call us and we'll take your order on the phone." },
             ] as { icon: IconName; title: string; text: string }[]
           ).map((f) => (
             <StaggerItem key={f.title} className="rounded-xl bg-surface-card p-5 ring-1 ring-border-subtle">

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { canTransition, normalizePhone, nextStatus, formatRs } from "./format";
 import { isWithinHours } from "./hours";
 import { addOnPrice, priceCart, unitPrice } from "./pricing";
+import { buildOrderMessage } from "./whatsapp-order";
 import type { AddOnGroup, Category, Menu, MenuItem } from "./types";
 
 const v = (id: string, label: string, price: number, price_dine_in: number | null = null) => ({
@@ -176,6 +177,32 @@ describe("pricing", () => {
 
   it("formats rupees", () => {
     expect(formatRs(1100)).toBe("Rs 1,100");
+  });
+});
+
+describe("WhatsApp order message", () => {
+  it("lists items with size, extras, notes, prices and the total", () => {
+    const msg = buildOrderMessage(
+      "Spices Cafe",
+      [
+        { name: "Chicken Tikka Pizza", variantLabel: "Large", quantity: 2, addOnNames: ["Extra Chicken Topping"], notes: "", lineTotal: 2500 },
+        { name: "Zinger Burger", variantLabel: "Regular", quantity: 1, addOnNames: ["Cheese Slice"], notes: "less spicy", lineTotal: 360 },
+        { name: "Teen Ka Tadka", variantLabel: "Deal", quantity: 1, addOnNames: [], notes: "", lineTotal: 1000 },
+      ],
+      3860,
+    );
+    expect(msg).toBe(
+      [
+        "Assalam-o-Alaikum Spices Cafe! I want to order:",
+        "",
+        "• 2 × Chicken Tikka Pizza (Large) + Extra Chicken Topping – Rs 2,500",
+        "• 1 × Zinger Burger + Cheese Slice – Rs 360",
+        "   Note: less spicy",
+        "• 1 × Teen Ka Tadka – Rs 1,000",
+        "",
+        "Total: Rs 3,860",
+      ].join("\n"),
+    );
   });
 });
 

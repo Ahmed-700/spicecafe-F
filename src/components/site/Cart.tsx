@@ -2,66 +2,34 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Icon } from "@/components/Icon";
-import { formatRs, ORDER_TYPE_LABEL } from "@/lib/format";
-import { findItem, priceCart } from "@/lib/pricing";
-import type { OrderType } from "@/lib/types";
+import { formatRs, whatsappHref } from "@/lib/format";
+import { findItem, priceMenuCart } from "@/lib/pricing";
+import { buildOrderMessage } from "@/lib/whatsapp-order";
 import { useCart, useUi } from "@/store/cart";
 import { FoodImage } from "./FoodImage";
 import { Overlay } from "./Overlay";
 import { useCartHydrated, useSite, useStoreOpen } from "./SiteProvider";
 
 export function useCartTotals() {
-  const { menu, settings } = useSite();
+  const { menu } = useSite();
   const lines = useCart((s) => s.lines);
-  const orderType = useCart((s) => s.orderType);
-  const totals = priceCart(menu, lines, orderType, settings);
+  const totals = priceMenuCart(menu, lines);
   const count = lines.reduce((n, l) => n + l.quantity, 0);
-  return { lines, orderType, totals, count };
+  return { lines, totals, count };
 }
 
-export function OrderTypePicker({ value, onChange }: { value: OrderType; onChange: (t: OrderType) => void }) {
-  const options: { type: OrderType; icon: "moped" | "takeout_dining" | "restaurant" }[] = [
-    { type: "DELIVERY", icon: "moped" },
-    { type: "TAKEAWAY", icon: "takeout_dining" },
-    { type: "DINE_IN", icon: "restaurant" },
-  ];
-  return (
-    <div role="radiogroup" aria-label="Order type" className="grid grid-cols-3 gap-2">
-      {options.map((o) => {
-        const active = o.type === value;
-        return (
-          <button
-            key={o.type}
-            type="button"
-            role="radio"
-            aria-checked={active}
-            onClick={() => onChange(o.type)}
-            className={`flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl px-2 py-2 font-label text-label-md ring-1 transition-colors ${
-              active
-                ? "bg-chili-subtle text-text-primary ring-primary-container"
-                : "bg-surface-card text-text-secondary ring-border-subtle hover:text-text-primary"
-            }`}
-          >
-            <Icon name={o.icon} size={22} className={active ? "text-primary-container" : ""} />
-            {ORDER_TYPE_LABEL[o.type]}
-          </button>
-        );
-      })}
-    </div>
-  );
-}
-
-/** Cart lines + totals. Used in the drawer and on /cart. */
+/** Cart lines + total + "Order Now on WhatsApp". Used in the drawer and on /cart. */
 export function CartContents({ onNavigate }: { onNavigate?: () => void }) {
   const { menu, settings } = useSite();
   const hydrated = useCartHydrated();
   const open = useStoreOpen(settings);
-  const { lines, orderType, totals, count } = useCartTotals();
+  const { lines, totals, count } = useCartTotals();
   const setQuantity = useCart((s) => s.setQuantity);
   const remove = useCart((s) => s.remove);
-  const setOrderType = useCart((s) => s.setOrderType);
+  const clear = useCart((s) => s.clear);
+  const [sent, setSent] = useState(false);
 
   if (!hydrated) return <div className="p-6 text-text-secondary">Loading your cart…</div>;
 
@@ -84,15 +52,30 @@ export function CartContents({ onNavigate }: { onNavigate?: () => void }) {
     );
   }
 
+  // Only items that are still available go into the WhatsApp message.
+  const orderable = lines
+    .map((l, i) => ({ l, p: totals.lines[i] }))
+    .filter(({ p }) => p.ok)
+    .map(({ l, p }) => ({
+      name: l.name,
+      variantLabel: l.variantLabel,
+      quantity: l.quantity,
+      addOnNames: p.addOns.map((a) => a.name),
+      notes: l.notes,
+      lineTotal: p.lineTotal,
+    }));
+  const message = buildOrderMessage(settings.cafe_name, orderable, totals.subtotal);
+  const whatsappPhone = settings.phones.find((ph) => ph.replace(/\D/g, "").slice(-9) === (settings.whatsapp_number ?? "").slice(-9)) ?? settings.phones[0];
+
   return (
     <div className="flex flex-col gap-4">
-      <OrderTypePicker value={orderType} onChange={setOrderType} />
-
       <ul className="flex flex-col gap-3" aria-live="polite">
         <AnimatePresence initial={false}>
           {lines.map((l, i) => {
             const p = totals.lines[i];
             const slug = findItem(menu, l.itemId)?.category.slug;
+            const showSize = !["regular", "deal"].includes(l.variantLabel.toLowerCase());
+            const details = [showSize ? l.variantLabel : null, ...l.addOnNames].filter(Boolean).join(" · ");
             return (
               <motion.li
                 key={l.key}
@@ -109,10 +92,7 @@ export function CartContents({ onNavigate }: { onNavigate?: () => void }) {
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <p className="font-display text-body-lg font-semibold text-text-primary">{l.name}</p>
-                      <p className="font-body text-body-sm text-text-secondary">
-                        {l.variantLabel}
-                        {l.addOnNames.length > 0 && ` · ${l.addOnNames.join(", ")}`}
-                      </p>
+                      {details && <p className="font-body text-body-sm text-text-secondary">{details}</p>}
                       {l.notes && <p className="font-body text-body-sm italic text-text-secondary">“{l.notes}”</p>}
                       {!p.ok && <p className="font-body text-body-sm text-error">{p.error}</p>}
                     </div>
@@ -154,58 +134,56 @@ export function CartContents({ onNavigate }: { onNavigate?: () => void }) {
         </AnimatePresence>
       </ul>
 
-      <dl className="flex flex-col gap-2 rounded-xl bg-surface-card p-4 font-body text-body-md ring-1 ring-border-subtle">
-        <div className="flex justify-between text-text-secondary">
-          <dt>Subtotal ({count} items)</dt>
-          <dd>{formatRs(totals.subtotal)}</dd>
-        </div>
-        {orderType === "DELIVERY" && (
-          <div className="flex justify-between text-text-secondary">
-            <dt>Delivery fee</dt>
-            <dd>{totals.deliveryFee === 0 ? "Free" : formatRs(totals.deliveryFee)}</dd>
-          </div>
-        )}
-        <div className="flex justify-between border-t border-border-subtle pt-2 font-display text-headline-sm text-text-primary">
-          <dt>Total</dt>
-          <dd>{formatRs(totals.total)}</dd>
-        </div>
-        {orderType === "DELIVERY" && settings.free_delivery_above != null && totals.deliveryFee > 0 && (
-          <p className="text-body-sm text-mint-glow">
-            Add {formatRs(settings.free_delivery_above - totals.subtotal)} more for free delivery.
-          </p>
-        )}
-      </dl>
+      <div className="flex items-center justify-between rounded-xl bg-surface-card p-4 ring-1 ring-border-subtle">
+        <span className="font-body text-body-md text-text-secondary">
+          Total ({count} {count === 1 ? "item" : "items"})
+        </span>
+        <span className="font-display text-headline-sm text-text-primary">{formatRs(totals.subtotal)}</span>
+      </div>
 
-      {!totals.meetsMinimum && (
-        <p className="flex items-start gap-2 rounded-xl bg-amber-subtle p-3 font-body text-body-sm text-amber-flame">
-          <Icon name="info" size={18} /> Minimum order is {formatRs(totals.minimumOrder)}. Add{" "}
-          {formatRs(totals.minimumOrder - totals.subtotal)} more to check out.
-        </p>
-      )}
       {!open && (
-        <p className="flex items-start gap-2 rounded-xl bg-chili-subtle p-3 font-body text-body-sm text-chili-neon">
+        <p className="flex items-start gap-2 rounded-xl bg-amber-subtle p-3 font-body text-body-sm text-amber-flame">
           <Icon name="schedule" size={18} />
-          {settings.closed_message || "We're closed right now, so online ordering is paused."}
+          We&apos;re closed right now. You can still send your order on WhatsApp and we&apos;ll reply when we open.
         </p>
       )}
 
-      {totals.meetsMinimum && totals.errors.length === 0 && open ? (
-        <Link
-          href="/checkout"
-          onClick={onNavigate}
-          className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary-container px-6 font-label text-label-lg text-on-primary-container transition active:scale-[0.98]"
+      {orderable.length > 0 ? (
+        <a
+          href={whatsappHref(settings.whatsapp_number, message)}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={() => setSent(true)}
+          className="flex min-h-14 items-center justify-center gap-2 rounded-full bg-mint-glow px-6 text-center font-label text-label-lg text-on-secondary-fixed shadow-[0_8px_30px_rgba(0,208,132,0.3)] transition active:scale-[0.98]"
         >
-          Checkout · {formatRs(totals.total)} <Icon name="arrow_forward" size={18} />
-        </Link>
+          <Icon name="chat" fill size={22} /> Order Now on WhatsApp · {formatRs(totals.subtotal)}
+        </a>
       ) : (
-        <button
-          type="button"
-          disabled
-          className="min-h-12 rounded-full bg-surface-card px-6 font-label text-label-lg text-text-secondary"
-        >
-          Checkout
-        </button>
+        <p className="rounded-xl bg-chili-subtle p-3 text-center font-body text-body-sm text-chili-neon">
+          The items in your cart are not available right now.
+        </p>
       )}
+
+      <p role="status" className="text-center font-body text-body-sm text-text-secondary">
+        {sent ? (
+          <>
+            WhatsApp opened with your order: just press <b className="text-text-primary">Send</b>. Didn&apos;t open? Message us on{" "}
+            {whatsappPhone}.
+          </>
+        ) : (
+          "Your order opens in WhatsApp with everything filled in. Just press Send."
+        )}
+      </p>
+
+      <button
+        type="button"
+        onClick={() => {
+          if (confirm("Remove everything from your cart?")) clear();
+        }}
+        className="mx-auto flex min-h-11 items-center gap-2 rounded-full px-4 font-label text-label-md text-text-secondary hover:text-error"
+      >
+        <Icon name="delete" size={18} /> Clear cart
+      </button>
     </div>
   );
 }

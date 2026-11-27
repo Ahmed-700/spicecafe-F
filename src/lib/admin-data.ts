@@ -2,7 +2,7 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { DEFAULT_SETTINGS, MENU_TAG, SETTINGS_TAG } from "./menu";
 import { createSessionClient } from "./supabase/server";
-import type { AddOnGroup, Category, MenuItem, OrderType, Settings, StaffRole, Variant } from "./types";
+import type { AddOnGroup, Category, MenuItem, Settings, Variant } from "./types";
 
 // Admin data is cached with "use cache: private": kept only in the logged-in
 // user's browser (never shared, never stored on the server), so admin tabs can
@@ -84,70 +84,4 @@ export async function getStoreOpenFlag(): Promise<boolean> {
   const supabase = await createSessionClient();
   const { data } = await supabase.from("settings").select("is_accepting_orders").maybeSingle();
   return data?.is_accepting_orders ?? true;
-}
-
-export type StaffMember = {
-  user_id: string;
-  name: string;
-  email: string | null;
-  role: StaffRole;
-  is_active: boolean;
-  last_login_at: string | null;
-};
-
-export async function getStaffMembers(): Promise<StaffMember[]> {
-  "use cache: private";
-  cacheLife(ADMIN_LIFE);
-  const supabase = await createSessionClient();
-  const { data } = await supabase
-    .from("staff_members")
-    .select("user_id, name, email, role, is_active, last_login_at")
-    .order("created_at");
-  return (data ?? []).map((m) => ({ ...m, role: m.role as StaffRole }));
-}
-
-/* -------------------------------- dashboard -------------------------------- */
-
-export type DashboardRange = "today" | "7d" | "30d";
-
-export type DashboardStats = {
-  orders_count: number;
-  cancelled_count: number;
-  pending_count: number;
-  revenue: number;
-  avg_order_value: number;
-  by_type: Partial<Record<OrderType, number>>;
-  top_items: { name: string; quantity: number; revenue: number }[];
-};
-
-function rangeStart(range: DashboardRange) {
-  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Karachi", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
-  const start = new Date(`${today}T00:00:00+05:00`);
-  if (range === "7d") start.setDate(start.getDate() - 6);
-  if (range === "30d") start.setDate(start.getDate() - 29);
-  return start;
-}
-
-/** Dashboard numbers. Reads the current date, which is allowed inside a private cache. */
-export async function getDashboardData(range: DashboardRange) {
-  "use cache: private";
-  cacheLife(ADMIN_LIFE);
-  const supabase = await createSessionClient();
-  const from = rangeStart(range);
-  const to = new Date(rangeStart("today").getTime() + 24 * 3600_000);
-  const [{ data, error }, { count: soldOut }, { count: activeItems }] = await Promise.all([
-    supabase.rpc("get_dashboard_stats", { p_from: from.toISOString(), p_to: to.toISOString() }),
-    supabase.from("menu_items").select("id", { count: "exact", head: true }).eq("is_available", false),
-    supabase.from("menu_items").select("id", { count: "exact", head: true }).eq("is_available", true),
-  ]);
-  const stats = (data ?? {
-    orders_count: 0,
-    cancelled_count: 0,
-    pending_count: 0,
-    revenue: 0,
-    avg_order_value: 0,
-    by_type: {},
-    top_items: [],
-  }) as DashboardStats;
-  return { stats, error: error?.message ?? null, soldOut: soldOut ?? 0, activeItems: activeItems ?? 0 };
 }

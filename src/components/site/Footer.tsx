@@ -41,7 +41,6 @@ export function Footer({ settings, categories }: { settings: Settings; categorie
           <ul className="mt-3 flex flex-col gap-2 font-body text-body-sm">
             <li><Link href="/deals" className="text-text-secondary hover:text-text-primary">Deals</Link></li>
             <li><Link href="/cart" className="text-text-secondary hover:text-text-primary">Your cart</Link></li>
-            <li><Link href="/track" className="text-text-secondary hover:text-text-primary">Track your order</Link></li>
             <li><Link href="/contact" className="text-text-secondary hover:text-text-primary">Hours & contact</Link></li>
           </ul>
         </div>
@@ -71,7 +70,7 @@ export function Footer({ settings, categories }: { settings: Settings; categorie
         </div>
       </div>
       <p className="mx-auto mt-10 max-w-7xl px-4 font-body text-body-sm text-text-secondary md:px-8">
-        © {settings.cafe_name}. Prices in Pakistani Rupees. Payment: cash on delivery or at the counter.
+        © {settings.cafe_name}. Prices in Pakistani Rupees. Order on WhatsApp: add items to your cart and tap “Order Now”.
       </p>
     </footer>
   );

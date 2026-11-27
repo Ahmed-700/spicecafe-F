@@ -14,6 +14,13 @@ export default async function EditItemPage({ params, searchParams }: PageProps<"
   const item = isNew ? null : (categories.flatMap((c) => c.items).find((i) => i.id === id) ?? null);
   if (!isNew && !item) notFound();
   const type = sp.type === "DEAL" ? "DEAL" : "ITEM";
+  // New deals start in a deal category (e.g. "Burger Deals") unless one was chosen.
+  const defaultCategoryId =
+    typeof sp.category === "string"
+      ? sp.category
+      : type === "DEAL"
+        ? categories.find((c) => c.slug.endsWith("-deals"))?.id
+        : undefined;
 
   return (
     <>
@@ -29,7 +36,8 @@ export default async function EditItemPage({ params, searchParams }: PageProps<"
         key={item?.id ?? "new"}
         item={item}
         categories={categories.map((c) => ({ id: c.id, name: c.name }))}
-        defaultCategoryId={typeof sp.category === "string" ? sp.category : undefined}
+        menu={categories}
+        defaultCategoryId={defaultCategoryId}
         defaultType={type}
       />
     </>

@@ -3,9 +3,8 @@
 import { LayoutGroup, motion } from "motion/react";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
-import { fromPrice } from "@/lib/pricing";
+import { fromPrice, MENU_PRICE_TYPE } from "@/lib/pricing";
 import type { Category, MenuItem } from "@/lib/types";
-import { useCart } from "@/store/cart";
 import { ItemCard } from "./ItemCard";
 import { useSite } from "./SiteProvider";
 
@@ -17,7 +16,7 @@ const FILTERS: { id: Filter; label: string }[] = [
   { id: "under500", label: "Under Rs 500" },
 ];
 
-function matches(item: MenuItem, q: string, filters: Filter[], orderType: Parameters<typeof fromPrice>[1]) {
+function matches(item: MenuItem, q: string, filters: Filter[]) {
   if (q) {
     const hay = [item.name, item.tagline, item.description, item.section, ...item.includes].join(" ").toLowerCase();
     if (!q.split(/\s+/).every((w) => hay.includes(w))) return false;
@@ -26,14 +25,13 @@ function matches(item: MenuItem, q: string, filters: Filter[], orderType: Parame
     if (f === "spicy" && !item.is_spicy) return false;
     if (f === "new" && !item.is_new) return false;
     if (f === "deals" && item.type !== "DEAL") return false;
-    if (f === "under500" && fromPrice(item, orderType) >= 500) return false;
+    if (f === "under500" && fromPrice(item, MENU_PRICE_TYPE) >= 500) return false;
   }
   return true;
 }
 
 export function MenuBrowser({ onlyCategorySlug }: { onlyCategorySlug?: string }) {
   const { menu } = useSite();
-  const orderType = useCart((s) => s.orderType);
   const [query, setQuery] = useState("");
   const [filters, setFilters] = useState<Filter[]>([]);
   const [active, setActive] = useState<string | null>(null);
@@ -44,9 +42,9 @@ export function MenuBrowser({ onlyCategorySlug }: { onlyCategorySlug?: string })
   const visible = useMemo(
     () =>
       source
-        .map((c) => ({ ...c, items: c.items.filter((i) => matches(i, q, filters, orderType)) }))
+        .map((c) => ({ ...c, items: c.items.filter((i) => matches(i, q, filters)) }))
         .filter((c) => c.items.length > 0),
-    [source, q, filters, orderType],
+    [source, q, filters],
   );
   const activeSlug = active ?? visible[0]?.slug ?? null;
 

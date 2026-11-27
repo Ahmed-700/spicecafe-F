@@ -14,10 +14,10 @@ export default async function AdminDealsPage() {
       <PageHeader
         crumb="Catalog"
         title="Deals"
-        description="Bundles like Teen Ka Tadka or the family deals. Edit the price and the “what's included” list."
+        description="Bundles like Teen Ka Tadka or the family deals. Tap “Create a deal” to pick menu items, add drinks and set your own price."
         actions={
           <Link href="/admin/menu/new?type=DEAL" className={btnPrimary}>
-            <Icon name="add_circle" size={20} /> Add new deal
+            <Icon name="add_circle" size={20} /> Create a deal
           </Link>
         }
       />

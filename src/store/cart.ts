@@ -2,7 +2,6 @@
 
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
-import type { OrderType } from "@/lib/types";
 
 export type CartLine = {
   /** same item + variant + add-ons = same line */
@@ -21,12 +20,10 @@ export type CartLine = {
 
 type CartState = {
   lines: CartLine[];
-  orderType: OrderType;
   add: (line: Omit<CartLine, "key">) => void;
   setQuantity: (key: string, quantity: number) => void;
   remove: (key: string) => void;
   clear: () => void;
-  setOrderType: (t: OrderType) => void;
 };
 
 export function lineKey(itemId: string, variantId: string, addOnIds: string[], notes: string) {
@@ -37,7 +34,6 @@ export const useCart = create<CartState>()(
   persist(
     (set) => ({
       lines: [],
-      orderType: "DELIVERY",
       add: (line) =>
         set((s) => {
           const key = lineKey(line.itemId, line.variantId, line.addOnIds, line.notes);
@@ -60,11 +56,12 @@ export const useCart = create<CartState>()(
         })),
       remove: (key) => set((s) => ({ lines: s.lines.filter((l) => l.key !== key) })),
       clear: () => set({ lines: [] }),
-      setOrderType: (orderType) => set({ orderType }),
     }),
     {
       name: "spices-cafe-cart",
-      version: 1,
+      version: 2,
+      // v1 also stored an order type (delivery / take away / dine-in); keep only the items.
+      migrate: (persisted) => ({ lines: (persisted as { lines?: CartLine[] } | null)?.lines ?? [] }) as CartState,
       storage: createJSONStorage(() => {
         try {
           return localStorage;

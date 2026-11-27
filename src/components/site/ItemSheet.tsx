@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Icon } from "@/components/Icon";
 import { formatRs } from "@/lib/format";
-import { addOnPrice, findItem, groupsForItem, priceLine, unitPrice } from "@/lib/pricing";
+import { addOnPrice, findItem, groupsForItem, MENU_PRICE_TYPE, priceLine, unitPrice } from "@/lib/pricing";
 import type { Category, MenuItem } from "@/lib/types";
 import { useCart, useUi } from "@/store/cart";
 import { AnimatedPrice } from "./AnimatedPrice";
@@ -27,7 +27,7 @@ export function ItemSheet() {
 
 function SheetBody({ item, category, onDone }: { item: MenuItem; category: Category; onDone: () => void }) {
   const { menu } = useSite();
-  const orderType = useCart((s) => s.orderType);
+  const orderType = MENU_PRICE_TYPE;
   const add = useCart((s) => s.add);
   const { bumpCart, showToast } = useUi.getState();
 
@@ -158,14 +158,14 @@ function SheetBody({ item, category, onDone }: { item: MenuItem; category: Categ
               </div>
               {variant.price_dine_in != null && (
                 <p className="mt-2 font-body text-body-sm text-mint-glow">
-                  Dine-in {formatRs(variant.price_dine_in)} · Take Away & Delivery {formatRs(variant.price)}
+                  Dine-in price {formatRs(variant.price_dine_in)}
                 </p>
               )}
             </fieldset>
           )}
           {item.variants.length === 1 && variant.price_dine_in != null && (
             <p className="font-body text-body-sm text-mint-glow">
-              Dine-in {formatRs(variant.price_dine_in)} · Take Away & Delivery {formatRs(variant.price)}
+              Dine-in price {formatRs(variant.price_dine_in)}
             </p>
           )}
 

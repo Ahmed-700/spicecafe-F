@@ -15,7 +15,7 @@ export const metadata: Metadata = {
     template: "%s · Spices Cafe",
   },
   description:
-    "Order burgers, pizzas, shawarma, wings, pasta and family deals from Spices Cafe, Abdul Hakim Road. Dine-in, Take Away & Delivery. Cash on delivery.",
+    "Order burgers, pizzas, shawarma, wings, pasta and family deals from Spices Cafe, Abdul Hakim Road. Dine-in, Take Away & Delivery. Order on WhatsApp.",
   applicationName: "Spices Cafe",
   openGraph: {
     type: "website",

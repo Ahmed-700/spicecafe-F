@@ -9,7 +9,6 @@ import type { Settings } from "@/lib/types";
 import { ImageUploader } from "./ImageUploader";
 import { btnPrimary, Card, Field, inputCls, Switch } from "./ui";
 
-const numOrNull = (s: string) => (s.trim() === "" ? null : Number(s));
 
 export function SettingsForm({ settings }: { settings: Settings }) {
   const router = useRouter();
@@ -29,12 +28,6 @@ export function SettingsForm({ settings }: { settings: Settings }) {
     tiktok: settings.social_links.tiktok ?? "",
     is_accepting_orders: settings.is_accepting_orders,
     closed_message: settings.closed_message ?? "",
-    delivery_fee: String(settings.delivery_fee),
-    free_delivery_above: settings.free_delivery_above == null ? "" : String(settings.free_delivery_above),
-    minimum_order: String(settings.minimum_order),
-    prep_minutes: settings.prep_minutes == null ? "" : String(settings.prep_minutes),
-    delivery_minutes: settings.delivery_minutes == null ? "" : String(settings.delivery_minutes),
-    delivery_areas: settings.delivery_areas ?? "",
     map_embed_url: settings.map_embed_url ?? "",
     announcement: settings.announcement ?? "",
   });
@@ -66,12 +59,6 @@ export function SettingsForm({ settings }: { settings: Settings }) {
         : {},
       is_accepting_orders: f.is_accepting_orders,
       closed_message: f.closed_message || null,
-      delivery_fee: Number(f.delivery_fee || 0),
-      free_delivery_above: numOrNull(f.free_delivery_above),
-      minimum_order: Number(f.minimum_order || 0),
-      prep_minutes: numOrNull(f.prep_minutes),
-      delivery_minutes: numOrNull(f.delivery_minutes),
-      delivery_areas: f.delivery_areas || null,
       map_embed_url: f.map_embed_url,
       announcement: f.announcement || null,
     };
@@ -85,31 +72,11 @@ export function SettingsForm({ settings }: { settings: Settings }) {
   return (
     <form onSubmit={submit} className="grid gap-4 xl:grid-cols-2">
       <Card>
-        <h2 className="mb-4 font-display text-headline-sm text-text-primary">Ordering</h2>
+        <h2 className="mb-4 font-display text-headline-sm text-text-primary">Open / closed</h2>
         <div className="flex flex-col gap-4">
-          <Switch checked={f.is_accepting_orders} onChange={(v) => setF({ ...f, is_accepting_orders: v })} label="Taking online orders" />
-          <Field label="Message when closed" hint="Shown on the website when ordering is off or outside opening hours.">
+          <Switch checked={f.is_accepting_orders} onChange={(v) => setF({ ...f, is_accepting_orders: v })} label="Show the cafe as open" />
+          <Field label="Message when closed" hint="Shown at the top of the website when the cafe is closed or outside opening hours.">
             <input className={inputCls} value={f.closed_message} onChange={set("closed_message")} maxLength={200} />
-          </Field>
-          <div className="grid gap-4 sm:grid-cols-3">
-            <Field label="Delivery fee (Rs)">
-              <input className={inputCls} value={f.delivery_fee} onChange={digits("delivery_fee")} inputMode="numeric" />
-            </Field>
-            <Field label="Free delivery above (Rs)" hint="Empty = never free">
-              <input className={inputCls} value={f.free_delivery_above} onChange={digits("free_delivery_above")} inputMode="numeric" />
-            </Field>
-            <Field label="Minimum order (Rs)">
-              <input className={inputCls} value={f.minimum_order} onChange={digits("minimum_order")} inputMode="numeric" />
-            </Field>
-            <Field label="Prep time (minutes)">
-              <input className={inputCls} value={f.prep_minutes} onChange={digits("prep_minutes")} inputMode="numeric" />
-            </Field>
-            <Field label="Delivery time (minutes)">
-              <input className={inputCls} value={f.delivery_minutes} onChange={digits("delivery_minutes")} inputMode="numeric" />
-            </Field>
-          </div>
-          <Field label="Delivery areas" hint="Shown at checkout, e.g. “Abdul Hakim city and nearby villages within 6 km”.">
-            <textarea className={inputCls} rows={2} value={f.delivery_areas} onChange={set("delivery_areas")} maxLength={300} />
           </Field>
           <Field label="Announcement bar" hint="Optional strip at the top of the website, e.g. a new deal. Leave empty to hide.">
             <input className={inputCls} value={f.announcement} onChange={set("announcement")} maxLength={160} />
@@ -119,7 +86,7 @@ export function SettingsForm({ settings }: { settings: Settings }) {
 
       <Card>
         <h2 className="mb-4 font-display text-headline-sm text-text-primary">Opening hours</h2>
-        <Switch checked={hoursOn} onChange={setHoursOn} label="Use opening hours (closes online ordering outside these times)" />
+        <Switch checked={hoursOn} onChange={setHoursOn} label="Use opening hours (shows Open / Closed on the website automatically)" />
         {hoursOn && (
           <div className="mt-4 flex flex-col gap-2">
             {DAYS.map((d) => (

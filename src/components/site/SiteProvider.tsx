@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, useMemo, useSyncExternalStore } from "react";
 import { isStoreOpen } from "@/lib/hours";
-import { priceLine } from "@/lib/pricing";
+import { MENU_PRICE_TYPE, priceLine } from "@/lib/pricing";
 import type { Menu, Settings } from "@/lib/types";
 import { useCart, useUi } from "@/store/cart";
 
@@ -33,10 +33,10 @@ function CartRevalidator({ menu }: { menu: Menu }) {
   useEffect(() => {
     if (menu.categories.length === 0) return;
     const run = () => {
-      const { lines, orderType, remove } = useCart.getState();
+      const { lines, remove } = useCart.getState();
       const removed: string[] = [];
       for (const l of lines) {
-        const priced = priceLine(menu, l, orderType);
+        const priced = priceLine(menu, l, MENU_PRICE_TYPE);
         if (!priced.ok) {
           remove(l.key);
           removed.push(`${l.name} (${l.variantLabel})`);
