@@ -31,11 +31,11 @@ export default async function CategoryPage({ params }: PageProps<"/menu/[categor
 
   return (
     <>
-      <header className="mx-auto max-w-7xl px-4 pt-6 md:px-8">
+      <header className="mx-auto max-w-7xl px-4 pt-3 md:px-8 md:pt-6">
         <Link href="/menu" className="inline-flex min-h-11 items-center gap-1 font-label text-label-lg text-text-secondary hover:text-text-primary">
           <Icon name="arrow_back" size={18} /> Full menu
         </Link>
-        <h1 className="font-display text-headline-xl-mobile text-text-primary md:text-headline-xl">{c.name}</h1>
+        <h1 className="font-display text-[clamp(1.5rem,5vw+0.5rem,2.5rem)] font-extrabold leading-tight tracking-tight text-text-primary">{c.name}</h1>
         {c.subtitle && <p className="font-label text-label-md uppercase text-amber-flame">{c.subtitle}</p>}
         {c.description && <p className="mt-1 max-w-3xl font-body text-body-md text-text-secondary">{c.description}</p>}
       </header>

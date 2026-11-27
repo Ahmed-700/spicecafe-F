@@ -26,7 +26,7 @@ export function SectionHeading({
       {href && (
         <Link
           href={href}
-          className="flex shrink-0 items-center gap-1 font-label text-label-lg text-primary hover:text-text-primary md:mr-28"
+          className="-my-2 flex min-h-11 shrink-0 items-center gap-1 font-label text-label-lg text-primary hover:text-text-primary md:mr-28"
         >
           {linkLabel} <Icon name="chevron_right" size={18} />
         </Link>

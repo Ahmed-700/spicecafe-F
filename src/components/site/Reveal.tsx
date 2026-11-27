@@ -27,7 +27,7 @@ export function Stagger({ children, className = "" }: { children: React.ReactNod
 }
 
 export function StaggerItem({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  return <div className={`reveal ${className}`}>{children}</div>;
+  return <div className={`reveal h-full ${className}`}>{children}</div>;
 }
 
 /** Hero headline: words rise in one after another (visible immediately for fast LCP). */

@@ -5,6 +5,7 @@ import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { fromPrice, MENU_PRICE_TYPE } from "@/lib/pricing";
 import type { Category, MenuItem } from "@/lib/types";
+import { CARD_GRID } from "./grid";
 import { ItemCard } from "./ItemCard";
 import { useSite } from "./SiteProvider";
 
@@ -87,19 +88,19 @@ export function MenuBrowser({ onlyCategorySlug }: { onlyCategorySlug?: string })
 
   return (
     <div className="mx-auto max-w-7xl px-4 md:px-8">
-      <div className="flex flex-col gap-3 pt-4">
+      <div className="flex flex-col gap-2.5 pt-3 md:gap-3 md:pt-4">
         <div className="relative">
-          <Icon name="search" className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-text-secondary" />
+          <Icon name="search" size={18} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-text-secondary md:left-4" />
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search burgers, wings, pasta, pizzas, deals..."
             aria-label="Search the menu"
-            className="h-12 w-full rounded-full bg-surface-elevated pl-12 pr-4 font-body text-body-md text-text-primary ring-1 ring-border-subtle placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-primary-container"
+            className="h-11 w-full rounded-xl bg-surface-elevated pl-11 pr-4 font-body text-base text-text-primary md:h-12 md:rounded-full md:pl-12 md:text-body-md ring-1 ring-border-subtle placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-primary-container"
           />
         </div>
-        <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4" role="group" aria-label="Filters">
+        <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 py-1" role="group" aria-label="Filters">
           {FILTERS.map((f) => {
             const on = filters.includes(f.id);
             return (
@@ -108,7 +109,7 @@ export function MenuBrowser({ onlyCategorySlug }: { onlyCategorySlug?: string })
                 type="button"
                 aria-pressed={on}
                 onClick={() => toggle(f.id)}
-                className={`min-h-9 shrink-0 rounded-full px-4 py-1.5 font-label text-label-md ring-1 transition-colors ${
+                className={`relative min-h-9 shrink-0 rounded-full px-3.5 font-label text-label-md ring-1 transition-colors before:absolute before:-inset-y-1 before:inset-x-0 before:content-[''] ${
                   on ? "bg-amber-subtle text-amber-flame ring-amber-flame/40" : "bg-surface-card text-text-secondary ring-border-subtle hover:text-text-primary"
                 }`}
               >
@@ -120,9 +121,9 @@ export function MenuBrowser({ onlyCategorySlug }: { onlyCategorySlug?: string })
       </div>
 
       {!onlyCategorySlug && visible.length > 1 && (
-        <div className="sticky top-16 z-30 -mx-4 mt-3 bg-surface/90 px-4 py-2 backdrop-blur-xl md:-mx-8 md:px-8">
+        <div className="sticky top-14 z-30 -mx-4 mt-1 bg-surface/90 px-4 py-1.5 backdrop-blur-xl md:top-16 md:-mx-8 md:mt-3 md:px-8 md:py-2">
           <LayoutGroup>
-            <div ref={tabsRef} role="tablist" aria-label="Menu categories" className="no-scrollbar relative flex gap-2 overflow-x-auto">
+            <div ref={tabsRef} role="tablist" aria-label="Menu categories" className="no-scrollbar relative flex gap-2 overflow-x-auto py-1">
               {visible.map((c) => {
                 const on = c.slug === activeSlug;
                 return (
@@ -133,7 +134,7 @@ export function MenuBrowser({ onlyCategorySlug }: { onlyCategorySlug?: string })
                     aria-selected={on}
                     data-slug={c.slug}
                     onClick={() => jump(c.slug)}
-                    className={`relative min-h-9 shrink-0 rounded-full px-4 py-1.5 font-label text-label-md transition-colors ${
+                    className={`relative min-h-9 shrink-0 rounded-full px-4 font-label text-label-md transition-colors before:absolute before:-inset-y-1 before:inset-x-0 before:content-[''] ${
                       on ? "text-on-primary-container" : "bg-surface-elevated text-text-secondary hover:text-text-primary"
                     }`}
                   >
@@ -204,21 +205,21 @@ function CategorySection({
       id={`cat-${category.slug}`}
       aria-labelledby={`h-${category.slug}`}
       // off-screen sections skip layout/paint until scrolled near (big win on phones)
-      className={`scroll-mt-32 pt-8 ${priority ? "" : "[contain-intrinsic-size:auto_900px] [content-visibility:auto]"}`}
+      className={`scroll-mt-32 pt-6 md:pt-8 ${priority ? "" : "[contain-intrinsic-size:auto_900px] [content-visibility:auto]"}`}
     >
-      <h2 id={`h-${category.slug}`} className={hideHeading ? "sr-only" : "font-display text-headline-lg text-text-primary"}>
+      <h2 id={`h-${category.slug}`} className={hideHeading ? "sr-only" : "font-display text-[clamp(1.25rem,4.5vw+0.25rem,1.75rem)] font-bold leading-tight tracking-tight text-text-primary"}>
         {category.name}
       </h2>
       {!hideHeading && category.subtitle && (
-        <p className="font-label text-label-md uppercase text-amber-flame">{category.subtitle}</p>
+        <p className="mt-0.5 font-label text-label-sm uppercase text-amber-flame md:text-label-md">{category.subtitle}</p>
       )}
       {!hideHeading && category.description && (
-        <p className="mt-1 max-w-3xl font-body text-body-md text-text-secondary">{category.description}</p>
+        <p className="mt-1 max-w-3xl font-body text-body-sm text-text-secondary md:text-body-md">{category.description}</p>
       )}
       {groups.map((g, gi) => (
-        <div key={`${g.section}-${gi}`} className="mt-4">
-          {showSubheads && g.section && <h3 className="mb-3 font-display text-headline-sm text-text-secondary">{g.section}</h3>}
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div key={`${g.section}-${gi}`} className="mt-3 md:mt-4">
+          {showSubheads && g.section && <h3 className="mb-2 font-display text-[0.8125rem] font-semibold text-text-secondary md:mb-3 md:text-headline-sm">{g.section}</h3>}
+          <div className={CARD_GRID}>
             {g.items.map((item, i) => (
               <ItemCard key={item.id} item={item} categorySlug={category.slug} priority={priority && gi === 0 && i < 2} />
             ))}

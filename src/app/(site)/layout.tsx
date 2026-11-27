@@ -18,7 +18,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         Skip to content
       </a>
       <Header />
-      <div className="pt-16">
+      <div className="pt-14 md:pt-16">
         <Banners />
         {!isSupabaseConfigured() && (
           <p className="bg-amber-subtle px-4 py-2 text-center font-label text-label-md text-amber-flame">

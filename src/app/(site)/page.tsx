@@ -3,6 +3,7 @@ import { Icon, type IconName } from "@/components/Icon";
 import { Carousel } from "@/components/site/Carousel";
 import { FoodImage } from "@/components/site/FoodImage";
 import { HoursTable } from "@/components/site/HoursTable";
+import { CARD_GRID } from "@/components/site/grid";
 import { ItemCard } from "@/components/site/ItemCard";
 import { SpiceDecor } from "@/components/site/Motion";
 import { HeroHeadline, HeroZoom, Reveal, Stagger, StaggerItem } from "@/components/site/Reveal";
@@ -132,7 +133,7 @@ export default async function HomePage() {
       {newLaunches && newLaunches.items.length > 0 && (
         <section aria-labelledby="new-launches" className="mx-auto mt-14 max-w-7xl px-4 md:px-8">
           <SectionHeading id="new-launches" eyebrow="Just launched" title="New Launches" href="/menu/new-launches" />
-          <Stagger className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <Stagger className={CARD_GRID}>
             {newLaunches.items.map((item) => (
               <StaggerItem key={item.id}>
                 <ItemCard item={item} categorySlug={newLaunches.slug} />
@@ -148,7 +149,7 @@ export default async function HomePage() {
           <SectionHeading id="hot-deals" eyebrow="Save more" title="Hot Deals" href="/deals" linkLabel="All deals" />
           <Carousel label="Hot deals">
             {deals.map(({ item, slug }) => (
-              <div key={item.id} className="w-[82%] shrink-0 snap-start sm:w-[46%] lg:w-[31%]">
+              <div key={item.id} className="w-[64%] shrink-0 snap-start min-[480px]:w-[44%] md:w-[31%] xl:w-[23.5%]">
                 <ItemCard item={item} categorySlug={slug} />
               </div>
             ))}
@@ -186,7 +187,7 @@ export default async function HomePage() {
       {featured.length > 0 && (
         <section aria-labelledby="featured" className="mx-auto mt-14 max-w-7xl px-4 md:px-8">
           <SectionHeading id="featured" eyebrow="Customer favourites" title="Featured" href="/menu" />
-          <Stagger className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <Stagger className={CARD_GRID}>
             {featured.map(({ item, slug }) => (
               <StaggerItem key={item.id}>
                 <ItemCard item={item} categorySlug={slug} />

@@ -51,7 +51,7 @@ export function SpiceDecor() {
           <Chili />
         </motion.div>
       </motion.div>
-      <motion.div style={{ y: y2 }} className="absolute bottom-10 right-10 w-10 opacity-70 md:bottom-auto md:right-5 md:top-5 md:w-12">
+      <motion.div style={{ y: y2 }} className="absolute hidden w-12 opacity-70 md:right-5 md:top-5 md:block">
         <motion.div {...bob(9)}>
           <StarAnise />
         </motion.div>

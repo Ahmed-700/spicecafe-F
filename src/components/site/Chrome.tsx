@@ -22,7 +22,7 @@ export function Logo({ size = "md" }: { size?: "md" | "lg" }) {
   return (
     <span className="flex items-center gap-1.5">
       <Icon name="local_fire_department" fill size={size === "lg" ? 34 : 24} className="text-primary-container" />
-      <span className={`font-display font-extrabold tracking-tight text-text-primary ${size === "lg" ? "text-headline-lg" : "text-headline-sm"}`}>
+      <span className={`whitespace-nowrap font-display font-extrabold tracking-tight text-text-primary ${size === "lg" ? "text-headline-lg" : "text-headline-sm max-[359px]:text-base"}`}>
         Spices <span className="text-primary-container">Cafe</span>
       </span>
     </span>
@@ -45,12 +45,13 @@ export function OpenBadge() {
   const open = useStoreOpen(settings);
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-label text-label-sm ${
+      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-label text-label-sm max-[359px]:px-2 ${
         open ? "bg-mint-subtle text-mint-glow" : "bg-chili-subtle text-chili-neon"
       }`}
     >
       <span className={`h-1.5 w-1.5 rounded-full ${open ? "animate-pulse bg-mint-glow" : "bg-chili-neon"}`} />
-      {open ? "Open" : "Closed"}
+      {/* very small phones: just the coloured dot (text kept for screen readers) */}
+      <span className="max-[359px]:sr-only">{open ? "Open" : "Closed"}</span>
     </span>
   );
 }
@@ -87,8 +88,8 @@ export function Header() {
   const { settings } = useSite();
   return (
     <header className="fixed inset-x-0 top-0 z-50 border-b border-border-subtle bg-surface/80 backdrop-blur-xl">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-4 md:px-8">
-        <Link href="/" aria-label={`${settings.cafe_name} home`} className="flex items-center">
+      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-2 px-4 md:h-16 md:px-8">
+        <Link href="/" aria-label={`${settings.cafe_name} home`} className="flex min-h-11 items-center">
           <Logo />
         </Link>
 
