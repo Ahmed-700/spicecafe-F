@@ -46,7 +46,7 @@ export default async function HomePage() {
             <div className="flex flex-col gap-4">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-mint-subtle px-3 py-1 font-label text-label-sm text-mint-glow">
-                  <span className="h-2 w-2 animate-pulse rounded-full bg-mint-glow" />
+                  <span className="h-2 w-2 animate-pulse rounded-full bg-whatsapp" />
                   Dine-in • Take Away • Delivery
                 </span>
                 <span className="inline-flex items-center gap-1 rounded-full bg-amber-subtle px-2.5 py-1 font-label text-label-sm text-amber-flame">
@@ -74,7 +74,7 @@ export default async function HomePage() {
                   href={whatsappHref(settings.whatsapp_number, `Assalam-o-Alaikum ${settings.cafe_name}! I would like to place an order.`)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-mint-glow px-6 font-label text-label-lg text-on-secondary-fixed transition hover:opacity-95 active:scale-[0.98]"
+                  className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-whatsapp px-6 font-label text-label-lg text-on-secondary-fixed transition hover:opacity-95 active:scale-[0.98]"
                 >
                   <Icon name="chat" fill size={20} /> Order via WhatsApp
                 </a>
@@ -248,7 +248,7 @@ export default async function HomePage() {
                 title="Map to Spices Cafe"
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
-                className="absolute inset-0 h-full w-full border-0 grayscale-[30%] invert-[90%] hue-rotate-180"
+                className="absolute inset-0 h-full w-full border-0 dark:grayscale-[30%] dark:invert-[90%] dark:hue-rotate-180"
               />
             ) : (
               <a

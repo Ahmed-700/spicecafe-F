@@ -1,49 +1,144 @@
 @import "tailwindcss";
 
-/* ---------------------------------------------------------------------------
-   Spices Cafe design tokens, ported from the Google Stitch export
-   ("Spices Dark Neon"). Strict dark mode, like the Stitch screens.
-   --------------------------------------------------------------------------- */
-@theme {
-  /* surfaces */
-  --color-surface: #111317;
-  --color-surface-base: #0f1115;
-  --color-surface-card: #161a22;
-  --color-surface-elevated: #1e232e;
-  --color-surface-container: #1e2024;
-  --color-surface-container-high: #282a2e;
-  --color-surface-container-lowest: #0c0e12;
+/* `dark:` utilities follow the site's own theme switch (data-theme on <html>). */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
-  /* brand */
-  --color-primary: #ffb3ac;
-  --color-on-primary: #680008;
-  --color-primary-container: #ff544e;
-  --color-on-primary-container: #5c0006;
-  --color-chili-neon: #ff4545;
-  --color-chili-subtle: rgba(239, 56, 56, 0.12);
-  --color-mint-glow: #00d084;
-  --color-mint-subtle: rgba(16, 185, 129, 0.12);
-  --color-on-secondary-fixed: #002113;
-  --color-amber-flame: #f59e0b;
-  --color-amber-subtle: rgba(245, 158, 11, 0.14);
-  --color-error: #ffb4ab;
+/* ---------------------------------------------------------------------------
+   Spices Cafe design tokens.
+   LIGHT (default): Google Stitch "warm cream" light theme.
+   DARK: Google Stitch "Spices Dark Neon" (the original design).
+   Components use the colour names below; the values switch with data-theme.
+   --------------------------------------------------------------------------- */
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+
+  /* surfaces */
+  --c-surface: #faf7f2; /* page + header (warm cream) */
+  --c-surface-base: #f3eee6; /* footer, admin canvas */
+  --c-surface-card: #ffffff; /* cards */
+  --c-surface-elevated: #f1f5f9; /* inactive pills, steppers, round buttons (slate-100) */
+  --c-surface-sheet: #ffffff; /* drawers, pop-ups, toasts */
+  --c-surface-field: #ffffff; /* search box, inputs */
+  --c-surface-container: #f8f5ef;
+  --c-surface-container-high: #ece6dc;
+  --c-surface-container-lowest: #ffffff;
+
+  /* brand / accents */
+  --c-brand: #ff4d4d; /* logo flame + "Cafe" */
+  --c-primary: #c81e30; /* accent TEXT (links, eyebrow labels): Stitch #E63946 deepened for AA on cream */
+  --c-on-primary: #ffffff;
+  --c-primary-container: #d62839; /* accent fills: active tab, selected pill, Add (white text = 5:1) */
+  --c-on-primary-container: #ffffff;
+  --c-chili-neon: #b91c1c; /* red text: closed, errors, remove (red-700) */
+  --c-chili-subtle: rgba(230, 57, 70, 0.1);
+  --c-mint-glow: #047857; /* green text/icons (emerald-700, readable on white) */
+  --c-mint-subtle: #ecfdf5; /* emerald-50 */
+  --c-whatsapp: #00d084; /* WhatsApp buttons (fill) */
+  --c-on-secondary-fixed: #002113; /* text on WhatsApp buttons */
+  --c-amber-flame: #b45309; /* prices, subtitles (amber-700; Stitch amber-600 deepened for AA) */
+  --c-amber-subtle: #fffbeb; /* amber-50 */
+  --c-error: #b91c1c;
+  --c-placeholder-bg: rgba(255, 251, 235, 0.7); /* amber-50/70 photo placeholder */
+  --c-placeholder-icon: rgba(217, 119, 6, 0.9); /* amber-600/90 */
 
   /* text */
-  --color-text-primary: #f9fafb;
-  --color-text-secondary: #9ca3af;
-  --color-text-muted: #6b7280;
-  --color-on-surface: #e2e2e8;
+  --c-text-primary: #1c1917;
+  --c-text-secondary: #475569; /* slate-600 (Stitch slate-500 deepened for AA on cream) */
+  --c-text-muted: #94a3b8; /* slate-400: placeholders */
+  --c-on-surface: #1c1917;
 
   /* borders */
-  --color-border-subtle: rgba(255, 255, 255, 0.08);
-  --color-border-interactive: rgba(255, 255, 255, 0.16);
+  --c-border-subtle: rgba(226, 232, 240, 0.9); /* slate-200 */
+  --c-border-interactive: #cbd5e1; /* slate-300 */
+}
 
-  /* fonts (set by next/font in layout.tsx) */
-  --font-display: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
-  --font-body: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --c-surface: #111317;
+  --c-surface-base: #0f1115;
+  --c-surface-card: #161a22;
+  --c-surface-elevated: #1e232e;
+  --c-surface-sheet: #1e232e;
+  --c-surface-field: #1e232e;
+  --c-surface-container: #1e2024;
+  --c-surface-container-high: #282a2e;
+  --c-surface-container-lowest: #0c0e12;
+
+  --c-brand: #ff544e;
+  --c-primary: #ffb3ac;
+  --c-on-primary: #680008;
+  --c-primary-container: #ff544e;
+  --c-on-primary-container: #5c0006;
+  --c-chili-neon: #ff4545;
+  --c-chili-subtle: rgba(239, 56, 56, 0.12);
+  --c-mint-glow: #00d084;
+  --c-mint-subtle: rgba(16, 185, 129, 0.12);
+  --c-whatsapp: #00d084;
+  --c-on-secondary-fixed: #002113;
+  --c-amber-flame: #f59e0b;
+  --c-amber-subtle: rgba(245, 158, 11, 0.14);
+  --c-error: #ffb4ab;
+  --c-placeholder-bg: #1e232e;
+  --c-placeholder-icon: rgba(255, 84, 78, 0.7);
+
+  --c-text-primary: #f9fafb;
+  --c-text-secondary: #9ca3af;
+  --c-text-muted: #6b7280;
+  --c-on-surface: #e2e2e8;
+
+  --c-border-subtle: rgba(255, 255, 255, 0.08);
+  --c-border-interactive: rgba(255, 255, 255, 0.16);
+}
+
+@theme inline {
+  /* surfaces */
+  --color-surface: var(--c-surface);
+  --color-surface-base: var(--c-surface-base);
+  --color-surface-card: var(--c-surface-card);
+  --color-surface-elevated: var(--c-surface-elevated);
+  --color-surface-sheet: var(--c-surface-sheet);
+  --color-surface-field: var(--c-surface-field);
+  --color-surface-container: var(--c-surface-container);
+  --color-surface-container-high: var(--c-surface-container-high);
+  --color-surface-container-lowest: var(--c-surface-container-lowest);
+
+  /* brand */
+  --color-brand: var(--c-brand);
+  --color-primary: var(--c-primary);
+  --color-on-primary: var(--c-on-primary);
+  --color-primary-container: var(--c-primary-container);
+  --color-on-primary-container: var(--c-on-primary-container);
+  --color-chili-neon: var(--c-chili-neon);
+  --color-chili-subtle: var(--c-chili-subtle);
+  --color-mint-glow: var(--c-mint-glow);
+  --color-mint-subtle: var(--c-mint-subtle);
+  --color-whatsapp: var(--c-whatsapp);
+  --color-on-secondary-fixed: var(--c-on-secondary-fixed);
+  --color-amber-flame: var(--c-amber-flame);
+  --color-amber-subtle: var(--c-amber-subtle);
+  --color-error: var(--c-error);
+  --color-placeholder-icon: var(--c-placeholder-icon);
+
+  /* text */
+  --color-text-primary: var(--c-text-primary);
+  --color-text-secondary: var(--c-text-secondary);
+  --color-text-muted: var(--c-text-muted);
+  --color-on-surface: var(--c-on-surface);
+
+  /* borders */
+  --color-border-subtle: var(--c-border-subtle);
+  --color-border-interactive: var(--c-border-interactive);
+
+  /* one font family everywhere: Plus Jakarta Sans (set by next/font in layout.tsx) */
+  --font-display: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
   --font-label: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+}
 
+@theme {
   /* radii (Stitch tailwind config) */
   --radius-lg: 0.5rem;
   --radius-xl: 0.75rem;
@@ -103,7 +198,6 @@
 }
 
 html {
-  color-scheme: dark;
   background: var(--color-surface);
   -webkit-tap-highlight-color: transparent;
 }
@@ -135,11 +229,20 @@ body {
 
 /* placeholder food tile (used until real photos are uploaded) */
 .food-placeholder {
+  /* light: Stitch amber-50/70 tile */
+  background: var(--c-placeholder-bg);
+}
+[data-theme="dark"] .food-placeholder {
   background:
     radial-gradient(120% 90% at 20% 10%, rgba(239, 56, 56, 0.22), transparent 55%),
     radial-gradient(120% 90% at 90% 100%, rgba(245, 158, 11, 0.18), transparent 55%),
     repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.025) 0 2px, transparent 2px 10px),
-    var(--color-surface-elevated);
+    var(--c-placeholder-bg);
+}
+
+::selection {
+  background: #dc2626; /* red-600, as in the Stitch light theme */
+  color: #ffffff;
 }
 
 /* ---------------------------------------------------------------------------

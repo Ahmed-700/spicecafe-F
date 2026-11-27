@@ -1,7 +1,7 @@
 // Small shared building blocks for the admin panel (Stitch "Spices Hub" style).
 
 export const inputCls =
-  "min-h-11 w-full rounded-lg bg-surface-elevated px-3 py-2 font-body text-body-md text-text-primary ring-1 ring-border-subtle placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-primary-container disabled:opacity-60";
+  "min-h-11 w-full rounded-lg bg-surface-field px-3 py-2 font-body text-body-md text-text-primary ring-1 ring-border-subtle placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-primary-container disabled:opacity-60";
 
 export const btnPrimary =
   "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-primary-container px-4 font-label text-label-lg text-on-primary-container transition hover:brightness-110 active:scale-[0.98] disabled:opacity-50";
@@ -86,7 +86,7 @@ export function Switch({
       />
       <span
         aria-hidden
-        className="relative h-6 w-11 shrink-0 rounded-full bg-surface-container-high ring-1 ring-border-interactive transition-colors peer-checked:bg-mint-glow peer-focus-visible:ring-2 peer-focus-visible:ring-primary-container after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-text-primary after:transition-transform peer-checked:after:translate-x-5"
+        className="relative h-6 w-11 shrink-0 rounded-full bg-surface-container-high ring-1 ring-border-interactive transition-colors peer-checked:bg-whatsapp peer-focus-visible:ring-2 peer-focus-visible:ring-primary-container after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow after:transition-transform dark:after:bg-text-primary peer-checked:after:translate-x-5"
       />
       <span className="font-label text-label-md text-text-primary">{label}</span>
     </label>

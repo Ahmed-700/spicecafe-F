@@ -182,7 +182,7 @@ function ItemRow({
             <Image src={item.image_url} alt="" fill sizes="56px" className="object-cover" />
           ) : (
             <div className="food-placeholder absolute inset-0 flex items-center justify-center">
-              <Icon name={categoryIcon(categorySlug)} size={24} className="text-primary-container/70" />
+              <Icon name={categoryIcon(categorySlug)} size={24} className="text-placeholder-icon" />
             </div>
           )}
         </div>

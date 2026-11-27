@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Icon } from "@/components/Icon";
+import { ThemeSegmented } from "@/components/ThemeToggle";
 import { telHref, whatsappHref } from "@/lib/format";
 import type { Category, Settings } from "@/lib/types";
 import { SocialLinks } from "./SocialLinks";
@@ -7,10 +8,13 @@ import { SocialLinks } from "./SocialLinks";
 export function Footer({ settings, categories }: { settings: Settings; categories: Category[] }) {
   return (
     <footer className="mt-16 border-t border-border-subtle bg-surface-base pb-36 pt-12 md:pb-12">
+      <div className="mx-auto mb-10 flex max-w-7xl justify-center border-b border-border-subtle px-4 pb-8 md:justify-start md:px-8">
+        <ThemeSegmented />
+      </div>
       <div className="mx-auto grid max-w-7xl gap-10 px-4 md:grid-cols-4 md:px-8">
         <div className="md:col-span-1">
           <p className="flex items-center gap-1.5 font-display text-headline-sm font-extrabold text-text-primary">
-            <Icon name="local_fire_department" fill className="text-primary-container" />
+            <Icon name="local_fire_department" fill className="text-brand" />
             {settings.cafe_name}
           </p>
           <p className="mt-2 font-body text-body-md text-text-secondary">{settings.tagline}</p>

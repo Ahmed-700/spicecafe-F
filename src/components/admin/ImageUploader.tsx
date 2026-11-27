@@ -60,7 +60,7 @@ export function ImageUploader({
           <Image src={preview} alt={`${label} preview`} fill sizes="384px" className="object-cover" unoptimized={preview.startsWith("blob:")} />
         ) : (
           <div className="food-placeholder absolute inset-0 flex flex-col items-center justify-center gap-2 text-text-secondary">
-            <Icon name="add_photo_alternate" size={40} className="text-primary-container/70" />
+            <Icon name="add_photo_alternate" size={40} className="text-placeholder-icon" />
             <span className="font-label text-label-md">Placeholder shown on the website</span>
           </div>
         )}

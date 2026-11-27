@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { AdminNav } from "@/components/admin/AdminNav";
 import { StoreToggle } from "@/components/admin/StoreToggle";
+import { ThemeIconButton } from "@/components/ThemeToggle";
 import { Icon } from "@/components/Icon";
 import { getStoreOpenFlag } from "@/lib/admin-data";
 import { requireStaff } from "@/lib/auth";
@@ -37,7 +38,7 @@ async function AdminShell({ children }: { children: React.ReactNode }) {
       <aside className="no-print sticky top-0 hidden h-dvh flex-col justify-between border-r border-border-subtle bg-surface-card p-5 lg:flex">
         <div className="flex flex-col gap-8">
           <Link href="/admin/menu" className="flex items-center gap-2">
-            <Icon name="local_fire_department" fill size={30} className="text-primary-container" />
+            <Icon name="local_fire_department" fill size={30} className="text-brand" />
             <span>
               <span className="block font-display text-headline-sm font-bold text-text-primary">Spices Hub</span>
               <span className="block font-label text-label-sm uppercase text-primary-container">Kitchen admin</span>
@@ -59,7 +60,7 @@ async function AdminShell({ children }: { children: React.ReactNode }) {
         <header className="no-print sticky top-0 z-30 border-b border-border-subtle bg-surface-base/85 backdrop-blur-xl">
           <div className="flex min-h-16 items-center justify-between gap-3 px-3 md:px-6">
             <Link href="/admin/menu" className="flex items-center gap-2 lg:hidden">
-              <Icon name="local_fire_department" fill size={26} className="text-primary-container" />
+              <Icon name="local_fire_department" fill size={26} className="text-brand" />
               <span className="font-display text-body-lg font-bold text-text-primary">Spices Hub</span>
             </Link>
             <div className="hidden lg:block" />
@@ -72,6 +73,7 @@ async function AdminShell({ children }: { children: React.ReactNode }) {
               >
                 <Icon name="visibility" size={18} /> View live site
               </Link>
+              <ThemeIconButton className="h-10 w-10" />
               <form action={logout}>
                 <button
                   type="submit"

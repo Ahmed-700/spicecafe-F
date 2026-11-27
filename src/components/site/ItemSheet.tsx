@@ -224,7 +224,7 @@ function SheetBody({ item, category, onDone }: { item: MenuItem; category: Categ
         </div>
       </div>
 
-      <div className="flex items-center gap-3 border-t border-border-subtle bg-surface-elevated px-4 py-3 pb-safe md:px-6">
+      <div className="flex items-center gap-3 border-t border-border-subtle bg-surface-sheet px-4 py-3 pb-safe md:px-6">
         <div className="flex items-center rounded-full bg-surface-card ring-1 ring-border-subtle">
           <button
             type="button"

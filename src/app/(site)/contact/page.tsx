@@ -36,7 +36,7 @@ export default async function ContactPage() {
               href={whatsappHref(s.whatsapp_number, `Assalam-o-Alaikum ${s.cafe_name}!`)}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex min-h-12 items-center gap-3 rounded-xl bg-mint-glow px-4 font-label text-label-lg text-on-secondary-fixed"
+              className="flex min-h-12 items-center gap-3 rounded-xl bg-whatsapp px-4 font-label text-label-lg text-on-secondary-fixed"
             >
               <Icon name="chat" fill /> WhatsApp us
             </a>

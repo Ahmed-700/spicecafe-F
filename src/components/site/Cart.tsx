@@ -168,7 +168,7 @@ export function CartContents({ onNavigate }: { onNavigate?: () => void }) {
           target="_blank"
           rel="noopener noreferrer"
           onClick={() => setSent(true)}
-          className="flex min-h-14 items-center justify-center gap-2 rounded-full bg-mint-glow px-6 text-center font-label text-label-lg text-on-secondary-fixed shadow-[0_8px_30px_rgba(0,208,132,0.3)] transition active:scale-[0.98]"
+          className="flex min-h-14 items-center justify-center gap-2 rounded-full bg-whatsapp px-6 text-center font-label text-label-lg text-on-secondary-fixed shadow-[0_8px_30px_rgba(0,208,132,0.3)] transition active:scale-[0.98]"
         >
           <Icon name="chat" fill size={22} /> Order Now on WhatsApp · {formatRs(totals.subtotal)}
         </a>
@@ -246,7 +246,7 @@ export function CartButton({ className = "" }: { className?: string }) {
     <button
       type="button"
       onClick={() => setCartOpen(true)}
-      className={`relative flex h-11 w-11 items-center justify-center rounded-full bg-surface-elevated text-text-primary hover:bg-chili-subtle ${className}`}
+      className={`relative flex h-11 w-11 items-center justify-center rounded-full bg-surface-elevated text-text-primary ring-1 ring-border-subtle hover:bg-chili-subtle dark:ring-0 ${className}`}
       aria-label={`Open cart, ${shown} items`}
     >
       <Icon name="shopping_bag" size={20} />
@@ -285,7 +285,7 @@ export function FloatingCartBar() {
           <button
             type="button"
             onClick={() => setCartOpen(true)}
-            className="flex min-h-12 w-full items-center justify-between rounded-full bg-primary-container px-5 font-label text-label-lg text-on-primary-container shadow-[0_8px_30px_rgba(255,69,69,0.35)]"
+            className="flex min-h-12 w-full items-center justify-between rounded-full bg-primary-container px-5 font-label text-label-lg text-on-primary-container shadow-[0_6px_20px_rgba(230,57,70,0.28)]"
           >
             <span className="flex items-center gap-2">
               <motion.span key={bump} animate={{ scale: [1, 1.25, 1] }} transition={{ duration: 0.35 }} className="flex">
@@ -317,7 +317,7 @@ export function Toast() {
             initial={{ opacity: 0, y: -12, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -12 }}
-            className="flex max-w-md items-center gap-2 rounded-full bg-surface-elevated px-4 py-2.5 font-label text-label-md text-text-primary shadow-xl ring-1 ring-border-interactive"
+            className="flex max-w-md items-center gap-2 rounded-full bg-surface-sheet px-4 py-2.5 font-label text-label-md text-text-primary shadow-xl ring-1 ring-border-interactive"
           >
             <Icon name="check_circle" size={18} fill className="text-mint-glow" />
             {toast.text}

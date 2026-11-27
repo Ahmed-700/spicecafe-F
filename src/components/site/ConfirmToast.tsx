@@ -71,7 +71,7 @@ export function ConfirmToast() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={reduce ? { opacity: 0 } : { opacity: 0, y: 16, scale: 0.97 }}
             transition={{ type: "spring", stiffness: 500, damping: 36 }}
-            className="relative w-full max-w-sm rounded-2xl bg-surface-elevated p-5 shadow-2xl ring-1 ring-border-interactive"
+            className="relative w-full max-w-sm rounded-2xl bg-surface-sheet p-5 shadow-2xl ring-1 ring-border-interactive"
           >
             <div className="flex items-start gap-3">
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-chili-subtle text-chili-neon">

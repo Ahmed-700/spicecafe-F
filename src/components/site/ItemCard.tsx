@@ -91,14 +91,14 @@ export function ItemCard({
         {/* name + price: stacked on small cards, side by side on laptops */}
         <div className="flex flex-col gap-0.5 lg:flex-row lg:items-start lg:justify-between lg:gap-2">
           <div className="min-w-0">
-            <h3 className="font-display text-[0.875rem] font-semibold leading-[1.25rem] text-text-primary lg:text-headline-sm">
+            <h3 className="font-display text-[0.875rem] font-bold leading-[1.25rem] text-text-primary lg:text-headline-sm">
               <button type="button" onClick={() => openItem(item.id)} className="relative line-clamp-2 text-left before:absolute before:-inset-y-3 before:inset-x-0 before:content-[''] hover:text-primary lg:line-clamp-none">
                 {item.name}
                 {item.is_spicy && <span className="ml-1" aria-label="spicy">🌶️</span>}
               </button>
             </h3>
             {item.tagline && (
-              <p className="mt-0.5 font-label text-[0.6875rem] leading-4 text-amber-flame/90 lg:text-label-md">{item.tagline}</p>
+              <p className="mt-0.5 font-label text-[0.6875rem] leading-4 text-amber-flame lg:text-label-md">{item.tagline}</p>
             )}
           </div>
           <AnimatedPrice
@@ -180,7 +180,7 @@ export function ItemCard({
           aria-label={soldOut ? `Sold out: ${item.name}` : hasExtras ? `Customise & add: ${item.name}` : `Add to cart: ${item.name}`}
           className={`mt-auto flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl px-3 font-label text-[0.8125rem] font-semibold transition-colors active:scale-[0.97] disabled:cursor-not-allowed lg:rounded-full lg:text-label-lg ${
             added
-              ? "bg-mint-glow text-on-secondary-fixed"
+              ? "bg-whatsapp text-on-secondary-fixed"
               : soldOut
                 ? "bg-surface-elevated text-text-secondary"
                 : "bg-primary-container text-on-primary-container hover:brightness-110"

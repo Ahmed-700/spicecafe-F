@@ -5,7 +5,7 @@ import { Icon } from "@/components/Icon";
 import { login } from "../auth-actions";
 
 const inputCls =
-  "min-h-12 w-full rounded-xl bg-surface-elevated px-4 font-body text-body-md text-text-primary ring-1 ring-border-subtle focus:outline-none focus:ring-2 focus:ring-primary-container";
+  "min-h-12 w-full rounded-xl bg-surface-field px-4 font-body text-body-md text-text-primary ring-1 ring-border-subtle focus:outline-none focus:ring-2 focus:ring-primary-container";
 
 export function LoginForm() {
   const [state, action, pending] = useActionState(login, undefined);

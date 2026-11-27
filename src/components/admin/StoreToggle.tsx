@@ -35,7 +35,7 @@ export function StoreToggle({ initial, canEdit }: { initial: boolean; canEdit: b
         on ? "bg-mint-subtle text-mint-glow ring-mint-glow/30" : "bg-chili-subtle text-chili-neon ring-chili-neon/30"
       }`}
     >
-      <span className={`h-2 w-2 rounded-full ${on ? "animate-pulse bg-mint-glow" : "bg-chili-neon"}`} />
+      <span className={`h-2 w-2 rounded-full ${on ? "animate-pulse bg-whatsapp" : "bg-chili-neon"}`} />
       <span className="hidden sm:inline">{on ? "Cafe open" : "Shown as closed"}</span>
       <span className="sm:hidden">{on ? "Open" : "Closed"}</span>
     </button>

@@ -41,7 +41,7 @@ export function FoodImage({
       aria-label={`${alt} (photo coming soon)`}
       className={`food-placeholder absolute inset-0 flex items-center justify-center ${className}`}
     >
-      <Icon name={categoryIcon(categorySlug)} size={iconSize} className="text-primary-container/70 drop-shadow-[0_0_18px_rgba(255,69,69,0.35)]" />
+      <Icon name={categoryIcon(categorySlug)} size={iconSize} className="text-placeholder-icon drop-shadow-[0_2px_4px_rgba(217,119,6,0.15)] dark:drop-shadow-[0_0_18px_rgba(255,69,69,0.35)]" />
     </div>
   );
 }

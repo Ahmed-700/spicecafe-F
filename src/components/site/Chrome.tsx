@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense } from "react";
 import { Icon, type IconName } from "@/components/Icon";
+import { ThemeIconButton } from "@/components/ThemeToggle";
 import { whatsappHref } from "@/lib/format";
 import { CartButton } from "./Cart";
 import { useSite, useStoreOpen } from "./SiteProvider";
@@ -21,9 +22,9 @@ export function Logo({ size = "md" }: { size?: "md" | "lg" }) {
   // Placeholder wordmark until the real logo is uploaded in Admin → Settings.
   return (
     <span className="flex items-center gap-1.5">
-      <Icon name="local_fire_department" fill size={size === "lg" ? 34 : 24} className="text-primary-container" />
+      <Icon name="local_fire_department" fill size={size === "lg" ? 34 : 24} className="text-brand" />
       <span className={`whitespace-nowrap font-display font-extrabold tracking-tight text-text-primary ${size === "lg" ? "text-headline-lg" : "text-headline-sm max-[359px]:text-base"}`}>
-        Spices <span className="text-primary-container">Cafe</span>
+        Spices <span className="text-brand">Cafe</span>
       </span>
     </span>
   );
@@ -46,10 +47,10 @@ export function OpenBadge() {
   return (
     <span
       className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-label text-label-sm max-[359px]:px-2 ${
-        open ? "bg-mint-subtle text-mint-glow" : "bg-chili-subtle text-chili-neon"
+        open ? "bg-mint-subtle text-mint-glow ring-1 ring-emerald-200 dark:ring-0" : "bg-chili-subtle text-chili-neon ring-1 ring-red-200 dark:ring-0"
       }`}
     >
-      <span className={`h-1.5 w-1.5 rounded-full ${open ? "animate-pulse bg-mint-glow" : "bg-chili-neon"}`} />
+      <span className={`h-1.5 w-1.5 rounded-full ${open ? "animate-pulse bg-whatsapp" : "bg-chili-neon"}`} />
       {/* very small phones: just the coloured dot (text kept for screen readers) */}
       <span className="max-[359px]:sr-only">{open ? "Open" : "Closed"}</span>
     </span>
@@ -99,12 +100,14 @@ export function Header() {
 
         <div className="flex items-center gap-2">
           <OpenBadge />
+          {/* phones: the theme switch is in the footer, to keep this header uncluttered */}
+          <ThemeIconButton className="hidden md:flex" />
           <a
             href={whatsappHref(settings.whatsapp_number, `Assalam-o-Alaikum ${settings.cafe_name}!`)}
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Chat with us on WhatsApp"
-            className="flex h-11 w-11 items-center justify-center rounded-full bg-surface-elevated text-mint-glow transition-colors hover:bg-mint-subtle"
+            className="flex h-11 w-11 items-center justify-center rounded-full bg-surface-elevated text-mint-glow ring-1 ring-border-subtle transition-colors hover:bg-mint-subtle dark:ring-0"
           >
             <Icon name="chat" fill size={20} />
           </a>
@@ -119,7 +122,7 @@ export function BottomNav() {
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-50 border-t border-border-subtle bg-surface/90 pb-safe backdrop-blur-xl md:hidden"
+      className="fixed inset-x-0 bottom-0 z-50 border-t border-border-subtle bg-surface-card/95 pb-safe shadow-[0_-4px_16px_rgba(15,23,42,0.06)] backdrop-blur-xl md:hidden dark:bg-surface/90 dark:shadow-none"
     >
       <Suspense fallback={<BottomLinks pathname={null} />}>
         <BottomLinksWithPath />
@@ -184,7 +187,7 @@ export function FloatingWhatsApp() {
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Order on WhatsApp"
-      className="fixed bottom-6 right-6 z-40 hidden h-14 w-14 items-center justify-center rounded-full bg-mint-glow text-on-secondary-fixed shadow-[0_8px_30px_rgba(0,208,132,0.35)] transition hover:scale-105 md:flex"
+      className="fixed bottom-6 right-6 z-40 hidden h-14 w-14 items-center justify-center rounded-full bg-whatsapp text-on-secondary-fixed shadow-[0_8px_30px_rgba(0,208,132,0.35)] transition hover:scale-105 md:flex"
     >
       <Icon name="chat" fill size={26} />
     </a>

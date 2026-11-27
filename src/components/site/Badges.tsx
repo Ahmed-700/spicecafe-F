@@ -10,7 +10,7 @@ export function ItemBadges({ item, className = "" }: { item: MenuItem; className
         </span>
       )}
       {item.is_new && (
-        <span className="rounded-full bg-mint-glow px-2 py-1 font-label text-label-sm text-on-secondary-fixed">New</span>
+        <span className="rounded-full bg-whatsapp px-2 py-1 font-label text-label-sm text-on-secondary-fixed">New</span>
       )}
       {item.is_spicy && (
         <span className="rounded-full bg-chili-subtle px-2 py-1 font-label text-label-sm text-chili-neon backdrop-blur-md">
@@ -18,7 +18,7 @@ export function ItemBadges({ item, className = "" }: { item: MenuItem; className
         </span>
       )}
       {item.type === "DEAL" && !item.is_new && (
-        <span className="rounded-full bg-amber-flame px-2 py-1 font-label text-label-sm text-surface-base">Deal</span>
+        <span className="rounded-full bg-amber-flame px-2 py-1 font-label text-label-sm text-white dark:text-surface-base">Deal</span>
       )}
     </div>
   );

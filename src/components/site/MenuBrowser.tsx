@@ -97,7 +97,7 @@ export function MenuBrowser({ onlyCategorySlug }: { onlyCategorySlug?: string })
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search burgers, wings, pasta, pizzas, deals..."
             aria-label="Search the menu"
-            className="h-11 w-full rounded-xl bg-surface-elevated pl-11 pr-4 font-body text-base text-text-primary md:h-12 md:rounded-full md:pl-12 md:text-body-md ring-1 ring-border-subtle placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-primary-container"
+            className="h-11 w-full rounded-xl bg-surface-field pl-11 shadow-sm dark:shadow-none pr-4 font-body text-base text-text-primary md:h-12 md:rounded-full md:pl-12 md:text-body-md ring-1 ring-border-subtle placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-primary-container"
           />
         </div>
         <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 py-1" role="group" aria-label="Filters">
@@ -110,7 +110,7 @@ export function MenuBrowser({ onlyCategorySlug }: { onlyCategorySlug?: string })
                 aria-pressed={on}
                 onClick={() => toggle(f.id)}
                 className={`relative min-h-9 shrink-0 rounded-full px-3.5 font-label text-label-md ring-1 transition-colors before:absolute before:-inset-y-1 before:inset-x-0 before:content-[''] ${
-                  on ? "bg-amber-subtle text-amber-flame ring-amber-flame/40" : "bg-surface-card text-text-secondary ring-border-subtle hover:text-text-primary"
+                  on ? "bg-amber-subtle text-amber-flame ring-amber-flame/40" : "bg-surface-card text-text-secondary shadow-sm ring-border-subtle hover:text-text-primary dark:shadow-none"
                 }`}
               >
                 {f.label}
@@ -135,7 +135,7 @@ export function MenuBrowser({ onlyCategorySlug }: { onlyCategorySlug?: string })
                     data-slug={c.slug}
                     onClick={() => jump(c.slug)}
                     className={`relative min-h-9 shrink-0 rounded-full px-4 font-label text-label-md transition-colors before:absolute before:-inset-y-1 before:inset-x-0 before:content-[''] ${
-                      on ? "text-on-primary-container" : "bg-surface-elevated text-text-secondary hover:text-text-primary"
+                      on ? "text-on-primary-container" : "bg-surface-field text-text-secondary shadow-sm ring-1 ring-border-subtle hover:text-text-primary dark:shadow-none dark:ring-0"
                     }`}
                   >
                     {on && (

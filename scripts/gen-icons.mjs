@@ -16,13 +16,13 @@ const ICONS = [
   'person', 'lock', 'refresh', 'open_in_new', 'sentiment_dissatisfied', 'percent', 'whatshot', 'egg_alt',
   // admin
   'dashboard', 'menu_book', 'category', 'tune', 'settings', 'group', 'logout', 'print', 'notifications',
-  'visibility', 'visibility_off', 'edit', 'upload', 'image', 'inventory_2', 'trending_up', 'content_copy', 'arrow_upward',
+  'visibility', 'visibility_off', 'light_mode', 'dark_mode', 'edit', 'upload', 'image', 'inventory_2', 'trending_up', 'content_copy', 'arrow_upward',
   'arrow_downward', 'add_photo_alternate', 'menu', 'volume_up', 'filter_list', 'local_shipping',
 ];
 
 // Icons that are also drawn in their filled style (everything else ships outline only).
 const FILLED = new Set([
-  'local_fire_department', 'chat', 'check_circle', 'bolt',
+  'local_fire_department', 'chat', 'check_circle', 'bolt', 'light_mode', 'dark_mode',
   // bottom nav (filled when active)
   'home', 'restaurant', 'sell', 'schedule',
   // order tracking steps
