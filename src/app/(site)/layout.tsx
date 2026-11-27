@@ -1,4 +1,5 @@
 import { CartDrawer, FloatingCartBar, Toast } from "@/components/site/Cart";
+import { ConfirmToast } from "@/components/site/ConfirmToast";
 import { Banners, BottomNav, FloatingWhatsApp, Header } from "@/components/site/Chrome";
 import { Footer } from "@/components/site/Footer";
 import { ItemSheet } from "@/components/site/ItemSheet";
@@ -33,6 +34,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <ItemSheet />
       <CartDrawer />
       <Toast />
+      <ConfirmToast />
     </SiteProvider>
   );
 }

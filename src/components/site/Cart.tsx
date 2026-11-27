@@ -30,6 +30,20 @@ export function CartContents({ onNavigate }: { onNavigate?: () => void }) {
   const remove = useCart((s) => s.remove);
   const clear = useCart((s) => s.clear);
   const [sent, setSent] = useState(false);
+  const { askConfirm, showToast } = useUi.getState();
+
+  /** Ask before taking an item out (trash button, or "−" when only 1 is left). */
+  const confirmRemove = (key: string, name: string) =>
+    askConfirm({
+      title: `Remove ${name}?`,
+      message: "It will be taken out of your cart.",
+      confirmLabel: "Remove",
+      cancelLabel: "Keep it",
+      onConfirm: () => {
+        remove(key);
+        showToast(`Removed ${name} from your cart`);
+      },
+    });
 
   if (!hydrated) return <div className="p-6 text-text-secondary">Loading your cart…</div>;
 
@@ -98,7 +112,7 @@ export function CartContents({ onNavigate }: { onNavigate?: () => void }) {
                     </div>
                     <button
                       type="button"
-                      onClick={() => remove(l.key)}
+                      onClick={() => confirmRemove(l.key, l.name)}
                       className="-mr-2 -mt-2 flex h-11 w-11 shrink-0 items-center justify-center text-text-secondary hover:text-error"
                       aria-label={`Remove ${l.name}`}
                     >
@@ -109,7 +123,7 @@ export function CartContents({ onNavigate }: { onNavigate?: () => void }) {
                     <div className="flex items-center rounded-full bg-surface-elevated">
                       <button
                         type="button"
-                        onClick={() => setQuantity(l.key, l.quantity - 1)}
+                        onClick={() => (l.quantity <= 1 ? confirmRemove(l.key, l.name) : setQuantity(l.key, l.quantity - 1))}
                         className="flex h-9 w-9 items-center justify-center text-text-primary"
                         aria-label={`Decrease ${l.name}`}
                       >
@@ -177,9 +191,18 @@ export function CartContents({ onNavigate }: { onNavigate?: () => void }) {
 
       <button
         type="button"
-        onClick={() => {
-          if (confirm("Remove everything from your cart?")) clear();
-        }}
+        onClick={() =>
+          askConfirm({
+            title: "Clear your cart?",
+            message: `All ${count} ${count === 1 ? "item" : "items"} will be removed from your cart.`,
+            confirmLabel: "Clear cart",
+            cancelLabel: "Cancel",
+            onConfirm: () => {
+              clear();
+              showToast("Your cart is now empty");
+            },
+          })
+        }
         className="mx-auto flex min-h-11 items-center gap-2 rounded-full px-4 font-label text-label-md text-text-secondary hover:text-error"
       >
         <Icon name="delete" size={18} /> Clear cart

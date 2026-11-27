@@ -84,22 +84,38 @@ type UiState = {
   sheetItemId: string | null;
   cartOpen: boolean;
   toast: { id: number; text: string } | null;
+  confirm: ConfirmRequest | null;
   bump: number;
   openItem: (id: string) => void;
   closeItem: () => void;
   setCartOpen: (open: boolean) => void;
   showToast: (text: string) => void;
+  /** Ask the customer to confirm a destructive action with the site's own pop-up. */
+  askConfirm: (request: Omit<ConfirmRequest, "id">) => void;
+  closeConfirm: () => void;
   bumpCart: () => void;
+};
+
+export type ConfirmRequest = {
+  id: number;
+  title: string;
+  message: string;
+  confirmLabel: string;
+  cancelLabel: string;
+  onConfirm: () => void;
 };
 
 export const useUi = create<UiState>()((set) => ({
   sheetItemId: null,
   cartOpen: false,
   toast: null,
+  confirm: null,
   bump: 0,
   openItem: (id) => set({ sheetItemId: id }),
   closeItem: () => set({ sheetItemId: null }),
   setCartOpen: (cartOpen) => set({ cartOpen }),
   showToast: (text) => set({ toast: { id: Date.now(), text } }),
+  askConfirm: (request) => set({ confirm: { ...request, id: Date.now() } }),
+  closeConfirm: () => set({ confirm: null }),
   bumpCart: () => set((s) => ({ bump: s.bump + 1 })),
 }));
