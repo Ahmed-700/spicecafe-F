@@ -1,7 +1,7 @@
 "use server";
 
 import { updateTag } from "next/cache";
-import sharp from "sharp";
+import sharp, { type Metadata as SharpMetadata } from "sharp";
 import { z } from "zod";
 import { assertOwner, assertStaff } from "@/lib/auth";
 import { MENU_TAG, SETTINGS_TAG } from "@/lib/menu";
@@ -262,12 +262,68 @@ export async function saveCategory(input: z.input<typeof categorySchema>) {
 
 /* --------------------------------- images --------------------------------- */
 
+const BUCKET = "menu-images";
 const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/avif"];
-const MAX_BYTES = 5 * 1024 * 1024;
+/** Photos arrive already compressed by the browser (usually 200–400 KB). */
+const MAX_BYTES = 3 * 1024 * 1024;
+const MAX_SIDE = 2000;
+/** Files above this are re-encoded on the server as a fallback (e.g. old browsers). */
+const REENCODE_ABOVE_BYTES = 1024 * 1024;
+
+type ImageTarget = "item" | "category" | "logo" | "hero";
+
+/** Where each target's photo link lives in the database. */
+function imageColumn(target: ImageTarget) {
+  if (target === "item") return { table: "menu_items", column: "image_url", byId: true } as const;
+  if (target === "category") return { table: "categories", column: "image_url", byId: true } as const;
+  if (target === "logo") return { table: "settings", column: "logo_url", byId: false } as const;
+  return { table: "settings", column: "hero_image_url", byId: false } as const;
+}
+
+/** Storage path of a file in our bucket, worked out from its public link (null if it isn't ours). */
+function storagePathFromUrl(url: string | null | undefined) {
+  if (!url) return null;
+  const marker = `/storage/v1/object/public/${BUCKET}/`;
+  const i = url.indexOf(marker);
+  return i === -1 ? null : decodeURIComponent(url.slice(i + marker.length).split("?")[0]);
+}
+
+async function currentImageUrl(supabase: Awaited<ReturnType<typeof createSessionClient>>, target: ImageTarget, id: string | null) {
+  const { table, column, byId } = imageColumn(target);
+  const q = supabase.from(table).select(column);
+  const { data } = await (byId ? q.eq("id", id!) : q.eq("id", true)).maybeSingle();
+  return ((data as Record<string, string | null> | null)?.[column] ?? null) as string | null;
+}
+
+async function setImageUrl(
+  supabase: Awaited<ReturnType<typeof createSessionClient>>,
+  target: ImageTarget,
+  id: string | null,
+  url: string | null,
+  userId: string,
+) {
+  const { table, column, byId } = imageColumn(target);
+  const fields: Record<string, string | null> = { [column]: url };
+  if (table === "menu_items") fields.updated_by = userId;
+  const q = supabase.from(table).update(fields);
+  check(await (byId ? q.eq("id", id!) : q.eq("id", true)));
+}
+
+/** Delete an old photo file from storage. Never fails the action: a leftover file is only logged. */
+async function deleteStoredFile(supabase: Awaited<ReturnType<typeof createSessionClient>>, url: string | null) {
+  const path = storagePathFromUrl(url);
+  if (!path) return;
+  const { error } = await supabase.storage.from(BUCKET).remove([path]);
+  if (error) console.error(`Could not delete old photo ${path}:`, error.message);
+}
 
 /**
- * Upload a photo for a menu item / category / the logo / the hero banner.
- * Validates type + size, re-encodes with sharp (strips metadata, max 1600px, WebP).
+ * Upload a photo for a menu item / category / the logo / the home page.
+ *
+ * The browser has already compressed it (see lib/image-compress.ts), so the server
+ * only checks it's a real image of a sensible size and stores it as-is. It only
+ * re-encodes as a fallback when a file arrives uncompressed or oversized.
+ * Safe replace order: save the new file, point the database at it, THEN delete the old file.
  */
 export async function uploadImage(formData: FormData) {
   return run(async () => {
@@ -276,43 +332,76 @@ export async function uploadImage(formData: FormData) {
     const id = target === "item" || target === "category" ? z.string().uuid().parse(formData.get("id")) : null;
     const file = formData.get("file");
     if (!(file instanceof File) || file.size === 0) throw new Error("Choose a photo first.");
-    if (!IMAGE_TYPES.includes(file.type)) throw new Error("Use a JPG, PNG, WebP or AVIF photo.");
-    if (file.size > MAX_BYTES) throw new Error("Photo is too big (max 5 MB).");
+    if (!IMAGE_TYPES.includes(file.type)) throw new Error("Use a JPG, PNG or WebP photo.");
+    if (file.size > MAX_BYTES) throw new Error("Photo is too big (max 3 MB). Please try again.");
 
-    let output: Buffer;
+    // Check it's a real image (not just a renamed file) and how big it is.
+    const input = Buffer.from(await file.arrayBuffer());
+    let meta: SharpMetadata;
     try {
-      output = await sharp(Buffer.from(await file.arrayBuffer()))
-        .rotate()
-        .resize({ width: 1600, height: 1600, fit: "inside", withoutEnlargement: true })
-        .webp({ quality: 82 })
-        .toBuffer();
+      meta = await sharp(input).metadata();
     } catch {
       throw new Error("That file doesn't look like a valid image.");
     }
+    if (!meta.width || !meta.height || !meta.format) throw new Error("That file doesn't look like a valid image.");
+
+    let output: Buffer = input;
+    let contentType = file.type;
+    let ext = meta.format === "jpeg" ? "jpg" : meta.format;
+    const needsFallback =
+      meta.format !== "webp" ||
+      Math.max(meta.width, meta.height) > MAX_SIDE ||
+      file.size > REENCODE_ABOVE_BYTES ||
+      (meta.orientation ?? 1) !== 1;
+    if (needsFallback) {
+      try {
+        output = await sharp(input)
+          .rotate()
+          .resize({ width: 1920, height: 1920, fit: "inside", withoutEnlargement: true })
+          .webp({ quality: 82 })
+          .toBuffer();
+        contentType = "image/webp";
+        ext = "webp";
+      } catch {
+        throw new Error("That file doesn't look like a valid image.");
+      }
+    }
 
     const supabase = await createSessionClient();
-    const path = `${target}/${id ?? "site"}-${Date.now()}.webp`;
-    check(await supabase.storage.from("menu-images").upload(path, output, { contentType: "image/webp", cacheControl: "31536000", upsert: false }));
-    const url = supabase.storage.from("menu-images").getPublicUrl(path).data.publicUrl;
+    const oldUrl = await currentImageUrl(supabase, target, id);
 
-    if (target === "item") check(await supabase.from("menu_items").update({ image_url: url, updated_by: staff.userId }).eq("id", id!));
-    if (target === "category") check(await supabase.from("categories").update({ image_url: url }).eq("id", id!));
-    if (target === "logo") check(await supabase.from("settings").update({ logo_url: url }).eq("id", true));
-    if (target === "hero") check(await supabase.from("settings").update({ hero_image_url: url }).eq("id", true));
+    // 1. save the new file
+    const path = `${target}/${id ?? "site"}-${Date.now()}.${ext}`;
+    check(await supabase.storage.from(BUCKET).upload(path, output, { contentType, cacheControl: "31536000", upsert: false }));
+    const url = supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+
+    // 2. point the database at it (if this fails, remove the new file so nothing is left behind)
+    try {
+      await setImageUrl(supabase, target, id, url, staff.userId);
+    } catch (e) {
+      await supabase.storage.from(BUCKET).remove([path]);
+      throw e;
+    }
+
+    // 3. only now delete the old file (the item is never left without a photo)
+    if (oldUrl && oldUrl !== url) await deleteStoredFile(supabase, oldUrl);
+
     updateTag(target === "logo" || target === "hero" ? SETTINGS_TAG : MENU_TAG);
     return { url };
   });
 }
 
-export async function removeImage(target: "item" | "category" | "logo" | "hero", id?: string) {
+/** Remove a photo: clear it in the database, then delete the file from storage. */
+export async function removeImage(target: ImageTarget, id?: string) {
   return run(async () => {
-    await assertOwner();
+    const staff = await assertOwner();
+    const t = z.enum(["item", "category", "logo", "hero"]).parse(target);
+    const rowId = t === "item" || t === "category" ? z.string().uuid().parse(id) : null;
     const supabase = await createSessionClient();
-    if (target === "item") check(await supabase.from("menu_items").update({ image_url: null }).eq("id", z.string().uuid().parse(id)));
-    if (target === "category") check(await supabase.from("categories").update({ image_url: null }).eq("id", z.string().uuid().parse(id)));
-    if (target === "logo") check(await supabase.from("settings").update({ logo_url: null }).eq("id", true));
-    if (target === "hero") check(await supabase.from("settings").update({ hero_image_url: null }).eq("id", true));
-    updateTag(target === "logo" || target === "hero" ? SETTINGS_TAG : MENU_TAG);
+    const oldUrl = await currentImageUrl(supabase, t, rowId);
+    await setImageUrl(supabase, t, rowId, null, staff.userId);
+    await deleteStoredFile(supabase, oldUrl);
+    updateTag(t === "logo" || t === "hero" ? SETTINGS_TAG : MENU_TAG);
   });
 }
 

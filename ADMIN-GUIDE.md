@@ -23,7 +23,16 @@ Flip it back when it's available again.
 
 ## Add a photo
 
-**Menu Items** → ✏️ on the item → **Upload photo**. Square or landscape food photos look best (max 5 MB).
+1. **Menu Items** → ✏️ on the item.
+2. Tap **Take photo** to use the phone camera, or **Upload photo** to pick one from the gallery or computer.
+3. You'll see a **preview**, shown exactly like on the menu card. It isn't saved yet.
+   - Happy with it? Tap **Use this photo**.
+   - Not good? Tap the **✕** (or **Retake**) and take another one.
+4. Wait for "Saved. The website is updated."
+
+Tips: take photos in good light, from slightly above, and hold the phone sideways (landscape) because menu cards are wider than tall. Any phone photo works; it's made smaller automatically.
+
+To take a photo off an item, tap **Remove** under the photo and confirm.
 
 ## Add a new item
 

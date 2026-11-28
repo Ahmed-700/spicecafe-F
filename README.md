@@ -54,7 +54,7 @@ Everything is done in the admin panel, with no code changes:
 
 - **Prices, sizes, names, descriptions:** *Menu Items* → ✏️ on an item.
 - **Sold out:** flip the switch next to the item, or tap a size to mark only that size sold out.
-- **Photos:** open an item → *Upload photo* (resized and converted to WebP automatically, max 5 MB). Category photos are under *Categories*, and the logo and home page photo are under *Cafe Settings*. Until a photo is uploaded, the site shows a branded placeholder tile.
+- **Photos:** open an item → **Upload photo**, or **Take photo** on a phone (opens the camera). The photo is compressed in the browser before uploading (max 1600px, WebP, about 200–400 KB), shown in a preview framed like the menu card (✕ to discard and retake), and saved only when you tap **Use this photo**. Replacing or removing a photo also deletes the old file from storage. Category photos are under *Categories*, and the logo and home page photo are under *Cafe Settings*. Until a photo is uploaded, the site shows a branded placeholder tile.
 - **Deals:** *Deals* → **Create a deal**: search the menu and tap sizes to add items, type any drinks or extras in "Also included", then enter the deal price. The page shows what the items normally cost and how much customers save.
 - **Extras:** *Add-ons & Sizes*: flat price (cheese slice) or per-size price (pizza toppings).
 - **Open / closed, opening hours, announcement bar, contact details, social links:** *Cafe Settings*. The green "Cafe open" button at the top switches the website's open/closed badge.
@@ -64,19 +64,30 @@ Everything is done in the admin panel, with no code changes:
 ### Vercel
 
 1. Push this repository to GitHub, then on [vercel.com](https://vercel.com): *Add New → Project* → import it. Leave **Root Directory** empty (`./`). `vercel.json` sets the framework, commands and Singapore region.
-2. Add the 3 environment variables from `.env.example` (`NEXT_PUBLIC_SITE_URL` = your live address, no trailing slash).
+2. Add the environment variables from `.env.example` (`NEXT_PUBLIC_SITE_URL` = your live address, no trailing slash), plus `CRON_SECRET` (see *Keep Supabase awake* below).
 3. Deploy. Every `git push` redeploys automatically.
 
 ### Any Node server (Render, Railway, VPS)
 
 Build command `npm ci && npm run build`, start command `npm start` (it uses the `PORT` the host provides).
 
-## 7. Backups
+## 7. Keep Supabase awake (free plan)
+
+The free Supabase plan pauses a project after about a week without database activity. The public menu is cached, so customer visits don't touch the database. To prevent pausing, Vercel calls `/api/keep-alive` **once a day** (06:00 UTC, about 11:00 AM in Pakistan; set in `vercel.json`), which does one tiny read.
+
+One-time setup:
+1. Generate a long random secret, e.g. `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`.
+2. Vercel → Settings → Environment Variables → add `CRON_SECRET` with that value → **Redeploy**.
+3. Check it under Vercel → your project → **Settings → Cron Jobs** (or **Logs**: look for "Supabase keep-alive OK").
+
+Without `CRON_SECRET` the route refuses every call (401), so nobody else can trigger it. It only reads, never changes anything.
+
+## 8. Backups
 
 Supabase → Database → Backups (daily backups on paid plans). On the free plan, export regularly:
 `npx supabase db dump --db-url "<connection string>" -f backup.sql`.
 
-## 8. How it is built (for developers)
+## 9. How it is built (for developers)
 
 | Piece | Where |
 |---|---|
@@ -86,6 +97,8 @@ Supabase → Database → Backups (daily backups on paid plans). On the free pla
 | Menu/settings data (cached, refreshed on admin edits) | `src/lib/menu.ts` |
 | Admin pages and actions | `src/app/admin/` (`actions.ts`, login in `auth-actions.ts`) |
 | Deal builder | `src/components/admin/DealBuilder.tsx` + `ItemEditor.tsx` |
+| Photo upload (compression, camera, preview) | `src/lib/image-compress.ts` + `src/components/admin/ImageUploader.tsx`; server checks in `src/app/admin/actions.ts` |
+| Supabase keep-alive | `src/app/api/keep-alive/route.ts` + `vercel.json` (`crons`) |
 | Admin speed (prefetching, private cache) | `src/lib/admin-data.ts`, `src/lib/auth.ts` |
 | Login protection | `src/proxy.ts` + `src/lib/auth.ts` + database Row Level Security |
 | Design tokens (from Google Stitch) | `src/app/globals.css` |

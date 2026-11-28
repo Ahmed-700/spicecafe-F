@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { AdminNav } from "@/components/admin/AdminNav";
 import { StoreToggle } from "@/components/admin/StoreToggle";
 import { ThemeIconButton } from "@/components/ThemeToggle";
+import { ConfirmToast } from "@/components/site/ConfirmToast";
 import { Icon } from "@/components/Icon";
 import { getStoreOpenFlag } from "@/lib/admin-data";
 import { requireStaff } from "@/lib/auth";
@@ -92,6 +93,8 @@ async function AdminShell({ children }: { children: React.ReactNode }) {
           <AdminNav role={staff.role} layout="top" />
         </header>
         <main className="px-3 py-5 md:px-6 md:py-8">{children}</main>
+        {/* the site's own confirmation pop-up (e.g. "Remove this photo?") */}
+        <ConfirmToast />
       </div>
     </div>
   );

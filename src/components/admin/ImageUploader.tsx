@@ -2,21 +2,43 @@
 
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { removeImage, uploadImage } from "@/app/admin/actions";
 import { Icon } from "@/components/Icon";
-import { btnSecondary } from "./ui";
+import { compressImage, type CompressedImage, formatBytes, ImageReadError } from "@/lib/image-compress";
+import { useUi } from "@/store/cart";
+import { btnPrimary, btnSecondary } from "./ui";
 
-/** Photo upload with preview. Re-encoded to WebP on the server. */
+type Target = "item" | "category" | "logo" | "hero";
+type Phase = "idle" | "preparing" | "preview" | "uploading";
+
+/** True on phones/tablets (touch screens), where a "Take photo" camera button makes sense. */
+function useTouchDevice() {
+  return useSyncExternalStore(
+    (cb) => {
+      const mq = window.matchMedia("(pointer: coarse)");
+      mq.addEventListener("change", cb);
+      return () => mq.removeEventListener("change", cb);
+    },
+    () => window.matchMedia("(pointer: coarse)").matches,
+    () => false,
+  );
+}
+
+/**
+ * Photo upload for items, categories, the logo and the home photo.
+ * Upload photo (files) + Take photo (camera, touch devices) → compressed in the browser →
+ * preview in the real website frame (✕ to discard) → "Use this photo" uploads it.
+ */
 export function ImageUploader({
   target,
   id,
   current,
   label = "Photo",
   aspect = "aspect-[4/3]",
-  hint = "JPG, PNG or WebP, up to 5 MB. Square or 4:3 photos look best.",
+  hint = "Any phone photo works: it's made smaller automatically. Landscape (4:3) photos look best.",
 }: {
-  target: "item" | "category" | "logo" | "hero";
+  target: Target;
   id?: string;
   current: string | null;
   label?: string;
@@ -24,80 +46,233 @@ export function ImageUploader({
   hint?: string;
 }) {
   const router = useRouter();
-  const input = useRef<HTMLInputElement>(null);
-  const [preview, setPreview] = useState<string | null>(current);
-  const [error, setError] = useState<string | null>(null);
-  const [pending, start] = useTransition();
+  const touch = useTouchDevice();
+  const fileInput = useRef<HTMLInputElement>(null);
+  const cameraInput = useRef<HTMLInputElement>(null);
 
-  function onFile(file: File | undefined) {
+  const [saved, setSaved] = useState<string | null>(current);
+  const [draft, setDraft] = useState<CompressedImage | null>(null);
+  const [draftSource, setDraftSource] = useState<"file" | "camera">("file");
+  const [phase, setPhase] = useState<Phase>("idle");
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const busy = phase === "preparing" || phase === "uploading";
+
+  // free the preview's memory when it's replaced or the page closes
+  useEffect(() => {
+    return () => {
+      if (draft) URL.revokeObjectURL(draft.previewUrl);
+    };
+  }, [draft]);
+
+  // warn before leaving with a photo that hasn't been saved yet
+  useEffect(() => {
+    if (!draft) return;
+    const onLeave = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener("beforeunload", onLeave);
+    return () => window.removeEventListener("beforeunload", onLeave);
+  }, [draft]);
+
+  async function onPicked(file: File | undefined, source: "file" | "camera") {
     if (!file) return;
-    if (file.size > 5 * 1024 * 1024) return setError("Photo is too big (max 5 MB).");
     setError(null);
-    const local = URL.createObjectURL(file);
-    setPreview(local);
+    setNotice(null);
+    setPhase("preparing");
+    try {
+      const result = await compressImage(file, target);
+      setDraft(result);
+      setDraftSource(source);
+      setPhase("preview");
+    } catch (e) {
+      setPhase(draft ? "preview" : "idle");
+      setError(e instanceof ImageReadError || e instanceof Error ? e.message : "Couldn't read this photo.");
+    }
+  }
+
+  function discard() {
+    setDraft(null);
+    setError(null);
+    setPhase("idle");
+  }
+
+  async function useThisPhoto() {
+    if (!draft) return;
+    setPhase("uploading");
+    setError(null);
+    const ext = draft.type === "image/png" ? "png" : draft.type === "image/jpeg" ? "jpg" : "webp";
     const fd = new FormData();
     fd.set("target", target);
     if (id) fd.set("id", id);
-    fd.set("file", file);
-    start(async () => {
+    fd.set("file", new File([draft.blob], `photo.${ext}`, { type: draft.type }));
+    try {
       const res = await uploadImage(fd);
-      if (!res.ok) {
-        setError(res.error);
-        setPreview(current);
-      } else {
-        setPreview(res.data!.url);
+      if (!res.ok) throw new Error(res.error);
+      setSaved(res.data!.url);
+      setDraft(null);
+      setPhase("idle");
+      setNotice("Saved. The website is updated.");
+      router.refresh();
+    } catch (e) {
+      // keep the preview so the owner can simply try again
+      setPhase("preview");
+      const reason = (e instanceof Error && e.message ? e.message : "please check the internet connection").replace(/\.+$/, "");
+      setError(`Upload failed: ${reason}. Tap "Use this photo" to try again.`);
+    }
+  }
+
+  function askRemove() {
+    useUi.getState().askConfirm({
+      title: "Remove this photo?",
+      message: "The website will show the placeholder instead.",
+      confirmLabel: "Remove",
+      cancelLabel: "Keep it",
+      onConfirm: async () => {
+        setPhase("uploading");
+        setError(null);
+        const res = await removeImage(target, id);
+        setPhase("idle");
+        if (!res.ok) return setError(res.error);
+        setSaved(null);
+        setNotice("Photo removed.");
         router.refresh();
-      }
-      URL.revokeObjectURL(local);
+      },
     });
   }
+
+  const shown = draft?.previewUrl ?? saved;
 
   return (
     <div className="flex flex-col gap-2">
       <span className="font-label text-label-md text-text-secondary">{label}</span>
-      <div className={`relative w-full max-w-sm overflow-hidden rounded-xl bg-surface-elevated ring-1 ring-border-subtle ${aspect}`}>
-        {preview ? (
-          <Image src={preview} alt={`${label} preview`} fill sizes="384px" className="object-cover" unoptimized={preview.startsWith("blob:")} />
+
+      {/* the photo, framed exactly like on the website */}
+      <div className={`relative w-full max-w-sm overflow-hidden rounded-xl bg-surface-elevated ring-1 ${draft ? "ring-2 ring-primary-container" : "ring-border-subtle"} ${aspect}`}>
+        {shown ? (
+          <Image
+            src={shown}
+            alt={draft ? `New ${label.toLowerCase()} preview` : `Current ${label.toLowerCase()}`}
+            fill
+            sizes="384px"
+            className={target === "logo" ? "object-contain p-2" : "object-cover"}
+            unoptimized={shown.startsWith("blob:")}
+          />
         ) : (
           <div className="food-placeholder absolute inset-0 flex flex-col items-center justify-center gap-2 text-text-secondary">
             <Icon name="add_photo_alternate" size={40} className="text-placeholder-icon" />
             <span className="font-label text-label-md">Placeholder shown on the website</span>
           </div>
         )}
-        {pending && <div className="absolute inset-0 flex items-center justify-center bg-surface-base/70 font-label text-label-lg text-text-primary">Uploading…</div>}
-      </div>
-      <div className="flex flex-wrap gap-2">
-        <input
-          ref={input}
-          type="file"
-          accept="image/jpeg,image/png,image/webp,image/avif"
-          className="sr-only"
-          onChange={(e) => onFile(e.target.files?.[0])}
-          aria-label={`Upload ${label}`}
-        />
-        <button type="button" onClick={() => input.current?.click()} disabled={pending} className={btnSecondary}>
-          <Icon name="upload" size={18} /> {preview ? "Change photo" : "Upload photo"}
-        </button>
-        {preview && !pending && (
-          <button
-            type="button"
-            onClick={() =>
-              start(async () => {
-                const res = await removeImage(target, id);
-                if (res.ok) {
-                  setPreview(null);
-                  router.refresh();
-                } else setError(res.error);
-              })
-            }
-            className="inline-flex min-h-11 items-center gap-2 rounded-lg px-3 font-label text-label-md text-text-secondary hover:text-chili-neon"
-          >
-            <Icon name="delete" size={18} /> Remove
-          </button>
+
+        {draft && phase !== "uploading" && (
+          <>
+            <span className="absolute left-2 top-2 rounded-full bg-primary-container px-2.5 py-1 font-label text-label-sm text-on-primary-container">
+              Preview · not saved yet
+            </span>
+            <button
+              type="button"
+              onClick={discard}
+              aria-label="Discard this photo"
+              title="Discard this photo"
+              className="absolute right-2 top-2 flex h-11 w-11 items-center justify-center rounded-full bg-surface-base/85 text-text-primary shadow-md ring-1 ring-border-subtle backdrop-blur hover:text-chili-neon"
+            >
+              <Icon name="close" size={22} />
+            </button>
+          </>
+        )}
+
+        {busy && (
+          <div role="status" className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-surface-base/75 font-label text-label-lg text-text-primary backdrop-blur-sm">
+            <span className="h-7 w-7 animate-spin rounded-full border-[3px] border-border-interactive border-t-primary-container" aria-hidden />
+            {phase === "preparing" ? "Preparing photo…" : "Uploading…"}
+          </div>
         )}
       </div>
+
+      {draft && (
+        <p className="font-body text-body-sm text-text-secondary">
+          {draft.width}×{draft.height} · {formatBytes(draft.bytes)}
+          {draft.originalBytes > draft.bytes && <> (was {formatBytes(draft.originalBytes)})</>}
+        </p>
+      )}
+
+      {/* hidden pickers: files, and the camera on phones */}
+      <input
+        ref={fileInput}
+        type="file"
+        accept="image/*"
+        className="sr-only"
+        tabIndex={-1}
+        aria-hidden
+        onChange={(e) => {
+          void onPicked(e.target.files?.[0], "file");
+          e.target.value = ""; // allow picking the same file again
+        }}
+      />
+      <input
+        ref={cameraInput}
+        type="file"
+        accept="image/*"
+        capture="environment"
+        className="sr-only"
+        tabIndex={-1}
+        aria-hidden
+        onChange={(e) => {
+          void onPicked(e.target.files?.[0], "camera");
+          e.target.value = "";
+        }}
+      />
+
+      <div className="flex flex-wrap gap-2">
+        {draft ? (
+          <>
+            <button type="button" onClick={useThisPhoto} disabled={busy} className={btnPrimary}>
+              <Icon name="check" size={18} /> Use this photo
+            </button>
+            <button
+              type="button"
+              onClick={() => (draftSource === "camera" ? cameraInput : fileInput).current?.click()}
+              disabled={busy}
+              className={btnSecondary}
+            >
+              <Icon name={draftSource === "camera" ? "photo_camera" : "upload"} size={18} />
+              {draftSource === "camera" ? "Retake" : "Choose another"}
+            </button>
+          </>
+        ) : (
+          <>
+            <button type="button" onClick={() => fileInput.current?.click()} disabled={busy} className={btnSecondary}>
+              <Icon name="upload" size={18} /> {saved ? "Change photo" : "Upload photo"}
+            </button>
+            {touch && (
+              <button type="button" onClick={() => cameraInput.current?.click()} disabled={busy} className={btnSecondary}>
+                <Icon name="photo_camera" size={18} /> Take photo
+              </button>
+            )}
+            {saved && (
+              <button
+                type="button"
+                onClick={askRemove}
+                disabled={busy}
+                className="inline-flex min-h-11 items-center gap-2 rounded-lg px-3 font-label text-label-md text-text-secondary hover:text-chili-neon"
+              >
+                <Icon name="delete" size={18} /> Remove
+              </button>
+            )}
+          </>
+        )}
+      </div>
+
       <p className="font-body text-body-sm text-text-secondary">{hint}</p>
-      {error && <p className="font-body text-body-sm text-chili-neon">{error}</p>}
+      {error && (
+        <p role="alert" className="font-body text-body-sm text-chili-neon">
+          {error}
+        </p>
+      )}
+      {notice && !error && (
+        <p role="status" className="font-body text-body-sm text-mint-glow">
+          {notice}
+        </p>
+      )}
     </div>
   );
 }
