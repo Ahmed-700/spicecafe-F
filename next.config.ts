@@ -31,6 +31,8 @@ const csp = [
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
+  // don't advertise the framework in an "X-Powered-By" header
+  poweredByHeader: false,
   partialPrefetching: true,
   turbopack: {
     rules: {

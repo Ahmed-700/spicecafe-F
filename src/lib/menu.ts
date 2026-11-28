@@ -64,13 +64,18 @@ export async function getMenu(): Promise<Menu> {
   if (cats.error) throw new Error(`Could not load menu: ${cats.error.message}`);
   if (groups.error) throw new Error(`Could not load add-ons: ${groups.error.message}`);
 
-  const categories: Category[] = (cats.data as unknown as RawCategory[]).map(({ menu_items, ...c }) => ({
-    ...c,
-    items: menu_items
-      .map(({ item_variants, ...i }) => ({ ...i, includes: i.includes ?? [], variants: item_variants.sort(bySort) }))
-      .filter((i) => i.variants.length > 0)
-      .sort(bySort),
-  }));
+  const categories: Category[] = (cats.data as unknown as RawCategory[])
+    .map(({ menu_items, ...c }) => ({
+      ...c,
+      items: menu_items
+        .map(({ item_variants, ...i }) => ({ ...i, includes: i.includes ?? [], variants: item_variants.sort(bySort) }))
+        .filter((i) => i.variants.length > 0)
+        .sort(bySort),
+    }))
+    // An empty category (e.g. created in the admin panel before its items are
+    // added) is hidden everywhere: tabs, home page, sitemap, category links.
+    // It appears automatically once it has at least one item.
+    .filter((c) => c.items.length > 0);
 
   type RawGroup = Omit<AddOnGroup, "add_ons" | "category_ids" | "item_ids"> & {
     add_ons: (Omit<AddOnGroup["add_ons"][number], "prices"> & { add_on_prices: { size_label: string; price: number }[] })[];

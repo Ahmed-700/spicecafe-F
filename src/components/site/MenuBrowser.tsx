@@ -4,6 +4,7 @@ import { LayoutGroup, motion } from "motion/react";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { fromPrice, MENU_PRICE_TYPE } from "@/lib/pricing";
+import { exactMatch, fuzzyMatch, queryTokens, type SearchDoc, toDoc } from "@/lib/search";
 import type { Category, MenuItem } from "@/lib/types";
 import { CARD_GRID } from "./grid";
 import { ItemCard } from "./ItemCard";
@@ -17,11 +18,7 @@ const FILTERS: { id: Filter; label: string }[] = [
   { id: "under500", label: "Under Rs 500" },
 ];
 
-function matches(item: MenuItem, q: string, filters: Filter[]) {
-  if (q) {
-    const hay = [item.name, item.tagline, item.description, item.section, ...item.includes].join(" ").toLowerCase();
-    if (!q.split(/\s+/).every((w) => hay.includes(w))) return false;
-  }
+function passesFilters(item: MenuItem, filters: Filter[]) {
   for (const f of filters) {
     if (f === "spicy" && !item.is_spicy) return false;
     if (f === "new" && !item.is_new) return false;
@@ -38,15 +35,31 @@ export function MenuBrowser({ onlyCategorySlug }: { onlyCategorySlug?: string })
   const [active, setActive] = useState<string | null>(null);
   const tabsRef = useRef<HTMLDivElement>(null);
 
-  const source = onlyCategorySlug ? menu.categories.filter((c) => c.slug === onlyCategorySlug) : menu.categories;
-  const q = query.trim().toLowerCase();
-  const visible = useMemo(
-    () =>
-      source
-        .map((c) => ({ ...c, items: c.items.filter((i) => matches(i, q, filters)) }))
-        .filter((c) => c.items.length > 0),
-    [source, q, filters],
+  const source = useMemo(
+    () => (onlyCategorySlug ? menu.categories.filter((c) => c.slug === onlyCategorySlug) : menu.categories),
+    [menu.categories, onlyCategorySlug],
   );
+  // searchable text per item, built once per menu
+  const docs = useMemo(() => {
+    const m = new Map<string, SearchDoc>();
+    for (const c of source) for (const i of c.items) m.set(i.id, toDoc([i.name, i.tagline, i.description, i.section, c.name, ...i.includes]));
+    return m;
+  }, [source]);
+  const tokens = useMemo(() => queryTokens(query), [query]);
+  // exact matches first; only if there are none, allow small typos ("piza" → pizza)
+  const { visible, fuzzy } = useMemo(() => {
+    const run = (match: (d: SearchDoc, t: string[]) => boolean) =>
+      source
+        .map((c) => ({
+          ...c,
+          items: c.items.filter((i) => passesFilters(i, filters) && (tokens.length === 0 || match(docs.get(i.id)!, tokens))),
+        }))
+        .filter((c) => c.items.length > 0);
+    const exact = run(exactMatch);
+    if (exact.length > 0 || tokens.length === 0) return { visible: exact, fuzzy: false };
+    const close = run(fuzzyMatch);
+    return { visible: close, fuzzy: close.length > 0 };
+  }, [source, docs, tokens, filters]);
   const activeSlug = active ?? visible[0]?.slug ?? null;
 
   // scroll-spy: highlight the category whose section is under the sticky tabs
@@ -153,6 +166,10 @@ export function MenuBrowser({ onlyCategorySlug }: { onlyCategorySlug?: string })
           </LayoutGroup>
         </div>
       )}
+
+      <p role="status" className={fuzzy ? "mt-3 font-body text-body-sm text-text-secondary" : "sr-only"}>
+        {fuzzy ? `No exact match for "${query.trim()}". Showing dishes with a similar name.` : ""}
+      </p>
 
       {visible.length === 0 ? (
         <div className="flex flex-col items-center gap-3 py-20 text-center">
