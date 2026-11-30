@@ -2,7 +2,7 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { isSupabaseConfigured } from "./env";
 import { createPublicClient } from "./supabase/public";
-import type { AddOnGroup, Category, Menu, MenuItem, Settings, Variant } from "./types";
+import type { AddOnGroup, Category, Menu, MenuItem, Settings, ShowcaseRow, Variant } from "./types";
 
 export const MENU_TAG = "menu";
 export const SETTINGS_TAG = "settings";
@@ -29,6 +29,8 @@ export const DEFAULT_SETTINGS: Settings = {
   announcement: null,
   logo_url: null,
   hero_image_url: null,
+  showcase_effect: "fade",
+  showcase_seconds: 5,
 };
 
 const bySort = <T extends { sort_order: number }>(a: T, b: T) => a.sort_order - b.sort_order;
@@ -49,7 +51,7 @@ export async function getMenu(): Promise<Menu> {
     supabase
       .from("categories")
       .select(
-        "id, name, slug, subtitle, description, image_url, sort_order, is_active, menu_items(id, category_id, type, name, slug, section, tagline, description, includes, serving_note, image_url, is_spicy, is_new, is_featured, is_available, sort_order, item_variants(id, label, price, price_dine_in, sort_order, is_available))",
+        "id, name, slug, subtitle, description, image_url, sort_order, is_active, menu_items(id, category_id, type, name, slug, section, tagline, description, includes, serving_note, image_url, is_spicy, is_new, is_featured, is_available, sort_order, available_from, available_until, available_days, item_variants(id, label, price, price_dine_in, sort_order, is_available))",
       )
       .eq("is_active", true)
       .order("sort_order"),
@@ -120,4 +122,19 @@ export async function getSettings(): Promise<Settings> {
 
 export function allItems(menu: Menu) {
   return menu.categories.flatMap((c) => c.items);
+}
+
+/** Slug of the "Happy Hour Deals" category (created by 04_timed_deals_and_showcase.sql; the name can change, the slug doesn't). */
+export const HAPPY_HOUR_SLUG = "happy-hour-deals";
+
+/** Home page showcase rows, in order. Cached until an admin edit. */
+export async function getShowcase(): Promise<ShowcaseRow[]> {
+  "use cache";
+  cacheTag(MENU_TAG);
+  cacheLife("max");
+
+  if (!isSupabaseConfigured()) return [];
+  const { data, error } = await createPublicClient().from("home_showcase").select("item_id, label, sort_order").order("sort_order");
+  if (error) throw new Error(`Could not load the home showcase: ${error.message}`);
+  return (data ?? []) as ShowcaseRow[];
 }

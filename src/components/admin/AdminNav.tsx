@@ -10,6 +10,7 @@ type NavItem = { href: string; label: string; icon: IconName; owner?: boolean };
 const ITEMS: NavItem[] = [
   { href: "/admin/menu", label: "Menu Items", icon: "restaurant" },
   { href: "/admin/deals", label: "Deals", icon: "sell", owner: true },
+  { href: "/admin/showcase", label: "Home Showcase", icon: "slideshow", owner: true },
   { href: "/admin/categories", label: "Categories", icon: "category", owner: true },
   { href: "/admin/add-ons", label: "Add-ons & Sizes", icon: "tune", owner: true },
   { href: "/admin/settings", label: "Cafe Settings", icon: "settings", owner: true },

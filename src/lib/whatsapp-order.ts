@@ -7,6 +7,8 @@ export type OrderMessageLine = {
   addOnNames: string[];
   notes: string;
   lineTotal: number;
+  /** deal hours, e.g. "12 PM – 4 PM", shown so the cafe sees it's a timed deal */
+  hours?: string | null;
 };
 
 // Size labels that add nothing to the message ("Zinger Burger (Regular)").
@@ -28,7 +30,8 @@ export function buildOrderMessage(cafeName: string, lines: OrderMessageLine[], t
     const size = HIDDEN_LABELS.has(l.variantLabel.trim().toLowerCase()) ? "" : ` (${l.variantLabel})`;
     const extras = l.addOnNames.length ? ` + ${l.addOnNames.join(", ")}` : "";
     const note = l.notes.trim() ? `\n   Note: ${l.notes.trim()}` : "";
-    return `• ${l.quantity} × ${l.name}${size}${extras} – ${formatRs(l.lineTotal)}${note}`;
+    const hours = l.hours ? `\n   Deal hours: ${l.hours}` : "";
+    return `• ${l.quantity} × ${l.name}${size}${extras} – ${formatRs(l.lineTotal)}${hours}${note}`;
   });
   return [`Assalam-o-Alaikum ${cafeName}! I want to order:`, "", ...items, "", `Total: ${formatRs(total)}`].join("\n");
 }

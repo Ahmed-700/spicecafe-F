@@ -7,6 +7,7 @@ import { useMemo, useState, useTransition } from "react";
 import { deleteItem, duplicateItem, moveRow, setItemAvailable, setVariantAvailable } from "@/app/admin/actions";
 import { Icon } from "@/components/Icon";
 import { categoryIcon } from "@/lib/category-icons";
+import { dealWindow, describeWindow } from "@/lib/deal-time";
 import { formatRs } from "@/lib/format";
 import type { Category, MenuItem, StaffRole } from "@/lib/types";
 import { Badge, inputCls, Switch } from "./ui";
@@ -193,6 +194,11 @@ function ItemRow({
             {item.is_new && <Badge tone="mint">NEW</Badge>}
             {item.is_featured && <Badge tone="amber">Featured</Badge>}
             {item.type === "DEAL" && <Badge tone="amber">Deal</Badge>}
+            {dealWindow(item) && (
+              <Badge tone="mint">
+                <Icon name="schedule" size={13} /> {describeWindow(dealWindow(item)!)}
+              </Badge>
+            )}
           </p>
           <p className="truncate font-body text-body-sm text-text-secondary">
             {item.tagline || item.description || (item.includes.length ? item.includes.join(" · ") : "—")}

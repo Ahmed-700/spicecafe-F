@@ -4,10 +4,12 @@ import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Icon } from "@/components/Icon";
+import { dealStatus } from "@/lib/deal-time";
 import { formatRs, whatsappHref } from "@/lib/format";
 import { findItem, priceMenuCart } from "@/lib/pricing";
 import { buildOrderMessage } from "@/lib/whatsapp-order";
 import { useCart, useUi } from "@/store/cart";
+import { useNowMinute } from "./DealTime";
 import { FoodImage } from "./FoodImage";
 import { Overlay } from "./Overlay";
 import { useCartHydrated, useSite, useStoreOpen } from "./SiteProvider";
@@ -31,6 +33,12 @@ export function CartContents({ onNavigate }: { onNavigate?: () => void }) {
   const clear = useCart((s) => s.clear);
   const [sent, setSent] = useState(false);
   const { askConfirm, showToast } = useUi.getState();
+  const minute = useNowMinute(lines.length > 0);
+  // deal hours per line: a timed deal outside its hours blocks the order until removed
+  const timeOf = (i: number) => {
+    const item = totals.lines[i]?.item;
+    return item ? dealStatus(item, minute == null ? null : new Date(minute * 60_000), settings.timezone || "Asia/Karachi") : ({ timed: false } as const);
+  };
 
   /** Ask before taking an item out (trash button, or "−" when only 1 is left). */
   const confirmRemove = (key: string, name: string) =>
@@ -67,10 +75,12 @@ export function CartContents({ onNavigate }: { onNavigate?: () => void }) {
   }
 
   // Only items that are still available go into the WhatsApp message.
+  const outOfHours = lines.map((l, i) => ({ l, t: timeOf(i) })).filter(({ t }) => t.timed && t.open === false);
   const orderable = lines
-    .map((l, i) => ({ l, p: totals.lines[i] }))
+    .map((l, i) => ({ l, p: totals.lines[i], t: timeOf(i) }))
     .filter(({ p }) => p.ok)
-    .map(({ l, p }) => ({
+    .map(({ l, p, t }) => ({
+      hours: t.timed ? t.window : null,
       name: l.name,
       variantLabel: l.variantLabel,
       quantity: l.quantity,
@@ -87,6 +97,7 @@ export function CartContents({ onNavigate }: { onNavigate?: () => void }) {
         <AnimatePresence initial={false}>
           {lines.map((l, i) => {
             const p = totals.lines[i];
+            const t = timeOf(i);
             const slug = findItem(menu, l.itemId)?.category.slug;
             const showSize = !["regular", "deal"].includes(l.variantLabel.toLowerCase());
             const details = [showSize ? l.variantLabel : null, ...l.addOnNames].filter(Boolean).join(" · ");
@@ -109,6 +120,12 @@ export function CartContents({ onNavigate }: { onNavigate?: () => void }) {
                       {details && <p className="font-body text-body-sm text-text-secondary">{details}</p>}
                       {l.notes && <p className="font-body text-body-sm italic text-text-secondary">“{l.notes}”</p>}
                       {!p.ok && <p className="font-body text-body-sm text-error">{p.error}</p>}
+                      {p.ok && t.timed && (
+                        <p className={`flex items-center gap-1 font-body text-body-sm ${t.open === false ? "text-error" : "text-mint-glow"}`}>
+                          <Icon name="schedule" size={14} className="shrink-0" />
+                          {t.open === false ? `Only available ${t.window}. Remove it to send your order.` : `Deal hours ${t.window}`}
+                        </p>
+                      )}
                     </div>
                     <button
                       type="button"
@@ -162,7 +179,15 @@ export function CartContents({ onNavigate }: { onNavigate?: () => void }) {
         </p>
       )}
 
-      {orderable.length > 0 ? (
+      {outOfHours.length > 0 ? (
+        <p role="alert" className="flex items-start gap-2 rounded-xl bg-chili-subtle p-3 font-body text-body-sm text-chili-neon">
+          <Icon name="schedule" size={18} className="mt-0.5 shrink-0" />
+          <span>
+            {outOfHours.map(({ l }) => l.name).join(", ")} {outOfHours.length === 1 ? "isn't" : "aren't"} available right now. Remove{" "}
+            {outOfHours.length === 1 ? "it" : "them"} from your cart to send your order.
+          </span>
+        </p>
+      ) : orderable.length > 0 ? (
         <a
           href={whatsappHref(settings.whatsapp_number, message)}
           target="_blank"
@@ -184,7 +209,7 @@ export function CartContents({ onNavigate }: { onNavigate?: () => void }) {
             WhatsApp opened with your order: just press <b className="text-text-primary">Send</b>. Didn&apos;t open? Message us on{" "}
             {whatsappPhone}.
           </>
-        ) : (
+        ) : outOfHours.length > 0 ? null : (
           "Your order opens in WhatsApp with everything filled in. Just press Send."
         )}
       </p>

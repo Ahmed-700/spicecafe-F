@@ -20,7 +20,7 @@ The database, its security rules and the seed menu live in the separate **`spice
 
 Follow the README in the **`spices-cafe-supabase`** repository:
 
-1. In the Supabase **SQL Editor**, run `01_schema.sql`, then `02_seed.sql` (the full menu).
+1. In the Supabase **SQL Editor**, run `01_schema.sql`, then `02_seed.sql` (the full menu), then `04_timed_deals_and_showcase.sql` (deal hours, Happy Hour Deals, Home Showcase).
 2. **Authentication → Users → Add user** (owner email + password, tick *Auto Confirm*), then run `03_create_owner.sql` with that email.
 3. **Authentication → Sign In / Providers → Email:** turn off "Allow new users to sign up".
 
@@ -56,6 +56,8 @@ Everything is done in the admin panel, with no code changes:
 - **Sold out:** flip the switch next to the item, or tap a size to mark only that size sold out.
 - **Photos:** open an item → **Upload photo**, or **Take photo** on a phone (opens the camera). The photo is compressed in the browser before uploading (max 1600px, WebP, about 200–400 KB), shown in a preview framed like the menu card (✕ to discard and retake), and saved only when you tap **Use this photo**. Replacing or removing a photo also deletes the old file from storage. Category photos are under *Categories*, and the logo and home page photo are under *Cafe Settings*. Until a photo is uploaded, the site shows a branded placeholder tile.
 - **Deals:** *Deals* → **Create a deal**: search the menu and tap sizes to add items, type any drinks or extras in "Also included", then enter the deal price. The page shows what the items normally cost and how much customers save.
+- **Deal hours (lunch / late-night deals):** open a deal → *When is this deal available?* → *Only at certain times* (presets, or your own times and days, Pakistan time). Timed deals live in the **Happy Hour Deals** category, which gets its own section on the home page (after New Launches), its own menu tab and the top of the Deals page. Outside its hours a deal is greyed out and can't be ordered; a cart holding an ended deal can't be sent until it's removed.
+- **Home Showcase:** *Home Showcase* → pick up to 8 dishes or deals for the rotating card at the top of the home page, set optional labels, the animation (Fade / Slide / Zoom) and seconds per slide.
 - **Extras:** *Add-ons & Sizes*: flat price (cheese slice) or per-size price (pizza toppings).
 - **Open / closed, opening hours, announcement bar, contact details, social links:** *Cafe Settings*. The green "Cafe open" button at the top switches the website's open/closed badge.
 
@@ -98,6 +100,8 @@ Supabase → Database → Backups (daily backups on paid plans). On the free pla
 | Admin pages and actions | `src/app/admin/` (`actions.ts`, login in `auth-actions.ts`) |
 | Deal builder | `src/components/admin/DealBuilder.tsx` + `ItemEditor.tsx` |
 | Photo upload (compression, camera, preview) | `src/lib/image-compress.ts` + `src/components/admin/ImageUploader.tsx`; server checks in `src/app/admin/actions.ts` |
+| Deal hours (lunch / late-night deals) | `src/lib/deal-time.ts` (tested in `deal-time.test.ts`), `src/components/site/DealTime.tsx`, admin `src/components/admin/DealHours.tsx` |
+| Home Showcase (rotating hero card) | `src/components/site/HeroShowcase.tsx`, admin `src/components/admin/ShowcaseManager.tsx` + `/admin/showcase` |
 | Supabase keep-alive | `src/app/api/keep-alive/route.ts` + `vercel.json` (`crons`) |
 | Admin speed (prefetching, private cache) | `src/lib/admin-data.ts`, `src/lib/auth.ts` |
 | Login protection | `src/proxy.ts` + `src/lib/auth.ts` + database Row Level Security |

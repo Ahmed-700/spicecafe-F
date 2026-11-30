@@ -3,7 +3,8 @@
 import { createContext, useContext, useEffect, useMemo, useSyncExternalStore } from "react";
 import { isStoreOpen } from "@/lib/hours";
 import { MENU_PRICE_TYPE, priceLine } from "@/lib/pricing";
-import type { Menu, Settings } from "@/lib/types";
+import type { Menu, MenuItem, Settings } from "@/lib/types";
+import { useDealStatus } from "./DealTime";
 import { useCart, useUi } from "@/store/cart";
 
 type SiteData = { menu: Menu; settings: Settings };
@@ -71,4 +72,10 @@ export function useStoreOpen(settings: Settings) {
     () => isStoreOpen(settings),
     () => settings.is_accepting_orders,
   );
+}
+
+/** Live deal-hours status for a menu item, in the cafe's time zone. */
+export function useItemDealStatus(item: Pick<MenuItem, "available_from" | "available_until" | "available_days">) {
+  const { settings } = useSite();
+  return useDealStatus(item, settings.timezone);
 }

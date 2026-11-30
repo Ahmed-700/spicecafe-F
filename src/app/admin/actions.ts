@@ -74,6 +74,9 @@ const variantSchema = z.object({
   is_available: z.boolean(),
 });
 
+const clock = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d(:00)?$/, "Use a time like 12:00").transform((t) => t.slice(0, 5));
+const DAY_KEYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
+
 const itemSchema = z.object({
   id: z.string().uuid().optional(),
   category_id: z.string().uuid("Choose a category"),
@@ -88,12 +91,18 @@ const itemSchema = z.object({
   is_new: z.boolean(),
   is_featured: z.boolean(),
   is_available: z.boolean(),
+  // deal hours: both empty = all day; days null = every day
+  available_from: clock.nullable().default(null),
+  available_until: clock.nullable().default(null),
+  available_days: z.array(z.enum(DAY_KEYS)).min(1, "Pick at least one day").max(7).nullable().default(null),
   variants: z
     .array(variantSchema)
     .min(1, "Add at least one size / price")
     .max(12)
     .refine((vs) => new Set(vs.map((v) => v.label.toLowerCase())).size === vs.length, "Size labels must be different"),
-});
+})
+  .refine((d) => (d.available_from == null) === (d.available_until == null), "Set both the start and the end time (or choose All day).")
+  .refine((d) => d.available_from == null || d.available_from !== d.available_until, "The start and end time can't be the same.");
 export type ItemInput = z.input<typeof itemSchema>;
 
 export async function saveItem(input: ItemInput) {
@@ -114,6 +123,10 @@ export async function saveItem(input: ItemInput) {
       is_new: data.is_new,
       is_featured: data.is_featured,
       is_available: data.is_available,
+      available_from: data.available_from,
+      available_until: data.available_until,
+      // every day (or no hours) is stored as null
+      available_days: data.available_from && data.available_days && new Set(data.available_days).size < 7 ? [...new Set(data.available_days)] : null,
       updated_by: staff.userId,
     };
 
@@ -188,6 +201,9 @@ export async function duplicateItem(itemId: string) {
       is_new: rest.is_new as boolean,
       is_featured: false,
       is_available: false, // hidden until edited
+      available_from: rest.available_from as string | null,
+      available_until: rest.available_until as string | null,
+      available_days: rest.available_days as ItemInput["available_days"],
       variants: item_variants
         .sort((a, b) => (a.sort_order as number) - (b.sort_order as number))
         .map((v) => ({
@@ -228,6 +244,50 @@ export async function moveRow(table: "menu_items" | "categories", id: string, di
       }
     }
     updateTag(MENU_TAG);
+  });
+}
+
+/* ------------------------------ home showcase ------------------------------ */
+
+const showcaseSchema = z.object({
+  slides: z
+    .array(z.object({ item_id: z.string().uuid(), label: z.string().trim().max(24, "Labels can be up to 24 letters").nullable() }))
+    .max(8, "Up to 8 slides")
+    .refine((s) => new Set(s.map((x) => x.item_id)).size === s.length, "Each item can only be added once"),
+  effect: z.enum(["fade", "slide", "zoom"]),
+  seconds: z.coerce.number().int().min(3).max(10),
+});
+export type ShowcaseInput = z.input<typeof showcaseSchema>;
+
+/**
+ * Save the home page showcase. Safe order: add/update the chosen slides first,
+ * then remove the ones that were taken out, so the home page never ends up empty
+ * halfway through.
+ */
+export async function saveShowcase(input: ShowcaseInput) {
+  return run(async () => {
+    const staff = await assertOwner();
+    const data = showcaseSchema.parse(input);
+    const supabase = await createSessionClient();
+    if (data.slides.length) {
+      check(
+        await supabase.from("home_showcase").upsert(
+          data.slides.map((s, i) => ({ item_id: s.item_id, label: s.label ? s.label.toUpperCase() : null, sort_order: i + 1 })),
+          { onConflict: "item_id" },
+        ),
+      );
+    }
+    const keep = data.slides.map((s) => s.item_id);
+    const del = supabase.from("home_showcase").delete();
+    check(await (keep.length ? del.not("item_id", "in", `(${keep.join(",")})`) : del.not("item_id", "is", null)));
+    check(
+      await supabase
+        .from("settings")
+        .update({ showcase_effect: data.effect, showcase_seconds: data.seconds, updated_by: staff.userId })
+        .eq("id", true),
+    );
+    updateTag(MENU_TAG);
+    updateTag(SETTINGS_TAG);
   });
 }
 

@@ -8,9 +8,10 @@ import type { Category, MenuItem } from "@/lib/types";
 import { useCart, useUi } from "@/store/cart";
 import { AnimatedPrice } from "./AnimatedPrice";
 import { ItemBadges } from "./Badges";
+import { DealTimeLine } from "./DealTime";
 import { FoodImage } from "./FoodImage";
 import { Overlay } from "./Overlay";
-import { useSite } from "./SiteProvider";
+import { useItemDealStatus, useSite } from "./SiteProvider";
 
 export function ItemSheet() {
   const { menu } = useSite();
@@ -45,6 +46,8 @@ function SheetBody({ item, category, onDone }: { item: MenuItem; category: Categ
   );
   const priced = priceLine(menu, { itemId: item.id, variantId: variant.id, addOnIds: validAddOnIds, quantity }, orderType);
   const soldOut = !item.is_available || !variant.is_available;
+  const time = useItemDealStatus(item);
+  const timeClosed = time.timed && time.open === false;
   const sizeWord = /pcs/i.test(item.variants[0].label) ? "Pieces" : "Size";
 
   function toggleAddOn(id: string, groupMax: number | null, groupIds: string[]) {
@@ -58,7 +61,7 @@ function SheetBody({ item, category, onDone }: { item: MenuItem; category: Categ
   }
 
   function onAdd() {
-    if (!priced.ok) return;
+    if (!priced.ok || timeClosed) return;
     const addOnNames = priced.addOns.map((a) => a.name);
     add({
       itemId: item.id,
@@ -87,7 +90,7 @@ function SheetBody({ item, category, onDone }: { item: MenuItem; category: Categ
             sizes="(min-width: 768px) 520px, 100vw"
             iconSize={88}
           />
-          <ItemBadges item={item} className="absolute left-3 top-3" />
+          <ItemBadges item={item} timeStatus={time} className="absolute left-3 top-3" />
           <button
             type="button"
             onClick={onDone}
@@ -105,6 +108,16 @@ function SheetBody({ item, category, onDone }: { item: MenuItem; category: Categ
               {item.name} {item.is_spicy && <span aria-label="spicy">🌶️</span>}
             </h2>
             {item.tagline && <p className="font-label text-label-md text-amber-flame">{item.tagline}</p>}
+            {time.timed && (
+              <div className={`mt-3 rounded-xl p-3 ${time.open ? "bg-mint-subtle" : "bg-amber-subtle"}`}>
+                <DealTimeLine status={time} className="text-label-md" />
+                {timeClosed && (
+                  <p className="mt-1 font-body text-body-sm text-text-secondary">
+                    You can add this deal to your cart during these hours ({time.window}).
+                  </p>
+                )}
+              </div>
+            )}
             {item.description && <p className="mt-2 font-body text-body-md text-text-secondary">{item.description}</p>}
             {item.serving_note && (
               <p className="mt-2 font-label text-label-sm uppercase text-text-secondary">Served as {item.serving_note}</p>
@@ -250,11 +263,15 @@ function SheetBody({ item, category, onDone }: { item: MenuItem; category: Categ
         <button
           type="button"
           onClick={onAdd}
-          disabled={!priced.ok || soldOut}
+          disabled={!priced.ok || soldOut || timeClosed}
           className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full bg-primary-container px-4 font-label text-label-lg text-on-primary-container transition active:scale-[0.98] disabled:bg-surface-card disabled:text-text-muted"
         >
           {soldOut ? (
             "Sold out"
+          ) : timeClosed && time.timed ? (
+            <>
+              <Icon name="schedule" size={18} /> {time.closedButton}
+            </>
           ) : (
             <>
               Add to cart · <AnimatedPrice value={priced.lineTotal} />

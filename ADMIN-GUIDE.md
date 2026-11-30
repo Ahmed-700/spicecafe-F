@@ -49,6 +49,27 @@ To take a photo off an item, tap **Remove** under the photo and confirm.
 
 To change an existing deal, open it from **Deals** with ✏️.
 
+## Lunch deal / late-night deal (deal hours)
+
+1. Open the deal (**Deals** → ✏️) or create a new one.
+2. Under **When is this deal available?** choose **Only at certain times**.
+3. Tap a preset (**Lunch** 12 PM – 4 PM, **Dinner** 7 PM – 11 PM, **Late night** 9 PM – 12 AM) or type your own **From** and **Until** times (Pakistan time). Times past midnight work too, e.g. 10 PM – 2 AM.
+4. Optional: untick days it doesn't run (e.g. only Fri & Sat).
+5. **Save changes**.
+
+The deal moves to the **Happy Hour Deals** section (home page, menu and Deals page). During its hours customers see "Available now · until 4 PM". Outside them it stays visible but greyed out, with its hours, and can't be ordered. If someone's cart still has it after the time ends, the cart asks them to remove it first.
+To make it a normal deal again, choose **All day**. You can rename "Happy Hour Deals" under **Categories**.
+
+## Home page showcase (the big photo card at the top)
+
+1. Go to **Home Showcase**.
+2. Search for dishes or deals and tap **Add** (up to 8). Use ↑ ↓ to change the order and 🗑 to take one out.
+3. Optional: type a short **label** for a slide, e.g. "BESTSELLER" or "LUNCH DEAL". Leave it empty and the site picks one (New launch, Deal…).
+4. Choose the **animation** (Fade, Slide or Zoom) and how many **seconds** each slide shows. The preview shows exactly what customers will see.
+5. Tap **Save showcase**.
+
+Tips: dishes with a real photo look best here. Sold-out items are skipped automatically until they're back. With no slides, the home page shows the home photo and the newest launch.
+
 ## Open / closed
 
 The green **Cafe open** button at the top of the admin panel shows the cafe as open or closed on the website. Customers can still browse and send WhatsApp orders when it's closed.

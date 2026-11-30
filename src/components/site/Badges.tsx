@@ -1,7 +1,9 @@
+import type { DealStatus } from "@/lib/deal-time";
 import type { MenuItem } from "@/lib/types";
+import { DealTimeBadge } from "./DealTime";
 
 /** Small pill badges on item cards (Stitch style). */
-export function ItemBadges({ item, className = "" }: { item: MenuItem; className?: string }) {
+export function ItemBadges({ item, timeStatus, className = "" }: { item: MenuItem; timeStatus?: DealStatus; className?: string }) {
   return (
     <div className={`flex flex-wrap gap-1.5 ${className}`}>
       {!item.is_available && (
@@ -20,6 +22,7 @@ export function ItemBadges({ item, className = "" }: { item: MenuItem; className
       {item.type === "DEAL" && !item.is_new && (
         <span className="rounded-full bg-amber-flame px-2 py-1 font-label text-label-sm text-white dark:text-surface-base">Deal</span>
       )}
+      {timeStatus && <DealTimeBadge status={timeStatus} />}
     </div>
   );
 }

@@ -39,6 +39,11 @@ export type MenuItem = {
   is_featured: boolean;
   is_available: boolean;
   sort_order: number;
+  /** Deal hours (cafe time, "HH:MM[:SS]"); both null = available all day. */
+  available_from: string | null;
+  available_until: string | null;
+  /** Days the window starts on; null = every day. */
+  available_days: string[] | null;
   variants: Variant[];
 };
 
@@ -104,7 +109,15 @@ export type Settings = {
   announcement: string | null;
   logo_url: string | null;
   hero_image_url: string | null;
+  /** Home page showcase animation and seconds per slide. */
+  showcase_effect: ShowcaseEffect;
+  showcase_seconds: number;
 };
+
+export type ShowcaseEffect = "fade" | "slide" | "zoom";
+
+/** One slide of the home page showcase (as stored). */
+export type ShowcaseRow = { item_id: string; label: string | null; sort_order: number };
 
 export type Menu = {
   categories: Category[];

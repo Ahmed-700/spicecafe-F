@@ -8,8 +8,9 @@ import type { MenuItem } from "@/lib/types";
 import { useCart, useUi } from "@/store/cart";
 import { AnimatedPrice } from "./AnimatedPrice";
 import { ItemBadges } from "./Badges";
+import { DealTimeLine } from "./DealTime";
 import { FoodImage } from "./FoodImage";
-import { useSite } from "./SiteProvider";
+import { useItemDealStatus, useSite } from "./SiteProvider";
 
 /** On phones/tablets cards are compact (2 per row); from laptop width (lg) they get roomier. */
 const MAX_INCLUDES_COMPACT = 2;
@@ -34,12 +35,16 @@ export function ItemCard({
   const variant = item.variants.find((v) => v.id === variantId) ?? firstAvailable;
   const hasExtras = groupsForItem(item, menu.addOnGroups).some((g) => g.add_ons.length > 0);
   const soldOut = !item.is_available || !item.variants.some((v) => v.is_available);
+  // deal hours: outside them the card stays visible but can't be added
+  const time = useItemDealStatus(item);
+  const timeClosed = time.timed && time.open === false;
+  const unavailable = soldOut || timeClosed;
   const showSizes = item.variants.length > 1;
   const sizeWord = /pcs/i.test(item.variants[0].label) ? "Pieces" : "Size";
   const hiddenIncludes = Math.max(0, item.includes.length - MAX_INCLUDES_COMPACT);
 
   function onAdd() {
-    if (soldOut) return;
+    if (unavailable) return;
     if (hasExtras) {
       openItem(item.id);
       return;
@@ -73,7 +78,7 @@ export function ItemCard({
           className="absolute inset-0 text-left"
           aria-label={`View details for ${item.name}`}
         >
-          <div className="absolute inset-0 transition-transform duration-500 ease-out group-hover:scale-[1.06]">
+          <div className={`absolute inset-0 transition-transform duration-500 ease-out group-hover:scale-[1.06] ${timeClosed ? "opacity-60 grayscale" : ""}`}>
             <FoodImage
               src={item.image_url}
               alt={item.name}
@@ -84,7 +89,7 @@ export function ItemCard({
             />
           </div>
         </button>
-        <ItemBadges item={item} className="pointer-events-none absolute left-2 top-2 lg:left-3 lg:top-3" />
+        <ItemBadges item={item} timeStatus={time} className="pointer-events-none absolute left-2 top-2 lg:left-3 lg:top-3" />
       </div>
 
       <div className="flex flex-1 flex-col gap-2 p-2.5 sm:p-3 lg:gap-3 lg:p-4">
@@ -100,6 +105,7 @@ export function ItemCard({
             {item.tagline && (
               <p className="mt-0.5 font-label text-[0.6875rem] leading-4 text-amber-flame lg:text-label-md">{item.tagline}</p>
             )}
+            <DealTimeLine status={time} className="mt-1 text-[0.6875rem] leading-4 lg:text-label-sm" />
           </div>
           <AnimatedPrice
             value={unitPrice(variant, orderType)}
@@ -176,12 +182,12 @@ export function ItemCard({
         <button
           type="button"
           onClick={onAdd}
-          disabled={soldOut}
-          aria-label={soldOut ? `Sold out: ${item.name}` : hasExtras ? `Customise & add: ${item.name}` : `Add to cart: ${item.name}`}
+          disabled={unavailable}
+          aria-label={timeClosed ? undefined : soldOut ? `Sold out: ${item.name}` : hasExtras ? `Customise & add: ${item.name}` : `Add to cart: ${item.name}`}
           className={`mt-auto flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl px-3 font-label text-[0.8125rem] font-semibold transition-colors active:scale-[0.97] disabled:cursor-not-allowed lg:rounded-full lg:text-label-lg ${
             added
               ? "bg-whatsapp text-on-secondary-fixed"
-              : soldOut
+              : unavailable
                 ? "bg-surface-elevated text-text-secondary"
                 : "bg-primary-container text-on-primary-container hover:brightness-110"
           }`}
@@ -189,6 +195,15 @@ export function ItemCard({
           <span key={added ? "added" : "add"} className={`flex items-center gap-1.5 ${added ? "anim-pop" : ""}`}>
             {soldOut ? (
               "Sold out"
+            ) : timeClosed && time.timed ? (
+              <>
+                <Icon name="schedule" size={18} />
+                <span className="lg:hidden">{time.badge}</span>
+                <span className="hidden lg:inline">{time.closedButton}</span>
+                <span className="sr-only">
+                  : {item.name}, {time.detail}
+                </span>
+              </>
             ) : added ? (
               <>
                 <Icon name="check" size={18} /> Added

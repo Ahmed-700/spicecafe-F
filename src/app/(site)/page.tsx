@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Icon, type IconName } from "@/components/Icon";
 import { Carousel } from "@/components/site/Carousel";
 import { FoodImage } from "@/components/site/FoodImage";
+import { type ShowcaseSlide, SiteShowcase } from "@/components/site/HeroShowcase";
 import { HoursTable } from "@/components/site/HoursTable";
 import { CARD_GRID } from "@/components/site/grid";
 import { ItemCard } from "@/components/site/ItemCard";
@@ -9,14 +10,22 @@ import { SpiceDecor } from "@/components/site/Motion";
 import { HeroHeadline, HeroZoom, Reveal, Stagger, StaggerItem } from "@/components/site/Reveal";
 import { SectionHeading } from "@/components/site/Section";
 import { telHref, whatsappHref } from "@/lib/format";
-import { getMenu, getSettings } from "@/lib/menu";
+import { getMenu, getSettings, getShowcase, HAPPY_HOUR_SLUG } from "@/lib/menu";
+import { findItem } from "@/lib/pricing";
 import { JsonLd } from "@/components/site/JsonLd";
 
 const DEAL_CATEGORIES = ["burger-deals", "crunchy-deals", "pizza-deals", "family-deals"];
 
 export default async function HomePage() {
-  const [menu, settings] = await Promise.all([getMenu(), getSettings()]);
+  const [menu, settings, showcase] = await Promise.all([getMenu(), getSettings(), getShowcase()]);
   const newLaunches = menu.categories.find((c) => c.slug === "new-launches");
+  const happyHour = menu.categories.find((c) => c.slug === HAPPY_HOUR_SLUG);
+  // Home Showcase slides picked in the admin panel (sold-out or hidden items are skipped)
+  const slides = showcase.flatMap((row): ShowcaseSlide[] => {
+    const found = findItem(menu, row.item_id);
+    if (!found || !found.item.is_available || !found.item.variants.some((v) => v.is_available)) return [];
+    return [{ item: found.item, categorySlug: found.category.slug, label: row.label }];
+  });
   const deals = menu.categories
     .filter((c) => DEAL_CATEGORIES.includes(c.slug))
     .flatMap((c) => c.items.filter((i) => i.type === "DEAL").map((item) => ({ item, slug: c.slug })));
@@ -85,27 +94,33 @@ export default async function HomePage() {
             </div>
 
             <HeroZoom className="relative aspect-[4/3] overflow-hidden rounded-xl ring-1 ring-border-subtle md:aspect-square">
-              <FoodImage
-                src={settings.hero_image_url ?? heroItem?.image_url}
-                alt={heroItem ? heroItem.name : "Spices Cafe food"}
-                categorySlug="burgers"
-                sizes="(min-width: 768px) 560px, 100vw"
-                priority
-                iconSize={120}
-              />
-              {heroItem && (
-                <div className="absolute inset-x-3 bottom-3 flex items-center justify-between gap-3 rounded-xl bg-surface-base/80 p-3 backdrop-blur-md">
-                  <div>
-                    <p className="font-label text-label-sm uppercase text-mint-glow">New launch</p>
-                    <p className="font-display text-headline-sm text-text-primary">{heroItem.name}</p>
-                  </div>
-                  <Link
-                    href="/menu/new-launches"
-                    className="flex h-11 shrink-0 items-center rounded-full bg-primary-container px-4 font-label text-label-md text-on-primary-container"
-                  >
-                    Try it
-                  </Link>
-                </div>
+              {slides.length > 0 ? (
+                <SiteShowcase slides={slides} />
+              ) : (
+                <>
+                  <FoodImage
+                    src={settings.hero_image_url ?? heroItem?.image_url}
+                    alt={heroItem ? heroItem.name : "Spices Cafe food"}
+                    categorySlug="burgers"
+                    sizes="(min-width: 768px) 560px, 100vw"
+                    priority
+                    iconSize={120}
+                  />
+                  {heroItem && (
+                    <div className="absolute inset-x-3 bottom-3 flex items-center justify-between gap-3 rounded-xl bg-surface-base/80 p-3 backdrop-blur-md">
+                      <div>
+                        <p className="font-label text-label-sm uppercase text-mint-glow">New launch</p>
+                        <p className="font-display text-headline-sm text-text-primary">{heroItem.name}</p>
+                      </div>
+                      <Link
+                        href="/menu/new-launches"
+                        className="flex h-11 shrink-0 items-center rounded-full bg-primary-container px-4 font-label text-label-md text-on-primary-container"
+                      >
+                        Try it
+                      </Link>
+                    </div>
+                  )}
+                </>
               )}
             </HeroZoom>
           </div>
@@ -140,6 +155,20 @@ export default async function HomePage() {
               </StaggerItem>
             ))}
           </Stagger>
+        </section>
+      )}
+
+      {/* ------------------------- Happy hour deals ------------------------- */}
+      {happyHour && happyHour.items.length > 0 && (
+        <section aria-labelledby="happy-hour" className="mx-auto mt-14 max-w-7xl px-4 md:px-8">
+          <SectionHeading id="happy-hour" eyebrow={happyHour.subtitle ?? "Deal hours"} title={happyHour.name} href={`/menu/${happyHour.slug}`} />
+          <Carousel label={happyHour.name}>
+            {happyHour.items.map((item) => (
+              <div key={item.id} className="w-[64%] shrink-0 snap-start min-[480px]:w-[44%] md:w-[31%] xl:w-[23.5%]">
+                <ItemCard item={item} categorySlug={happyHour.slug} />
+              </div>
+            ))}
+          </Carousel>
         </section>
       )}
 

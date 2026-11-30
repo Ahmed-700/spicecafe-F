@@ -14,10 +14,11 @@ const ICONS = [
   'storefront', 'map', 'mail', 'home', 'info', 'warning', 'star', 'sell', 'check_circle', 'cancel',
   'hourglass_top', 'skillet', 'done_all', 'receipt_long', 'payments', 'two_wheeler', 'table_restaurant',
   'person', 'lock', 'refresh', 'open_in_new', 'sentiment_dissatisfied', 'percent', 'whatshot', 'egg_alt',
+  'pause', 'play_arrow',
   // admin
   'dashboard', 'menu_book', 'category', 'tune', 'settings', 'group', 'logout', 'print', 'notifications',
   'visibility', 'visibility_off', 'light_mode', 'dark_mode', 'photo_camera', 'edit', 'upload', 'image', 'inventory_2', 'trending_up', 'content_copy', 'arrow_upward',
-  'arrow_downward', 'add_photo_alternate', 'menu', 'volume_up', 'filter_list', 'local_shipping',
+  'arrow_downward', 'add_photo_alternate', 'menu', 'volume_up', 'filter_list', 'local_shipping', 'slideshow',
 ];
 
 // Icons that are also drawn in their filled style (everything else ships outline only).

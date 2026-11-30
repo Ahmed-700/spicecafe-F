@@ -2,7 +2,7 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { DEFAULT_SETTINGS, MENU_TAG, SETTINGS_TAG } from "./menu";
 import { createSessionClient } from "./supabase/server";
-import type { AddOnGroup, Category, MenuItem, Settings, Variant } from "./types";
+import type { AddOnGroup, Category, MenuItem, Settings, ShowcaseRow, Variant } from "./types";
 
 // Admin data is cached with "use cache: private": kept only in the logged-in
 // user's browser (never shared, never stored on the server), so admin tabs can
@@ -84,4 +84,15 @@ export async function getStoreOpenFlag(): Promise<boolean> {
   const supabase = await createSessionClient();
   const { data } = await supabase.from("settings").select("is_accepting_orders").maybeSingle();
   return data?.is_accepting_orders ?? true;
+}
+
+/** Home page showcase rows (admin Home Showcase page). */
+export async function getAdminShowcase(): Promise<ShowcaseRow[]> {
+  "use cache: private";
+  cacheTag(MENU_TAG);
+  cacheLife(ADMIN_LIFE);
+  const supabase = await createSessionClient();
+  const { data, error } = await supabase.from("home_showcase").select("item_id, label, sort_order").order("sort_order");
+  if (error) throw new Error(error.message);
+  return (data ?? []) as ShowcaseRow[];
 }

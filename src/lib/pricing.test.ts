@@ -31,6 +31,9 @@ const item = (id: string, category_id: string, name: string, variants: MenuItem[
   is_featured: false,
   is_available: true,
   sort_order: 0,
+  available_from: null,
+  available_until: null,
+  available_days: null,
   variants,
 });
 
@@ -203,6 +206,15 @@ describe("WhatsApp order message", () => {
         "Total: Rs 3,860",
       ].join("\n"),
     );
+  });
+
+  it("shows a timed deal's hours", () => {
+    const msg = buildOrderMessage(
+      "Spices Cafe",
+      [{ name: "Lunch Deal", variantLabel: "Deal", quantity: 1, addOnNames: [], notes: "no onions", lineTotal: 800, hours: "12 PM – 4 PM" }],
+      800,
+    );
+    expect(msg).toContain("• 1 × Lunch Deal – Rs 800\n   Deal hours: 12 PM – 4 PM\n   Note: no onions");
   });
 });
 

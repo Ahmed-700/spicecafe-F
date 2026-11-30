@@ -7,6 +7,7 @@ import { Icon } from "@/components/Icon";
 import { formatRs } from "@/lib/format";
 import type { Category, MenuItem } from "@/lib/types";
 import { DealBuilder, type PickedLine, pickedLineText, pickedTotal } from "./DealBuilder";
+import { DealHours, dealHoursFrom, type DealHoursValue } from "./DealHours";
 import { ImageUploader } from "./ImageUploader";
 import { btnPrimary, btnSecondary, Card, Field, inputCls, Switch } from "./ui";
 
@@ -59,6 +60,20 @@ export function ItemEditor({
     })) ?? [{ key: newKey(), label: defaultType === "DEAL" ? "Deal" : "Regular", price: "", dine: "", is_available: true }],
   );
 
+  // deal hours (All day, or e.g. 12 PM – 4 PM)
+  const [hours, setHours] = useState<DealHoursValue>(() => dealHoursFrom(item));
+  const [hoursNote, setHoursNote] = useState<string | null>(null);
+  const happyHour = menu.find((c) => c.slug === "happy-hour-deals");
+  function changeHours(next: DealHoursValue) {
+    setSaved(false);
+    // first time a deal gets hours: file it under "Happy Hour Deals" (the owner can change it back)
+    if (next.timed && !hours.timed && happyHour && f.category_id !== happyHour.id) {
+      setF((cur) => ({ ...cur, category_id: happyHour.id }));
+      setHoursNote(`Moved to “${happyHour.name}” so it shows in that section. You can change the category above.`);
+    }
+    setHours(next);
+  }
+
   // deal builder: menu items picked into the deal (the "includes" box keeps the rest)
   const [picked, setPicked] = useState<PickedLine[]>([]);
   const isDeal = f.type === "DEAL";
@@ -94,6 +109,9 @@ export function ItemEditor({
       is_new: f.is_new,
       is_featured: f.is_featured,
       is_available: f.is_available,
+      available_from: isDeal && hours.timed ? hours.from : null,
+      available_until: isDeal && hours.timed ? hours.until : null,
+      available_days: isDeal && hours.timed && hours.days.length < 7 ? hours.days : null,
       variants: variants.map((v) => ({
         id: v.id,
         label: v.label,
@@ -104,6 +122,8 @@ export function ItemEditor({
     };
     if (input.variants.some((v) => Number.isNaN(v.price))) return setError(isDeal ? "Enter the deal price." : "Every size needs a price.");
     if (isDeal && input.includes.length === 0) return setError("Add at least one thing to the deal.");
+    if (isDeal && hours.timed && (!hours.from || !hours.until)) return setError("Set the deal's start and end time, or choose All day.");
+    if (isDeal && hours.timed && hours.from === hours.until) return setError("The deal's start and end time can't be the same.");
     start(async () => {
       const res = await saveItem(input);
       if (!res.ok) return setError(res.error);
@@ -187,6 +207,14 @@ export function ItemEditor({
               extras={f.includes}
               onExtrasChange={(v) => set("includes", v)}
             />
+          </Card>
+        )}
+
+        {isDeal && (
+          <Card>
+            <h2 className="mb-1 font-display text-headline-sm text-text-primary">When is this deal available?</h2>
+            <p className="mb-4 font-body text-body-sm text-text-secondary">Pakistan time. Leave it on All day for a normal deal.</p>
+            <DealHours value={hours} onChange={changeHours} note={hoursNote} />
           </Card>
         )}
 

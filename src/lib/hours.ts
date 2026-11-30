@@ -19,7 +19,7 @@ const toMinutes = (t: string) => {
 };
 
 /** Day key + minutes since midnight in the cafe's time zone. */
-function localNow(now: Date, timeZone: string) {
+export function localNow(now: Date, timeZone: string) {
   const parts = new Intl.DateTimeFormat("en-US", {
     timeZone,
     weekday: "short",
