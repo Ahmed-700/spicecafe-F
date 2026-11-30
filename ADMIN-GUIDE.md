@@ -65,7 +65,7 @@ To make it a normal deal again, choose **All day**. You can rename "Happy Hour D
 1. Go to **Home Showcase**.
 2. Search for dishes or deals and tap **Add** (up to 8). Use ↑ ↓ to change the order and 🗑 to take one out.
 3. Optional: type a short **label** for a slide, e.g. "BESTSELLER" or "LUNCH DEAL". Leave it empty and the site picks one (New launch, Deal…).
-4. Choose the **animation** (Fade, Slide or Zoom) and how many **seconds** each slide shows. The preview shows exactly what customers will see.
+4. Choose the **animation** (Fade, Slide or Zoom) and how long each photo stays on screen (**2s, 3s, 4s or 5s**). The preview shows exactly what customers will see.
 5. Tap **Save showcase**.
 
 Tips: dishes with a real photo look best here. Sold-out items are skipped automatically until they're back. With no slides, the home page shows the home photo and the newest launch.

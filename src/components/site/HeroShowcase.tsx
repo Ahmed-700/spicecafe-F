@@ -79,7 +79,7 @@ export function HeroShowcase({
   // autoplay
   useEffect(() => {
     if (count < 2 || paused) return;
-    const t = setTimeout(() => go(1), Math.min(10, Math.max(3, seconds)) * 1000);
+    const t = setTimeout(() => go(1), Math.min(5, Math.max(2, seconds)) * 1000);
     return () => clearTimeout(t);
   }, [index, paused, count, seconds, go]);
 

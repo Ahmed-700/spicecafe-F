@@ -255,7 +255,7 @@ const showcaseSchema = z.object({
     .max(8, "Up to 8 slides")
     .refine((s) => new Set(s.map((x) => x.item_id)).size === s.length, "Each item can only be added once"),
   effect: z.enum(["fade", "slide", "zoom"]),
-  seconds: z.coerce.number().int().min(3).max(10),
+  seconds: z.coerce.number().int().min(2, "Choose 2 to 5 seconds").max(5, "Choose 2 to 5 seconds"),
 });
 export type ShowcaseInput = z.input<typeof showcaseSchema>;
 

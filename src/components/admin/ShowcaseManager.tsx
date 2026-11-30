@@ -13,6 +13,9 @@ import type { Category, MenuItem, ShowcaseEffect, ShowcaseRow } from "@/lib/type
 import { btnPrimary, Card, inputCls } from "./ui";
 
 const MAX_SLIDES = 8;
+/** How long each photo stays on screen (seconds). */
+const SECONDS = [2, 3, 4, 5] as const;
+const nearestSeconds = (n: number) => Math.min(5, Math.max(2, Math.round(n)));
 
 const EFFECTS: { id: ShowcaseEffect; label: string; text: string }[] = [
   { id: "fade", label: "Fade", text: "One photo gently fades into the next." },
@@ -40,7 +43,7 @@ export function ShowcaseManager({
   const [pending, start] = useTransition();
   const [slides, setSlides] = useState<Slide[]>(rows.map((r) => ({ item_id: r.item_id, label: r.label ?? "" })));
   const [effect, setEffect] = useState<ShowcaseEffect>(initialEffect);
-  const [seconds, setSeconds] = useState(initialSeconds);
+  const [seconds, setSeconds] = useState(nearestSeconds(initialSeconds));
   const [query, setQuery] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
@@ -259,12 +262,26 @@ export function ShowcaseManager({
             ))}
           </div>
           <p className="mt-2 font-body text-body-sm text-text-secondary">{EFFECTS.find((e) => e.id === effect)?.text}</p>
-          <label className="mt-4 flex flex-col gap-2">
-            <span className="flex justify-between font-label text-label-md text-text-secondary">
-              Time per slide <b className="text-text-primary">{seconds} seconds</b>
-            </span>
-            <input type="range" min={3} max={10} step={1} value={seconds} onChange={(e) => change(() => setSeconds(Number(e.target.value)))} className="accent-[#d62839]" />
-          </label>
+          <p id="seconds-label" className="mt-4 mb-2 font-label text-label-md text-text-secondary">
+            Time per slide <span className="font-body text-body-sm">(how long each photo stays on screen)</span>
+          </p>
+          <div role="radiogroup" aria-labelledby="seconds-label" className="grid grid-cols-4 gap-2">
+            {SECONDS.map((n) => (
+              <button
+                key={n}
+                type="button"
+                role="radio"
+                aria-checked={seconds === n}
+                aria-label={`${n} seconds`}
+                onClick={() => change(() => setSeconds(n))}
+                className={`min-h-11 rounded-full font-label text-label-lg ring-1 ${
+                  seconds === n ? "bg-chili-subtle text-text-primary ring-primary-container" : "bg-surface-elevated text-text-secondary ring-border-subtle"
+                }`}
+              >
+                {n}s
+              </button>
+            ))}
+          </div>
           <p className="mt-2 font-body text-body-sm text-text-secondary">
             Visitors can also swipe on phones, use the arrows on computers, or tap the dots. It pauses while someone touches or hovers over it. Phones set to
             &quot;reduce motion&quot; always get the gentle fade.
