@@ -84,7 +84,7 @@ describe("deal hours", () => {
     const during = dealStatus(lunch, at(MON, "13:00"), TZ);
     const after = dealStatus(lunch, at(MON, "18:00"), TZ);
     const unknown = dealStatus(lunch, null, TZ);
-    expect(before).toMatchObject({ open: false, badge: "From 12 PM", closedButton: "Available from 12 PM" });
+    expect(before).toMatchObject({ open: false, badge: "Starts 12 PM", closedButton: "Starts at 12 PM" });
     expect(during).toMatchObject({ open: true, badge: "Until 4 PM", detail: "Available now · until 4 PM" });
     expect(after).toMatchObject({ open: false, badge: "12 PM – 4 PM", closedButton: "Not available now" });
     expect(unknown).toMatchObject({ open: null, detail: "Available 12 PM – 4 PM" });
