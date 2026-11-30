@@ -101,9 +101,9 @@ export function dealStatus(item: Timed, now: Date | null, timeZone: string): Dea
     return {
       timed: true,
       open: false,
-      badge: `Starts ${formatMinutes(w.from)}`,
+      badge: `From ${formatMinutes(w.from)}`,
       detail: `Available today ${formatMinutes(w.from)} – ${formatMinutes(w.until)}`,
-      closedButton: `Starts at ${formatMinutes(w.from)}`,
+      closedButton: `Available from ${formatMinutes(w.from)}`,
       window,
     };
   }
