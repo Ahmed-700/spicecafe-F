@@ -1,13 +1,13 @@
 "use client";
 
-import { LayoutGroup, motion } from "motion/react";
-import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useMemo, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { fromPrice, MENU_PRICE_TYPE } from "@/lib/pricing";
 import { exactMatch, fuzzyMatch, queryTokens, type SearchDoc, toDoc } from "@/lib/search";
 import type { Category, MenuItem } from "@/lib/types";
 import { CARD_GRID } from "./grid";
 import { ItemCard } from "./ItemCard";
+import { SectionTabs } from "./SectionTabs";
 import { useSite } from "./SiteProvider";
 
 type Filter = "spicy" | "new" | "deals" | "under500";
@@ -32,8 +32,6 @@ export function MenuBrowser({ onlyCategorySlug }: { onlyCategorySlug?: string })
   const { menu } = useSite();
   const [query, setQuery] = useState("");
   const [filters, setFilters] = useState<Filter[]>([]);
-  const [active, setActive] = useState<string | null>(null);
-  const tabsRef = useRef<HTMLDivElement>(null);
 
   const source = useMemo(
     () => (onlyCategorySlug ? menu.categories.filter((c) => c.slug === onlyCategorySlug) : menu.categories),
@@ -60,43 +58,6 @@ export function MenuBrowser({ onlyCategorySlug }: { onlyCategorySlug?: string })
     const close = run(fuzzyMatch);
     return { visible: close, fuzzy: close.length > 0 };
   }, [source, docs, tokens, filters]);
-  const activeSlug = active ?? visible[0]?.slug ?? null;
-
-  // scroll-spy: highlight the category whose section is under the sticky tabs
-  useEffect(() => {
-    if (onlyCategorySlug) return;
-    const sections = visible
-      .map((c) => document.getElementById(`cat-${c.slug}`))
-      .filter((el): el is HTMLElement => Boolean(el));
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const top = entries
-          .filter((e) => e.isIntersecting)
-          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
-        if (top) setActive(top.target.id.replace("cat-", ""));
-      },
-      { rootMargin: "-140px 0px -60% 0px" },
-    );
-    sections.forEach((s) => observer.observe(s));
-    return () => observer.disconnect();
-  }, [visible, onlyCategorySlug]);
-
-  // Keep the active tab centred in the horizontal tab strip. Scrolls only the
-  // strip (never the page) and only when needed, so nothing scrolls on load.
-  useEffect(() => {
-    const strip = tabsRef.current;
-    const tab = activeSlug ? strip?.querySelector<HTMLElement>(`[data-slug="${activeSlug}"]`) : null;
-    if (!strip || !tab) return;
-    const target = Math.max(0, tab.offsetLeft - strip.clientWidth / 2 + tab.clientWidth / 2);
-    if (Math.abs(strip.scrollLeft - target) > 4) strip.scrollTo({ left: target, behavior: "smooth" });
-  }, [activeSlug]);
-
-  const jump = (slug: string) => {
-    setActive(slug);
-    const el = document.getElementById(`cat-${slug}`);
-    if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 130, behavior: "smooth" });
-  };
-
   const toggle = (f: Filter) => setFilters((cur) => (cur.includes(f) ? cur.filter((x) => x !== f) : [...cur, f]));
 
   return (
@@ -133,38 +94,8 @@ export function MenuBrowser({ onlyCategorySlug }: { onlyCategorySlug?: string })
         </div>
       </div>
 
-      {!onlyCategorySlug && visible.length > 1 && (
-        <div className="sticky top-14 z-30 -mx-4 mt-1 bg-surface/90 px-4 py-1.5 backdrop-blur-xl md:top-16 md:-mx-8 md:mt-3 md:px-8 md:py-2">
-          <LayoutGroup>
-            <div ref={tabsRef} role="tablist" aria-label="Menu categories" className="no-scrollbar relative flex gap-2 overflow-x-auto py-1">
-              {visible.map((c) => {
-                const on = c.slug === activeSlug;
-                return (
-                  <button
-                    key={c.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={on}
-                    data-slug={c.slug}
-                    onClick={() => jump(c.slug)}
-                    className={`relative min-h-9 shrink-0 rounded-full px-4 font-label text-label-md transition-colors before:absolute before:-inset-y-1 before:inset-x-0 before:content-[''] ${
-                      on ? "text-on-primary-container" : "bg-surface-field text-text-secondary shadow-sm ring-1 ring-border-subtle hover:text-text-primary dark:shadow-none dark:ring-0"
-                    }`}
-                  >
-                    {on && (
-                      <motion.span
-                        layoutId="active-category-pill"
-                        className="absolute inset-0 rounded-full bg-primary-container"
-                        transition={{ type: "spring", stiffness: 500, damping: 38 }}
-                      />
-                    )}
-                    <span className="relative">{c.name}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </LayoutGroup>
-        </div>
+      {!onlyCategorySlug && (
+        <SectionTabs sections={visible.map((c) => ({ slug: c.slug, name: c.name }))} idPrefix="cat-" label="Menu categories" />
       )}
 
       <p role="status" className={fuzzy ? "mt-3 font-body text-body-sm text-text-secondary" : "sr-only"}>
