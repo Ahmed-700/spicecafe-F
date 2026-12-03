@@ -2,11 +2,12 @@
 // Design follows the cafe's printed-menu reference: paper background, serif
 // headings (Crimson Pro), monospace prices with dotted leaders (Red Hat Mono),
 // Lato body text, thin rules, a tinted highlight box and a scan-to-order card.
-import { Document, Font, Page, Path, Rect, StyleSheet, Svg, Text, View } from "@react-pdf/renderer";
+// Design 1 of the two menu designs (Design 2 is in ./design-2).
+import { Document, Font, Page, Rect, StyleSheet, Svg, Text, View } from "@react-pdf/renderer";
 import path from "node:path";
 import QRCode from "qrcode";
-import { ICON_PATHS } from "@/components/icon-paths";
 import type { Block, PdfAddOnGroup, PdfItem, PdfPage, PdfSection } from "./layout";
+import { Wordmark } from "./Wordmark";
 import { addOnWraps, BOX_INNER, CELL_W, COL_WIDTH, HIGHLIGHT_PAD, nameMaxWidth, PAGE, tagsInline } from "./layout";
 
 /* --------------------------------- fonts --------------------------------- */
@@ -62,16 +63,12 @@ const s = StyleSheet.create({
   topBar: { position: "absolute", top: 0, left: 0, right: 0, height: 4 },
   // first-page header
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingBottom: 13, borderBottomWidth: 1.1, borderBottomColor: C.ink },
-  lockup: { flexDirection: "row", alignItems: "center" },
-  mark: { width: 38, height: 38, borderRadius: 8, backgroundColor: C.ink, alignItems: "center", justifyContent: "center", marginRight: 11 },
-  brand: { fontFamily: "Crimson", fontWeight: 700, fontSize: 27, lineHeight: 1, letterSpacing: -0.4 },
   brandSub: { fontFamily: "Mono", fontWeight: 500, fontSize: 6.8, letterSpacing: 1.3, textTransform: "uppercase", color: C.ink2, marginTop: 5 },
   meta: { alignItems: "flex-end" },
   pill: { fontFamily: "Mono", fontWeight: 600, fontSize: 6.8, letterSpacing: 0.9, textTransform: "uppercase", color: C.accent, backgroundColor: C.accentSoft, paddingVertical: 2, paddingHorizontal: 5, borderRadius: 2, marginBottom: 3 },
   metaLine: { fontFamily: "Mono", fontWeight: 500, fontSize: 6.8, color: C.ink2, lineHeight: 1.5, textAlign: "right" },
   // running header (page 2+)
   runHeader: { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", paddingBottom: 9, borderBottomWidth: 1.1, borderBottomColor: C.ink },
-  runBrand: { fontFamily: "Crimson", fontWeight: 700, fontSize: 18, lineHeight: 1 },
   runSub: { fontFamily: "Mono", fontWeight: 500, fontSize: 6.8, letterSpacing: 1.3, textTransform: "uppercase", color: C.ink2, marginLeft: 8, marginBottom: 1.5 },
   // columns
   columns: { flexDirection: "row", justifyContent: "space-between", marginTop: 14, flexGrow: 1 },
@@ -132,15 +129,6 @@ export type MenuPdfInfo = {
   website: string; // "www.spices.cafe"
   orderUrl: string; // "https://www.spices.cafe/menu"
 };
-
-function Flame({ size }: { size: number }) {
-  const p = ICON_PATHS.local_fire_department;
-  return (
-    <Svg viewBox="0 -960 960 960" width={size} height={size}>
-      <Path d={p.f ?? p.o} fill="#FF5A4E" />
-    </Svg>
-  );
-}
 
 function Qr({ url }: { url: string }) {
   const qr = QRCode.create(url, { errorCorrectionLevel: "M" });
@@ -290,14 +278,9 @@ export function MenuPdf({ pages, info }: { pages: PdfPage[]; info: MenuPdfInfo }
           <View style={[s.topBar, { backgroundColor: i === 0 ? C.accent : C.ink }]} fixed />
           {i === 0 ? (
             <View style={s.header}>
-              <View style={s.lockup}>
-                <View style={s.mark}>
-                  <Flame size={25} />
-                </View>
-                <View>
-                  <Text style={s.brand}>{info.cafeName}</Text>
-                  <Text style={s.brandSub}>{info.subtitle}</Text>
-                </View>
+              <View>
+                <Wordmark height={36} tone="dark" />
+                <Text style={s.brandSub}>{info.subtitle}</Text>
               </View>
               <View style={s.meta}>
                 <Text style={s.pill}>{info.edition}</Text>
@@ -312,7 +295,7 @@ export function MenuPdf({ pages, info }: { pages: PdfPage[]; info: MenuPdfInfo }
           ) : (
             <View style={s.runHeader}>
               <View style={{ flexDirection: "row", alignItems: "flex-end" }}>
-                <Text style={s.runBrand}>{info.cafeName}</Text>
+                <Wordmark height={18} tone="dark" />
                 <Text style={s.runSub}>Full Menu</Text>
               </View>
               <Text style={[s.runSub, { marginLeft: 0 }]}>{info.edition}</Text>

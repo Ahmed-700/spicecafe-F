@@ -2,15 +2,19 @@ import { getMenuPdfBase64 } from "@/lib/menu-pdf/generate";
 
 /**
  * The printable menu: https://www.spices.cafe/menu.pdf (always the current menu).
+ * ?design=2 gives the new "Dark & Gold" design (kept side by side until the owner picks one).
  * ?download=1 saves it as a file instead of opening it in the browser.
  */
 export async function GET(request: Request) {
-  const pdf = Buffer.from(await getMenuPdfBase64(), "base64");
-  const download = new URL(request.url).searchParams.has("download");
+  const params = new URL(request.url).searchParams;
+  const design = params.get("design") === "2" ? 2 : 1;
+  const pdf = Buffer.from(await getMenuPdfBase64(design), "base64");
+  const download = params.has("download");
+  const filename = design === 2 ? "Spices-Cafe-Menu-Design-2.pdf" : "Spices-Cafe-Menu.pdf";
   return new Response(new Uint8Array(pdf), {
     headers: {
       "Content-Type": "application/pdf",
-      "Content-Disposition": `${download ? "attachment" : "inline"}; filename="Spices-Cafe-Menu.pdf"`,
+      "Content-Disposition": `${download ? "attachment" : "inline"}; filename="${filename}"`,
       "Content-Length": String(pdf.length),
       // always check for a newer menu; the server keeps a ready-made copy anyway
       "Cache-Control": "public, max-age=0, must-revalidate",

@@ -4,7 +4,10 @@ import { cacheLife, cacheTag } from "next/cache";
 import { SITE_URL } from "@/lib/env";
 import { getMenu, getSettings, MENU_TAG, SETTINGS_TAG } from "@/lib/menu";
 import { CAFE_TOWN } from "@/lib/seo";
-import type { Settings } from "@/lib/types";
+import type { Menu, Settings } from "@/lib/types";
+import { buildAddOns2, buildSections2 } from "./design-2/content";
+import { MenuPdf2, planPhotos } from "./design-2/MenuPdf2";
+import { type Fetcher, PhotoSet } from "./design-2/photos";
 import { buildAddOns, buildSections, hoursLine, packPages } from "./layout";
 import { MenuPdf, type MenuPdfInfo } from "./MenuPdf";
 
@@ -41,17 +44,29 @@ function info(settings: Settings): MenuPdfInfo {
   };
 }
 
+export type MenuDesign = 1 | 2;
+
+/** Design 2 ("Dark & Gold", with photos), not cached: also used by tests. */
+export async function renderMenuPdf2(menu: Menu, settings: Settings, fetcher?: Fetcher): Promise<Buffer> {
+  const sections = buildSections2(menu);
+  const photos = new PhotoSet();
+  planPhotos(sections, photos);
+  await photos.load(fetcher);
+  return renderToBuffer(<MenuPdf2 sections={sections} addOns={buildAddOns2(menu.addOnGroups)} info={info(settings)} photos={photos} />);
+}
+
 /**
- * The printable menu as a base64 PDF. Cached: made once, then reused until the
+ * The printable menu as a base64 PDF (Design 1, or Design 2 with design = 2). Cached: made once, then reused until the
  * menu or settings change (admin edits clear it) or the day changes (so the
  * "Menu · Month Year" stays current).
  */
-export async function getMenuPdfBase64(): Promise<string> {
+export async function getMenuPdfBase64(design: MenuDesign = 1): Promise<string> {
   "use cache";
   cacheTag(MENU_TAG, SETTINGS_TAG);
   cacheLife("days");
 
   const [menu, settings] = await Promise.all([getMenu(), getSettings()]);
+  if (design === 2) return (await renderMenuPdf2(menu, settings)).toString("base64");
   const pages = packPages(buildSections(menu), buildAddOns(menu.addOnGroups));
   const pdf = await renderToBuffer(<MenuPdf pages={pages} info={info(settings)} />);
   return Buffer.from(pdf).toString("base64");
