@@ -104,6 +104,18 @@ describe("menu PDF page packing", () => {
     });
   });
 
+  it("extras and the card use free space at the bottom of the last page's left column", () => {
+    // left column nearly full of one category, right column full of another: the card must
+    // not start a new page when there is room left in either column of the last page
+    const menu2: Menu = {
+      addOnGroups: [],
+      categories: [cat("a", "A", Array.from({ length: 6 }, (_, i) => item(`A${i}`, [v("Regular", 100)]))), cat("b", "B", Array.from({ length: 14 }, (_, i) => item(`B${i}`, [v("Regular", 100)], { description: "Two lines of description text for this dish so it is a bit taller than usual." })))],
+    };
+    const p2 = packPages(buildSections(menu2), [{ name: "Extras", lines: [{ name: "Cheese", price: "+60" }] }]);
+    expect(p2).toHaveLength(1);
+    expect(p2[0].columns.flat().map((b) => b.kind)).toContain("info");
+  });
+
   it("extras and the scan-to-order card come last", () => {
     expect(blocks.at(-1)?.kind).toBe("info");
     expect(blocks.filter((b) => b.kind === "addons")).toHaveLength(1);

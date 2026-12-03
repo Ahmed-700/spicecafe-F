@@ -137,11 +137,11 @@ export const COL_WIDTH = (PAGE.width - PAGE.side * 2 - PAGE.gap) / 2; // ≈ 249
 export const FIRST_HEADER = 92;
 export const OTHER_HEADER = 50;
 export const FOOTER = 34;
-const SAFETY = 0.99; // estimates already run ~5–10% above the real heights
+const SAFETY = 1; // the estimates below already run a little above the real heights
 
 // average character widths, slightly generous (measured against the rendered PDF)
-const NAME_CH = 5.15; // Lato bold 10pt
-const DESC_CH = 3.75; // Lato 7.9pt
+const NAME_CH = 5.0; // Lato bold 10pt
+const DESC_CH = 3.6; // Lato 7.9pt
 const PRICE_CH = 5.25; // Red Hat Mono 8.6pt (0.6em)
 const SIZES_CH = 4.45; // Red Hat Mono 7.2pt
 const TAG_CH = 4.3; // Red Hat Mono 6.4pt uppercase + letter spacing
@@ -274,8 +274,9 @@ export function packPages(sections: PdfSection[], addOns: PdfAddOnGroup[]): PdfP
   for (const b of [addOns.length ? ({ kind: "addons", groups: addOns } as Block) : null, { kind: "info" } as Block].filter(Boolean) as Block[]) {
     const h = blockHeight(b);
     const last = pages.length - 1;
-    const spot = ([0, 1] as const).find((c) => (c >= col || last < page) && capacity(last) - usedBy[last][c] >= h);
-    if (spot !== undefined && last === page) {
+    // any column of the last page with room (e.g. the bottom of the left column)
+    const spot = ([0, 1] as const).find((c) => capacity(last) - usedBy[last][c] >= h);
+    if (spot !== undefined) {
       place(b, last, spot);
       continue;
     }
