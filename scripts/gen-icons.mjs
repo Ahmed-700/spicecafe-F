@@ -18,7 +18,7 @@ const ICONS = [
   // admin
   'dashboard', 'menu_book', 'category', 'tune', 'settings', 'group', 'logout', 'print', 'notifications',
   'visibility', 'visibility_off', 'light_mode', 'dark_mode', 'photo_camera', 'edit', 'upload', 'image', 'inventory_2', 'trending_up', 'content_copy', 'arrow_upward',
-  'arrow_downward', 'add_photo_alternate', 'menu', 'volume_up', 'filter_list', 'local_shipping', 'slideshow',
+  'arrow_downward', 'add_photo_alternate', 'menu', 'volume_up', 'filter_list', 'local_shipping', 'slideshow', 'download',
 ];
 
 // Icons that are also drawn in their filled style (everything else ships outline only).

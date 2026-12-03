@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { MenuCatalog } from "@/components/admin/MenuCatalog";
+import { MenuPdfCard } from "@/components/admin/MenuPdfCard";
 import { btnPrimary, PageHeader } from "@/components/admin/ui";
 import { Icon } from "@/components/Icon";
 import { getAdminMenu } from "@/lib/admin-data";
 import { requireStaff } from "@/lib/auth";
+import { SITE_URL } from "@/lib/env";
 
 export const metadata = { title: "Menu items" };
 
@@ -23,6 +25,7 @@ export default async function AdminMenuPage() {
           ) : undefined
         }
       />
+      <MenuPdfCard url={`${SITE_URL}/menu.pdf`} />
       <MenuCatalog categories={categories} role={staff.role} />
     </>
   );

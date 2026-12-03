@@ -108,6 +108,7 @@ Supabase → Database → Backups (daily backups on paid plans). On the free pla
 | Change password (My Account) | `src/app/admin/(panel)/account/`, `src/components/admin/ChangePasswordForm.tsx`, `changePassword` in `src/app/admin/auth-actions.ts`, rules in `src/lib/password.ts` |
 | SEO: site address, titles, canonicals | `src/lib/env.ts` (`SITE_URL`, always `https://www.spices.cafe` live), `src/lib/seo.ts`, `next.config.ts` (redirects `spicecafe.vercel.app`) |
 | SEO: structured data (Restaurant, menus, breadcrumbs) | `src/lib/structured-data.ts` (tested in `structured-data.test.ts`), `src/components/site/JsonLd.tsx` |
+| Printable menu PDF (`/menu.pdf`, admin "Menu PDF" card) | `src/lib/menu-pdf/` (layout planner tested in `layout.test.ts`, design in `MenuPdf.tsx`), route `src/app/menu.pdf/route.ts`, fonts in `assets/fonts/` (SIL Open Font License) |
 | Login protection | `src/proxy.ts` + `src/lib/auth.ts` + database Row Level Security |
 | Design tokens (from Google Stitch) | `src/app/globals.css` |
 

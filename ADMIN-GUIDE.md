@@ -85,6 +85,17 @@ Opening hours in **Cafe Settings** switch the website between Open and Closed au
 | Facebook / Instagram links | Cafe Settings → Social media |
 | Logo and big home page photo | Cafe Settings → bottom of the page |
 
+## Menu PDF (to print or send to customers)
+
+At the top of **Menu Items** you'll find **Menu PDF**:
+
+- **Download PDF** saves *Spices-Cafe-Menu.pdf* (A4, ready to print or send).
+- **View** opens it.
+- **Share on WhatsApp** sends the menu link to a customer or group.
+- **Copy link** copies **www.spices.cafe/menu.pdf** to paste anywhere (Facebook, Instagram bio, messages).
+
+The PDF is made from the website menu, so it always has today's prices. After changing prices, just download or share it again; the link always shows the latest version.
+
 ## Change your password
 
 1. Tap **My Account** in the admin menu. (Only accounts allowed by your website developer see it.)
