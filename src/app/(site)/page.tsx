@@ -221,13 +221,14 @@ export default async function HomePage() {
       {featured.length > 0 && (
         <section aria-labelledby="featured" className="mx-auto mt-14 max-w-7xl px-4 md:px-8">
           <SectionHeading id="featured" eyebrow="Customer favourites" title="Featured" href="/menu" />
-          <Stagger className={CARD_GRID}>
+          {/* one swipeable row with arrows, same as Hot Deals */}
+          <Carousel label="Featured dishes">
             {featured.map(({ item, slug }) => (
-              <StaggerItem key={item.id}>
+              <div key={item.id} className="w-[64%] shrink-0 snap-start min-[480px]:w-[44%] md:w-[31%] xl:w-[23.5%]">
                 <ItemCard item={item} categorySlug={slug} />
-              </StaggerItem>
+              </div>
             ))}
-          </Stagger>
+          </Carousel>
         </section>
       )}
 
