@@ -190,15 +190,16 @@ export default async function HomePage() {
       {menu.categories.length > 0 && (
         <section aria-labelledby="categories" className="mx-auto mt-14 max-w-7xl px-4 md:px-8">
           <SectionHeading id="categories" eyebrow="Explore" title="Our Menu" href="/menu" linkLabel="Full menu" />
-          <Stagger className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+          {/* one swipeable row, like Hot Deals: ~2.5 tiles on phones, ~3.5 on tablets, 6 on laptops */}
+          <Carousel label="Menu categories">
             {menu.categories.map((c) => (
-              <StaggerItem key={c.id}>
+              <div key={c.id} className="w-[40%] shrink-0 snap-start sm:w-[28%] lg:w-[calc((100%-5rem)/6)]">
                 <Link
                   href={`/menu/${c.slug}`}
                   className="group relative block aspect-square overflow-hidden rounded-xl ring-1 ring-border-subtle"
                 >
                   <div className="absolute inset-0 transition-transform duration-500 group-hover:scale-110">
-                    <FoodImage src={c.image_url} alt={c.name} categorySlug={c.slug} sizes="(min-width: 1024px) 16vw, 50vw" iconSize={48} />
+                    <FoodImage src={c.image_url} alt={c.name} categorySlug={c.slug} sizes="(min-width: 1024px) 200px, (min-width: 640px) 28vw, 40vw" iconSize={48} />
                   </div>
                   <div className="absolute inset-0 bg-gradient-to-t from-surface-base via-surface-base/30 to-transparent" />
                   <div className="absolute inset-x-3 bottom-3">
@@ -206,9 +207,9 @@ export default async function HomePage() {
                     <p className="font-label text-label-sm text-text-secondary">{c.items.length} items</p>
                   </div>
                 </Link>
-              </StaggerItem>
+              </div>
             ))}
-          </Stagger>
+          </Carousel>
         </section>
       )}
 
