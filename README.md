@@ -46,7 +46,8 @@ npm run dev                     # http://localhost:3000   (admin: http://localho
 ## 4. Admin login
 
 Open `/admin` and log in with the owner email and password from step 2.
-To change the password: Supabase Dashboard → Authentication → Users → your user → "Send password recovery" (or set a new one there).
+To change the password: admin panel → **My Account** → Change password (needs the current password; logs out the other devices). If it's forgotten: Supabase Dashboard → Authentication → Users → the user → set a new password.
+Recommended Supabase settings (Authentication → Sign In / Providers): **Allow new users to sign up** off; under **Email**: *Secure password change* off, *Require current password when updating* on, *Minimum password length* 8.
 
 ## 5. Editing the menu and photos
 
@@ -104,6 +105,7 @@ Supabase → Database → Backups (daily backups on paid plans). On the free pla
 | Home Showcase (rotating hero card) | `src/components/site/HeroShowcase.tsx`, admin `src/components/admin/ShowcaseManager.tsx` + `/admin/showcase` |
 | Supabase keep-alive | `src/app/api/keep-alive/route.ts` + `vercel.json` (`crons`) |
 | Admin speed (prefetching, private cache) | `src/lib/admin-data.ts`, `src/lib/auth.ts` |
+| Change password (My Account) | `src/app/admin/(panel)/account/`, `src/components/admin/ChangePasswordForm.tsx`, `changePassword` in `src/app/admin/auth-actions.ts`, rules in `src/lib/password.ts` |
 | Login protection | `src/proxy.ts` + `src/lib/auth.ts` + database Row Level Security |
 | Design tokens (from Google Stitch) | `src/app/globals.css` |
 

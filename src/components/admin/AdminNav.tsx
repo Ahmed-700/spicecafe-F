@@ -14,6 +14,7 @@ const ITEMS: NavItem[] = [
   { href: "/admin/categories", label: "Categories", icon: "category", owner: true },
   { href: "/admin/add-ons", label: "Add-ons & Sizes", icon: "tune", owner: true },
   { href: "/admin/settings", label: "Cafe Settings", icon: "settings", owner: true },
+  { href: "/admin/account", label: "My Account", icon: "person" },
 ];
 
 const matches = (p: string | null, href: string) => p != null && (href === "/admin" ? p === "/admin" : p.startsWith(href));

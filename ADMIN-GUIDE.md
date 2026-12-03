@@ -85,6 +85,15 @@ Opening hours in **Cafe Settings** switch the website between Open and Closed au
 | Facebook / Instagram links | Cafe Settings → Social media |
 | Logo and big home page photo | Cafe Settings → bottom of the page |
 
+## Change your password
+
+1. Tap **My Account** in the admin menu.
+2. Type your **current password**, then the **new password** twice (at least 8 characters). Tap the 👁 to see what you typed.
+3. Tap **Change password**.
+
+You stay logged in on this phone or computer; any other device that was logged in has to log in again with the new password.
+Forgot your password? Ask your website developer to set a new one in Supabase (Authentication → Users).
+
 ## Tips
 
 - Changes show on the website straight away. If something looks old, refresh the page.
