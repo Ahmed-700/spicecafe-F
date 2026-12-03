@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense } from "react";
 import { Icon, type IconName } from "@/components/Icon";
+import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { ThemeIconButton } from "@/components/ThemeToggle";
 import { whatsappHref } from "@/lib/format";
 import { CartButton } from "./Cart";
@@ -109,7 +110,7 @@ export function Header() {
             aria-label="Chat with us on WhatsApp"
             className="flex h-11 w-11 items-center justify-center rounded-full bg-surface-elevated text-mint-glow ring-1 ring-border-subtle transition-colors hover:bg-mint-subtle dark:ring-0"
           >
-            <Icon name="chat" fill size={20} />
+            <WhatsAppIcon size={20} />
           </a>
           <CartButton />
         </div>
@@ -189,7 +190,7 @@ export function FloatingWhatsApp() {
       aria-label="Order on WhatsApp"
       className="fixed bottom-6 right-6 z-40 hidden h-14 w-14 items-center justify-center rounded-full bg-whatsapp text-on-secondary-fixed shadow-[0_8px_30px_rgba(0,208,132,0.35)] transition hover:scale-105 md:flex"
     >
-      <Icon name="chat" fill size={26} />
+      <WhatsAppIcon size={26} />
     </a>
   );
 }

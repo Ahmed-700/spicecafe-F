@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Icon } from "@/components/Icon";
+import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { dealStatus } from "@/lib/deal-time";
 import { formatRs, whatsappHref } from "@/lib/format";
 import { findItem, priceMenuCart } from "@/lib/pricing";
@@ -195,7 +196,7 @@ export function CartContents({ onNavigate }: { onNavigate?: () => void }) {
           onClick={() => setSent(true)}
           className="flex min-h-14 items-center justify-center gap-2 rounded-full bg-whatsapp px-6 text-center font-label text-label-lg text-on-secondary-fixed shadow-[0_8px_30px_rgba(0,208,132,0.3)] transition active:scale-[0.98]"
         >
-          <Icon name="chat" fill size={22} /> Order Now on WhatsApp · {formatRs(totals.subtotal)}
+          <WhatsAppIcon size={22} /> Order Now on WhatsApp · {formatRs(totals.subtotal)}
         </a>
       ) : (
         <p className="rounded-xl bg-chili-subtle p-3 text-center font-body text-body-sm text-chili-neon">

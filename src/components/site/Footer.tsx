@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Icon } from "@/components/Icon";
+import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { ThemeSegmented } from "@/components/ThemeToggle";
 import { telHref, whatsappHref } from "@/lib/format";
 import type { Category, Settings } from "@/lib/types";
@@ -68,7 +69,7 @@ export function Footer({ settings, categories }: { settings: Settings; categorie
               rel="noopener noreferrer"
               className="flex gap-2 text-mint-glow hover:brightness-110"
             >
-              <Icon name="chat" fill size={18} /> WhatsApp
+              <WhatsAppIcon size={18} /> WhatsApp
             </a>
           </address>
         </div>

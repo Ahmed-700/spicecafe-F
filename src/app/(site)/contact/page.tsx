@@ -3,6 +3,7 @@ import { LdScript } from "@/components/site/JsonLd";
 import { CONTACT_DESCRIPTION, CONTACT_TITLE, pageSeo } from "@/lib/seo";
 import { contactPageLd } from "@/lib/structured-data";
 import { Icon } from "@/components/Icon";
+import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { HoursTable } from "@/components/site/HoursTable";
 import { SocialLinks } from "@/components/site/SocialLinks";
 import { telHref, whatsappHref } from "@/lib/format";
@@ -40,7 +41,7 @@ export default async function ContactPage() {
               rel="noopener noreferrer"
               className="flex min-h-12 items-center gap-3 rounded-xl bg-whatsapp px-4 font-label text-label-lg text-on-secondary-fixed"
             >
-              <Icon name="chat" fill /> WhatsApp us
+              <WhatsAppIcon /> WhatsApp us
             </a>
             {s.email && (
               <a href={`mailto:${s.email}`} className="flex min-h-12 items-center gap-3 rounded-xl bg-surface-elevated px-4 font-label text-label-lg text-text-primary">

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Icon, type IconName } from "@/components/Icon";
+import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { Carousel } from "@/components/site/Carousel";
 import { FoodImage } from "@/components/site/FoodImage";
 import { type ShowcaseSlide, SiteShowcase } from "@/components/site/HeroShowcase";
@@ -89,7 +90,7 @@ export default async function HomePage() {
                   rel="noopener noreferrer"
                   className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-whatsapp px-6 font-label text-label-lg text-on-secondary-fixed transition hover:opacity-95 active:scale-[0.98]"
                 >
-                  <Icon name="chat" fill size={20} /> Order via WhatsApp
+                  <WhatsAppIcon size={20} /> Order via WhatsApp
                 </a>
               </Reveal>
               <p className="font-label text-label-sm text-text-secondary">
