@@ -46,7 +46,7 @@ npm run dev                     # http://localhost:3000   (admin: http://localho
 ## 4. Admin login
 
 Open `/admin` and log in with the owner email and password from step 2.
-To change the password: admin panel → **My Account** → Change password (needs the current password; logs out the other devices). If it's forgotten: Supabase Dashboard → Authentication → Users → the user → set a new password.
+To change the password: admin panel → **My Account** → Change password (needs the current password; logs out the other devices). Only accounts with `can_manage_account` ticked in Supabase (`staff_members`, see `06_account_access.sql`) see My Account. If it's forgotten: Supabase Dashboard → Authentication → Users → the user → set a new password.
 Recommended Supabase settings (Authentication → Sign In / Providers): **Allow new users to sign up** off; under **Email**: *Secure password change* off, *Require current password when updating* on, *Minimum password length* 8.
 
 ## 5. Editing the menu and photos

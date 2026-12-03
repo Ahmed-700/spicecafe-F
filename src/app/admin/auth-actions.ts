@@ -69,6 +69,7 @@ export async function logout() {
 export async function changePassword(input: { current: string; next: string; confirm: string }): Promise<{ ok: true } | { ok: false; error: string }> {
   try {
     const staff = await assertStaff();
+    if (!staff.canManageAccount) return { ok: false, error: "This account can't change its password here. Please ask the owner." };
     const data = { current: String(input?.current ?? ""), next: String(input?.next ?? ""), confirm: String(input?.confirm ?? "") };
     const problem = passwordProblem(data);
     if (problem) return { ok: false, error: problem };

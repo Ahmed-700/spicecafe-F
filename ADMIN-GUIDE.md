@@ -87,7 +87,7 @@ Opening hours in **Cafe Settings** switch the website between Open and Closed au
 
 ## Change your password
 
-1. Tap **My Account** in the admin menu.
+1. Tap **My Account** in the admin menu. (Only accounts allowed by your website developer see it.)
 2. Type your **current password**, then the **new password** twice (at least 8 characters). Tap the 👁 to see what you typed.
 3. Tap **Change password**.
 

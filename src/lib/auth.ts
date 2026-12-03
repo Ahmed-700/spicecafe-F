@@ -5,7 +5,14 @@ import { isSupabaseConfigured } from "./env";
 import { createSessionClient } from "./supabase/server";
 import type { StaffRole } from "./types";
 
-export type Staff = { userId: string; name: string; email: string | null; role: StaffRole };
+export type Staff = {
+  userId: string;
+  name: string;
+  email: string | null;
+  role: StaffRole;
+  /** May open My Account (change password). Set per account in Supabase (06_account_access.sql). */
+  canManageAccount: boolean;
+};
 
 export const STAFF_TAG = "admin-staff";
 
@@ -18,11 +25,11 @@ async function loadStaff(): Promise<Staff | null> {
   if (!userId) return null;
   const { data: row } = await supabase
     .from("staff_members")
-    .select("user_id, name, email, role, is_active")
+    .select("*")
     .eq("user_id", userId)
     .maybeSingle();
   if (!row || !row.is_active) return null;
-  return { userId, name: row.name, email: row.email, role: row.role as StaffRole };
+  return { userId, name: row.name, email: row.email, role: row.role as StaffRole, canManageAccount: row.can_manage_account === true };
 }
 
 /**

@@ -6,7 +6,7 @@ import { Suspense, useState } from "react";
 import { Icon, type IconName } from "@/components/Icon";
 import type { StaffRole } from "@/lib/types";
 
-type NavItem = { href: string; label: string; icon: IconName; owner?: boolean };
+type NavItem = { href: string; label: string; icon: IconName; owner?: boolean; account?: boolean };
 const ITEMS: NavItem[] = [
   { href: "/admin/menu", label: "Menu Items", icon: "restaurant" },
   { href: "/admin/deals", label: "Deals", icon: "sell", owner: true },
@@ -14,7 +14,8 @@ const ITEMS: NavItem[] = [
   { href: "/admin/categories", label: "Categories", icon: "category", owner: true },
   { href: "/admin/add-ons", label: "Add-ons & Sizes", icon: "tune", owner: true },
   { href: "/admin/settings", label: "Cafe Settings", icon: "settings", owner: true },
-  { href: "/admin/account", label: "My Account", icon: "person" },
+  // only accounts allowed in Supabase (staff_members.can_manage_account)
+  { href: "/admin/account", label: "My Account", icon: "person", account: true },
 ];
 
 const matches = (p: string | null, href: string) => p != null && (href === "/admin" ? p === "/admin" : p.startsWith(href));
@@ -32,8 +33,8 @@ function PendingStrip() {
   );
 }
 
-function Links({ role, pathname, layout }: { role: StaffRole; pathname: string | null; layout: "side" | "top" }) {
-  const items = ITEMS.filter((i) => !i.owner || role === "OWNER");
+function Links({ role, canManageAccount, pathname, layout }: NavProps & { pathname: string | null }) {
+  const items = ITEMS.filter((i) => (!i.owner || role === "OWNER") && (!i.account || canManageAccount));
   // Highlight the clicked tab immediately, before the new page has arrived.
   const [clicked, setClicked] = useState<{ href: string; from: string | null } | null>(null);
   const isActive = (href: string) =>
@@ -87,11 +88,13 @@ function Links({ role, pathname, layout }: { role: StaffRole; pathname: string |
   );
 }
 
-function WithPath(props: { role: StaffRole; layout: "side" | "top" }) {
+type NavProps = { role: StaffRole; canManageAccount: boolean; layout: "side" | "top" };
+
+function WithPath(props: NavProps) {
   return <Links {...props} pathname={usePathname()} />;
 }
 
-export function AdminNav(props: { role: StaffRole; layout: "side" | "top" }) {
+export function AdminNav(props: NavProps) {
   return (
     <Suspense fallback={<Links {...props} pathname={null} />}>
       <WithPath {...props} />

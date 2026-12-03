@@ -47,7 +47,7 @@ async function AdminShell({ children }: { children: React.ReactNode }) {
           </Link>
           <div>
             <p className="mb-2 px-3 font-label text-label-sm uppercase text-text-secondary">Store management</p>
-            <AdminNav role={staff.role} layout="side" />
+            <AdminNav role={staff.role} canManageAccount={staff.canManageAccount} layout="side" />
           </div>
         </div>
         <div className="flex flex-col gap-2">
@@ -90,7 +90,7 @@ async function AdminShell({ children }: { children: React.ReactNode }) {
               </form>
             </div>
           </div>
-          <AdminNav role={staff.role} layout="top" />
+          <AdminNav role={staff.role} canManageAccount={staff.canManageAccount} layout="top" />
         </header>
         <main className="px-3 py-5 md:px-6 md:py-8">{children}</main>
         {/* the site's own confirmation pop-up (e.g. "Remove this photo?") */}

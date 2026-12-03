@@ -1,11 +1,14 @@
 import { ChangePasswordForm } from "@/components/admin/ChangePasswordForm";
 import { Card, PageHeader } from "@/components/admin/ui";
+import { redirect } from "next/navigation";
 import { requireStaff } from "@/lib/auth";
 
 export const metadata = { title: "My account" };
 
 export default async function AccountPage() {
   const staff = await requireStaff();
+  // only accounts allowed in Supabase (staff_members.can_manage_account) can open this page
+  if (!staff.canManageAccount) redirect("/admin/menu");
   return (
     <>
       <PageHeader crumb="Account" title="My Account" description="Your login details. Change your password here." />
