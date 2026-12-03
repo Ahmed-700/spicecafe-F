@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Icon } from "@/components/Icon";
 import { MenuBrowser } from "@/components/site/MenuBrowser";
 import { getMenu } from "@/lib/menu";
+import { pageSeo } from "@/lib/seo";
 
 export async function generateStaticParams() {
   const menu = await getMenu();
@@ -19,7 +20,7 @@ export async function generateMetadata({ params }: PageProps<"/menu/[category]">
   return {
     title: c.name,
     description: `${c.name} at Spices Cafe: ${c.items.map((i) => i.name).slice(0, 6).join(", ")}. Order online for delivery, take away or dine-in.`,
-    alternates: { canonical: `/menu/${c.slug}` },
+    ...pageSeo(`/menu/${c.slug}`),
   };
 }
 

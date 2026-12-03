@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import { SITE_URL } from "@/lib/env";
+import { SHARED_OPEN_GRAPH } from "@/lib/seo";
 import { THEME_COLOR, THEME_INIT_SCRIPT } from "@/lib/theme";
 import "./globals.css";
 
@@ -21,11 +22,7 @@ export const metadata: Metadata = {
   description:
     "Order burgers, pizzas, shawarma, wings, pasta and family deals from Spices Cafe, Abdul Hakim Road. Dine-in, Take Away & Delivery. Order on WhatsApp.",
   applicationName: "Spices Cafe",
-  openGraph: {
-    type: "website",
-    siteName: "Spices Cafe",
-    locale: "en_PK",
-  },
+  openGraph: SHARED_OPEN_GRAPH,
 };
 
 export const viewport: Viewport = {

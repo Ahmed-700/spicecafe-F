@@ -61,6 +61,17 @@ const nextConfig: NextConfig = {
   // Send old links to the menu instead of showing "page not found".
   async redirects() {
     return [
+      // The old Vercel address served a full duplicate of the site. Send every
+      // page on that exact host to the real domain (same path, permanent).
+      // /api/ is left alone so the daily Supabase keep-alive (Vercel Cron) keeps
+      // working; it refuses outside visitors anyway. Preview URLs, localhost and
+      // www.spices.cafe never match because the host must be exactly this one.
+      {
+        source: "/:path((?!api(?:/|$)).*)",
+        has: [{ type: "host", value: "spicecafe.vercel.app" }],
+        destination: "https://www.spices.cafe/:path",
+        permanent: true,
+      },
       { source: "/checkout", destination: "/menu", permanent: false },
       { source: "/track", destination: "/menu", permanent: false },
       { source: "/order/:path*", destination: "/menu", permanent: false },

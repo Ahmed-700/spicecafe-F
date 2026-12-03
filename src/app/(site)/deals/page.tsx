@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageSeo } from "@/lib/seo";
 import { CARD_GRID } from "@/components/site/grid";
 import { ItemCard } from "@/components/site/ItemCard";
 import { Stagger, StaggerItem } from "@/components/site/Reveal";
@@ -8,7 +9,7 @@ import { getMenu, HAPPY_HOUR_SLUG } from "@/lib/menu";
 export const metadata: Metadata = {
   title: "Deals",
   description: "Spices Cafe happy hour deals, burger deals, crunchy deals, pizza deals and family deals, with everything included and prices.",
-  alternates: { canonical: "/deals" },
+  ...pageSeo("/deals"),
 };
 
 const GROUPS = [

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageSeo } from "@/lib/seo";
 import { Icon } from "@/components/Icon";
 import { HoursTable } from "@/components/site/HoursTable";
 import { SocialLinks } from "@/components/site/SocialLinks";
@@ -8,7 +9,7 @@ import { getSettings } from "@/lib/menu";
 export const metadata: Metadata = {
   title: "Hours & Contact",
   description: "Spices Cafe address, phone numbers, WhatsApp and opening hours. 7/9-R Rehman Garh, 6KM Kacha Khuh, Abdul Hakim Road.",
-  alternates: { canonical: "/contact" },
+  ...pageSeo("/contact"),
 };
 
 export default async function ContactPage() {

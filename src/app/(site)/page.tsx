@@ -13,6 +13,10 @@ import { telHref, whatsappHref } from "@/lib/format";
 import { getMenu, getSettings, getShowcase, HAPPY_HOUR_SLUG } from "@/lib/menu";
 import { findItem } from "@/lib/pricing";
 import { JsonLd } from "@/components/site/JsonLd";
+import { pageSeo } from "@/lib/seo";
+
+// canonical + og:url for the home page (title/description come from the root layout)
+export const metadata = pageSeo("/");
 
 const DEAL_CATEGORIES = ["burger-deals", "crunchy-deals", "pizza-deals", "family-deals"];
 

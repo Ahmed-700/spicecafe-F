@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
+import { pageSeo } from "@/lib/seo";
 import { MenuBrowser } from "@/components/site/MenuBrowser";
 
 export const metadata: Metadata = {
   title: "Menu",
   description:
     "The full Spices Cafe menu: appetizers, fries, pasta, paratha rolls, shawarma, burgers, sandwiches, platters, pizzas and deals, with prices.",
-  alternates: { canonical: "/menu" },
+  ...pageSeo("/menu"),
 };
 
 export default function MenuPage() {
