@@ -5,6 +5,7 @@ import sharp, { type Metadata as SharpMetadata } from "sharp";
 import { z } from "zod";
 import { assertOwner, assertStaff } from "@/lib/auth";
 import { MENU_TAG, SETTINGS_TAG } from "@/lib/menu";
+import { cleanMapEmbedUrl } from "@/lib/structured-data";
 import { createSessionClient } from "@/lib/supabase/server";
 
 export type ActionResult<T = undefined> = { ok: true; data?: T } | { ok: false; error: string };
@@ -484,12 +485,27 @@ const settingsSchema = z.object({
   opening_hours: z.partialRecord(z.enum(["mon", "tue", "wed", "thu", "fri", "sat", "sun"]), z.object({ open: time, close: time }).nullable()),
   is_accepting_orders: z.boolean(),
   closed_message: z.string().trim().max(200).nullable(),
+  // Accepts the link or Google's whole <iframe …> code and keeps only the link.
   map_embed_url: z
     .string()
     .trim()
-    .regex(/^https:\/\/(www\.)?google\.com\/maps\/embed/, "Paste the Google Maps “Embed a map” link (starts with https://www.google.com/maps/embed)")
     .nullable()
-    .or(z.literal("").transform(() => null)),
+    .transform((v, ctx) => {
+      if (!v) return null;
+      const clean = cleanMapEmbedUrl(v);
+      if (!clean) {
+        ctx.addIssue({ code: "custom", message: "Paste the Google Maps “Embed a map” link or code (it contains https://www.google.com/maps/embed)" });
+        return z.NEVER;
+      }
+      return clean;
+    }),
+  postal_code: z
+    .string()
+    .trim()
+    .regex(/^[0-9A-Za-z -]{3,12}$/, "Postal code: 3–12 letters or numbers, e.g. 58180")
+    .nullable()
+    .or(z.literal("").transform(() => null))
+    .optional(),
   announcement: z.string().trim().max(160).nullable(),
 });
 export type SettingsInput = z.input<typeof settingsSchema>;

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
-import { pageSeo } from "@/lib/seo";
+import { LdScript } from "@/components/site/JsonLd";
+import { DEALS_DESCRIPTION, DEALS_TITLE, pageSeo } from "@/lib/seo";
+import { dealsPageLd } from "@/lib/structured-data";
 import { CARD_GRID } from "@/components/site/grid";
 import { ItemCard } from "@/components/site/ItemCard";
 import { Stagger, StaggerItem } from "@/components/site/Reveal";
@@ -7,9 +9,7 @@ import { SectionTabs } from "@/components/site/SectionTabs";
 import { getMenu, HAPPY_HOUR_SLUG } from "@/lib/menu";
 
 export const metadata: Metadata = {
-  title: "Deals",
-  description: "Spices Cafe happy hour deals, burger deals, crunchy deals, pizza deals and family deals, with everything included and prices.",
-  ...pageSeo("/deals"),
+  ...pageSeo("/deals", { title: DEALS_TITLE, description: DEALS_DESCRIPTION }),
 };
 
 const GROUPS = [
@@ -32,6 +32,7 @@ export default async function DealsPage() {
   });
   return (
     <div className="mx-auto max-w-7xl px-4 pt-4 md:px-8 md:pt-6">
+      <LdScript data={dealsPageLd(groups.map((g) => ({ category: g.cat, items: g.items, title: g.title })), "Spices Cafe")} />
       <p className="font-label text-label-sm uppercase text-primary-container">Save more</p>
       <h1 className="font-display text-[clamp(1.5rem,5vw+0.5rem,2.5rem)] font-extrabold leading-tight tracking-tight text-text-primary">Deals</h1>
       <SectionTabs sections={groups.map((g) => ({ slug: g.slug, name: g.title }))} idPrefix="deals-" label="Deal types" />

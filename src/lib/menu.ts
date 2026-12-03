@@ -1,6 +1,7 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { isSupabaseConfigured } from "./env";
+import { cleanMapEmbedUrl } from "./structured-data";
 import { createPublicClient } from "./supabase/public";
 import type { AddOnGroup, Category, Menu, MenuItem, Settings, ShowcaseRow, Variant } from "./types";
 
@@ -29,6 +30,7 @@ export const DEFAULT_SETTINGS: Settings = {
   announcement: null,
   logo_url: null,
   hero_image_url: null,
+  postal_code: null,
   showcase_effect: "fade",
   showcase_seconds: 5,
 };
@@ -117,6 +119,8 @@ export async function getSettings(): Promise<Settings> {
     phones: data.phones ?? [],
     social_links: data.social_links ?? {},
     opening_hours: data.opening_hours ?? {},
+    // keep only the link if the whole <iframe …> code was pasted
+    map_embed_url: cleanMapEmbedUrl(data.map_embed_url),
   } as Settings;
 }
 
@@ -137,4 +141,23 @@ export async function getShowcase(): Promise<ShowcaseRow[]> {
   const { data, error } = await createPublicClient().from("home_showcase").select("item_id, label, sort_order").order("sort_order");
   if (error) throw new Error(`Could not load the home showcase: ${error.message}`);
   return (data ?? []) as ShowcaseRow[];
+}
+
+/** When the menu last changed (items, sizes/prices or categories), for the sitemap. Cached until an admin edit. */
+export async function getMenuLastUpdated(): Promise<Date | null> {
+  "use cache";
+  cacheTag(MENU_TAG);
+  cacheLife("max");
+
+  if (!isSupabaseConfigured()) return null;
+  const supabase = createPublicClient();
+  const latest = async (table: "menu_items" | "item_variants" | "categories") => {
+    const { data, error } = await supabase.from(table).select("updated_at").order("updated_at", { ascending: false }).limit(1);
+    return error ? null : ((data?.[0]?.updated_at as string | undefined) ?? null);
+  };
+  const times = (await Promise.all([latest("menu_items"), latest("item_variants"), latest("categories")]))
+    .filter((t): t is string => Boolean(t))
+    .map((t) => new Date(t).getTime())
+    .filter((t) => Number.isFinite(t));
+  return times.length ? new Date(Math.max(...times)) : null;
 }

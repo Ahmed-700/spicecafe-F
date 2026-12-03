@@ -1,5 +1,39 @@
 import type { Metadata } from "next";
 
+/** Town and region the cafe is in (used in titles, descriptions and Google business info). */
+export const CAFE_TOWN = "Abdul Hakim";
+export const CAFE_REGION = "Punjab";
+
+/* Page titles (~60 characters max) and descriptions (~140–160) for local search. */
+export const HOME_TITLE = "Spices Cafe Abdul Hakim | Pizza, Burgers, Shawarma & Deals";
+export const HOME_DESCRIPTION =
+  "Spices Cafe on Abdul Hakim Road: pizzas, zinger burgers, shawarma, wings, pasta and family deals. Delivery, take away & dine-in. Order easily on WhatsApp.";
+export const MENU_TITLE = "Menu & Prices · Spices Cafe Abdul Hakim";
+export const MENU_DESCRIPTION =
+  "The full Spices Cafe menu with prices: pizzas, burgers, shawarma, paratha rolls, wings, pasta and deals. Delivery, take away & dine-in in Abdul Hakim.";
+export const DEALS_TITLE = "Deals & Family Deals · Spices Cafe Abdul Hakim";
+export const DEALS_DESCRIPTION =
+  "Spices Cafe deals in Abdul Hakim: happy hour, burger, pizza and family deals with prices and everything included. Delivery, take away & dine-in.";
+export const CONTACT_TITLE = "Location, Hours & Phone · Spices Cafe Abdul Hakim";
+export const CONTACT_DESCRIPTION =
+  "Find Spices Cafe on Abdul Hakim Road, Rehman Garh: opening hours, phone numbers, WhatsApp and map. Delivery, take away & dine-in in Abdul Hakim.";
+
+/** "Burgers in Abdul Hakim · Spices Cafe" */
+export const categoryTitle = (name: string) => `${name} in ${CAFE_TOWN} · Spices Cafe`;
+
+/** Category description from its dishes, kept under ~160 characters. */
+export function categoryDescription(name: string, dishes: string[], fromPrice: number | null) {
+  const head = `${name} at Spices Cafe, ${CAFE_TOWN}`;
+  const tail = `${fromPrice ? ` From Rs ${fromPrice.toLocaleString("en-US")}.` : ""} Delivery, take away & dine-in.`;
+  let list = "";
+  for (const d of dishes) {
+    const next = list ? `${list}, ${d}` : d;
+    if (`${head}: ${next}.${tail}`.length > 160) break;
+    list = next;
+  }
+  return list ? `${head}: ${list}.${tail}` : `${head}.${tail}`;
+}
+
 /** The link-preview picture (app/opengraph-image.tsx, 1200×630). */
 const OG_IMAGE = {
   url: "/opengraph-image",
@@ -28,7 +62,8 @@ export const SHARED_OPEN_GRAPH: NonNullable<Metadata["openGraph"]> = {
 export function pageSeo(path: string, extra: { title?: string; description?: string } = {}): Metadata {
   const text = { ...(extra.title ? { title: extra.title } : {}), ...(extra.description ? { description: extra.description } : {}) };
   return {
-    ...text,
+    ...(extra.title ? { title: { absolute: extra.title } } : {}),
+    ...(extra.description ? { description: extra.description } : {}),
     alternates: { canonical: path },
     openGraph: { ...SHARED_OPEN_GRAPH, url: path, ...text },
     twitter: { card: "summary_large_image", images: [OG_IMAGE.url], ...text },

@@ -19,6 +19,7 @@ export function SettingsForm({ settings }: { settings: Settings }) {
     cafe_name: settings.cafe_name,
     tagline: settings.tagline ?? "",
     address: settings.address ?? "",
+    postal_code: settings.postal_code ?? "",
     phones: settings.phones.join(", "),
     whatsapp_number: settings.whatsapp_number ?? "",
     email: settings.email ?? "",
@@ -50,6 +51,7 @@ export function SettingsForm({ settings }: { settings: Settings }) {
       cafe_name: f.cafe_name,
       tagline: f.tagline || null,
       address: f.address || null,
+      postal_code: f.postal_code.trim() || null,
       phones: f.phones.split(",").map((p) => p.trim()).filter(Boolean),
       whatsapp_number: f.whatsapp_number.replace(/\D/g, "") || null,
       email: f.email,
@@ -114,6 +116,9 @@ export function SettingsForm({ settings }: { settings: Settings }) {
           <Field label="Address" className="sm:col-span-2">
             <input className={inputCls} value={f.address} onChange={set("address")} maxLength={200} />
           </Field>
+          <Field label="Postal code (optional)" hint="Helps Google show the right location. Leave empty if you're not sure.">
+            <input className={inputCls} value={f.postal_code} onChange={set("postal_code")} maxLength={12} inputMode="numeric" placeholder="e.g. 58180" />
+          </Field>
           <Field label="Phone numbers" hint="Separate with commas, e.g. 0317-0078675, 0349-1919877">
             <input className={inputCls} value={f.phones} onChange={set("phones")} />
           </Field>
@@ -123,7 +128,7 @@ export function SettingsForm({ settings }: { settings: Settings }) {
           <Field label="Email (optional)">
             <input className={inputCls} value={f.email} onChange={set("email")} type="email" />
           </Field>
-          <Field label="Google Maps embed link (optional)" hint="Google Maps → Share → Embed a map → copy only the src link.">
+          <Field label="Google Maps embed link (optional)" hint="Google Maps → Share → Embed a map → Copy HTML, then paste it here (the whole code or just the link both work).">
             <input className={inputCls} value={f.map_embed_url} onChange={set("map_embed_url")} />
           </Field>
         </div>

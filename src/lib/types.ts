@@ -109,6 +109,8 @@ export type Settings = {
   announcement: string | null;
   logo_url: string | null;
   hero_image_url: string | null;
+  /** Optional postal code for the address (Google business info). */
+  postal_code: string | null;
   /** Home page showcase animation and seconds per slide. */
   showcase_effect: ShowcaseEffect;
   showcase_seconds: number;

@@ -1,6 +1,7 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { DEFAULT_SETTINGS, MENU_TAG, SETTINGS_TAG } from "./menu";
+import { cleanMapEmbedUrl } from "./structured-data";
 import { createSessionClient } from "./supabase/server";
 import type { AddOnGroup, Category, MenuItem, Settings, ShowcaseRow, Variant } from "./types";
 
@@ -73,6 +74,7 @@ export async function getAdminSettings(): Promise<Settings> {
     phones: data?.phones ?? [],
     social_links: data?.social_links ?? {},
     opening_hours: data?.opening_hours ?? {},
+    map_embed_url: cleanMapEmbedUrl(data?.map_embed_url),
   } as Settings;
 }
 

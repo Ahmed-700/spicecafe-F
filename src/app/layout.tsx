@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import { SITE_URL } from "@/lib/env";
-import { SHARED_OPEN_GRAPH } from "@/lib/seo";
+import { HOME_DESCRIPTION, HOME_TITLE, SHARED_OPEN_GRAPH } from "@/lib/seo";
 import { THEME_COLOR, THEME_INIT_SCRIPT } from "@/lib/theme";
 import "./globals.css";
 
@@ -16,11 +16,10 @@ const jakarta = Plus_Jakarta_Sans({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Spices Cafe · Premium Dining Experience | Abdul Hakim",
+    default: HOME_TITLE,
     template: "%s · Spices Cafe",
   },
-  description:
-    "Order burgers, pizzas, shawarma, wings, pasta and family deals from Spices Cafe, Abdul Hakim Road. Dine-in, Take Away & Delivery. Order on WhatsApp.",
+  description: HOME_DESCRIPTION,
   applicationName: "Spices Cafe",
   openGraph: SHARED_OPEN_GRAPH,
 };

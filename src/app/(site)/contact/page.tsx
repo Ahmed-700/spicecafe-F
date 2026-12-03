@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
-import { pageSeo } from "@/lib/seo";
+import { LdScript } from "@/components/site/JsonLd";
+import { CONTACT_DESCRIPTION, CONTACT_TITLE, pageSeo } from "@/lib/seo";
+import { contactPageLd } from "@/lib/structured-data";
 import { Icon } from "@/components/Icon";
 import { HoursTable } from "@/components/site/HoursTable";
 import { SocialLinks } from "@/components/site/SocialLinks";
@@ -7,9 +9,7 @@ import { telHref, whatsappHref } from "@/lib/format";
 import { getSettings } from "@/lib/menu";
 
 export const metadata: Metadata = {
-  title: "Hours & Contact",
-  description: "Spices Cafe address, phone numbers, WhatsApp and opening hours. 7/9-R Rehman Garh, 6KM Kacha Khuh, Abdul Hakim Road.",
-  ...pageSeo("/contact"),
+  ...pageSeo("/contact", { title: CONTACT_TITLE, description: CONTACT_DESCRIPTION }),
 };
 
 export default async function ContactPage() {
@@ -17,6 +17,7 @@ export default async function ContactPage() {
   const mapsLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${s.cafe_name} ${s.address ?? ""}`)}`;
   return (
     <div className="mx-auto max-w-5xl px-4 pt-6 md:px-8">
+      <LdScript data={contactPageLd(s.cafe_name)} />
       <h1 className="font-display text-headline-xl-mobile text-text-primary md:text-headline-xl">Hours & Contact</h1>
       <p className="mt-1 font-body text-body-lg text-text-secondary">{s.tagline} · Dine-in, Take Away & Delivery</p>
 

@@ -4,7 +4,9 @@ import { notFound } from "next/navigation";
 import { Icon } from "@/components/Icon";
 import { MenuBrowser } from "@/components/site/MenuBrowser";
 import { getMenu } from "@/lib/menu";
-import { pageSeo } from "@/lib/seo";
+import { LdScript } from "@/components/site/JsonLd";
+import { categoryDescription, categoryTitle, pageSeo } from "@/lib/seo";
+import { categoryPageLd } from "@/lib/structured-data";
 
 export async function generateStaticParams() {
   const menu = await getMenu();
@@ -17,11 +19,11 @@ export async function generateMetadata({ params }: PageProps<"/menu/[category]">
   const menu = await getMenu();
   const c = menu.categories.find((x) => x.slug === category);
   if (!c) return { title: "Menu" };
-  return {
-    title: c.name,
-    description: `${c.name} at Spices Cafe: ${c.items.map((i) => i.name).slice(0, 6).join(", ")}. Order online for delivery, take away or dine-in.`,
-    ...pageSeo(`/menu/${c.slug}`),
-  };
+  const prices = c.items.flatMap((i) => i.variants.map((v) => v.price)).filter((p) => p > 0);
+  return pageSeo(`/menu/${c.slug}`, {
+    title: categoryTitle(c.name),
+    description: categoryDescription(c.name, c.items.map((i) => i.name), prices.length ? Math.min(...prices) : null),
+  });
 }
 
 export default async function CategoryPage({ params }: PageProps<"/menu/[category]">) {
@@ -32,6 +34,7 @@ export default async function CategoryPage({ params }: PageProps<"/menu/[categor
 
   return (
     <>
+      <LdScript data={categoryPageLd(c, "Spices Cafe")} />
       <header className="mx-auto max-w-7xl px-4 pt-3 md:px-8 md:pt-6">
         <Link href="/menu" className="inline-flex min-h-11 items-center gap-1 font-label text-label-lg text-text-secondary hover:text-text-primary">
           <Icon name="arrow_back" size={18} /> Full menu

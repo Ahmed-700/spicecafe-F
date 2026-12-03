@@ -81,7 +81,7 @@ Opening hours in **Cafe Settings** switch the website between Open and Closed au
 |---|---|
 | Opening hours | Cafe Settings → Opening hours |
 | Message strip at the top of the website | Cafe Settings → Announcement bar |
-| Phone numbers, WhatsApp number, address | Cafe Settings → Contact details |
+| Phone numbers, WhatsApp number, address, postal code, Google map | Cafe Settings → Contact details |
 | Facebook / Instagram links | Cafe Settings → Social media |
 | Logo and big home page photo | Cafe Settings → bottom of the page |
 

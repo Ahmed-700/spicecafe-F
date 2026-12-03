@@ -106,6 +106,8 @@ Supabase → Database → Backups (daily backups on paid plans). On the free pla
 | Supabase keep-alive | `src/app/api/keep-alive/route.ts` + `vercel.json` (`crons`) |
 | Admin speed (prefetching, private cache) | `src/lib/admin-data.ts`, `src/lib/auth.ts` |
 | Change password (My Account) | `src/app/admin/(panel)/account/`, `src/components/admin/ChangePasswordForm.tsx`, `changePassword` in `src/app/admin/auth-actions.ts`, rules in `src/lib/password.ts` |
+| SEO: site address, titles, canonicals | `src/lib/env.ts` (`SITE_URL`, always `https://www.spices.cafe` live), `src/lib/seo.ts`, `next.config.ts` (redirects `spicecafe.vercel.app`) |
+| SEO: structured data (Restaurant, menus, breadcrumbs) | `src/lib/structured-data.ts` (tested in `structured-data.test.ts`), `src/components/site/JsonLd.tsx` |
 | Login protection | `src/proxy.ts` + `src/lib/auth.ts` + database Row Level Security |
 | Design tokens (from Google Stitch) | `src/app/globals.css` |
 

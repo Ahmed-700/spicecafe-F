@@ -13,10 +13,9 @@ import { telHref, whatsappHref } from "@/lib/format";
 import { getMenu, getSettings, getShowcase, HAPPY_HOUR_SLUG } from "@/lib/menu";
 import { findItem } from "@/lib/pricing";
 import { JsonLd } from "@/components/site/JsonLd";
-import { pageSeo } from "@/lib/seo";
+import { CAFE_TOWN, HOME_DESCRIPTION, HOME_TITLE, pageSeo } from "@/lib/seo";
 
-// canonical + og:url for the home page (title/description come from the root layout)
-export const metadata = pageSeo("/");
+export const metadata = pageSeo("/", { title: HOME_TITLE, description: HOME_DESCRIPTION });
 
 const DEAL_CATEGORIES = ["burger-deals", "crunchy-deals", "pizza-deals", "family-deals"];
 
@@ -67,6 +66,7 @@ export default async function HomePage() {
                 </span>
               </div>
               <HeroHeadline
+                eyebrow={`${settings.cafe_name} · ${CAFE_TOWN}`}
                 text="Fire-Grilled Flavor, Sizzling Spices & Artisan Bites"
                 className="font-display text-headline-xl-mobile text-text-primary md:text-headline-2xl"
               />

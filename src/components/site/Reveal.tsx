@@ -31,10 +31,16 @@ export function StaggerItem({ children, className = "" }: { children: React.Reac
 }
 
 /** Hero headline: words rise in one after another (visible immediately for fast LCP). */
-export function HeroHeadline({ text, className = "" }: { text: string; className?: string }) {
+export function HeroHeadline({ text, eyebrow, className = "" }: { text: string; eyebrow?: string; className?: string }) {
   const words = text.split(" ");
   return (
-    <h1 className={className} aria-label={text}>
+    <h1 className={className} aria-label={eyebrow ? `${eyebrow.replace(" · ", ", ")}: ${text}` : text}>
+      {/* small red line ("SPICES CAFE · ABDUL HAKIM"), same style as the other section eyebrows */}
+      {eyebrow && (
+        <span className="mb-2 block font-label text-label-sm uppercase tracking-normal text-primary-container" aria-hidden>
+          {eyebrow}
+        </span>
+      )}
       {words.map((w, i) => (
         <span key={i} className="inline-block overflow-hidden pb-1 align-bottom" aria-hidden>
           <span className="hero-word" style={{ "--i": i } as React.CSSProperties}>
