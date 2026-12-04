@@ -321,6 +321,33 @@ export async function saveCategory(input: z.input<typeof categorySchema>) {
   });
 }
 
+/** Built-in sections the website relies on (timed deals go to Happy Hour Deals). */
+const PROTECTED_CATEGORY_SLUGS = ["happy-hour-deals"]; // keep in step with CategoryManager
+
+/**
+ * Delete an empty category (and its photo). A category that still has items
+ * can't be deleted (the database protects them): move or delete them first.
+ */
+export async function deleteCategory(id: string) {
+  return run(async () => {
+    await assertOwner();
+    const categoryId = z.string().uuid().parse(id);
+    const supabase = await createSessionClient();
+    const { data: cat } = check(await supabase.from("categories").select("id, name, slug, image_url").eq("id", categoryId).single());
+    const c = cat as { id: string; name: string; slug: string; image_url: string | null };
+    if (PROTECTED_CATEGORY_SLUGS.includes(c.slug)) {
+      throw new Error(`“${c.name}” is a built-in section used for timed deals, so it can't be deleted. Hide it instead.`);
+    }
+    const { count } = check(await supabase.from("menu_items").select("id", { count: "exact", head: true }).eq("category_id", categoryId));
+    if (count) {
+      throw new Error(`“${c.name}” still has ${count} item${count === 1 ? "" : "s"}. Move or delete ${count === 1 ? "it" : "them"} first.`);
+    }
+    check(await supabase.from("categories").delete().eq("id", categoryId));
+    await deleteStoredFile(supabase, c.image_url);
+    updateTag(MENU_TAG);
+  });
+}
+
 /* --------------------------------- images --------------------------------- */
 
 const BUCKET = "menu-images";

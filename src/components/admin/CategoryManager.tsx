@@ -2,11 +2,15 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { moveRow, saveCategory } from "@/app/admin/actions";
+import { deleteCategory, moveRow, saveCategory } from "@/app/admin/actions";
 import { Icon } from "@/components/Icon";
 import type { Category } from "@/lib/types";
+import { useUi } from "@/store/cart";
 import { ImageUploader } from "./ImageUploader";
-import { Badge, btnPrimary, btnSecondary, Card, Field, inputCls, Switch } from "./ui";
+import { Badge, btnDanger, btnPrimary, btnSecondary, Card, Field, inputCls, Switch } from "./ui";
+
+/** Built-in sections that can't be deleted (timed deals go to Happy Hour Deals). Same list as deleteCategory. */
+const PROTECTED = new Set(["happy-hour-deals"]);
 
 type Row = Pick<Category, "id" | "name" | "slug" | "subtitle" | "description" | "image_url" | "is_active"> & { count: number };
 
@@ -16,6 +20,50 @@ export function CategoryManager({ categories }: { categories: Row[] }) {
   const [adding, setAdding] = useState(false);
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
+
+  // a message shown under one category row, e.g. why it can't be deleted
+  const [notice, setNotice] = useState<{ id: string; text: string } | null>(null);
+
+  const hide = (c: Row) =>
+    start(async () => {
+      const r = await saveCategory({ id: c.id, name: c.name, subtitle: c.subtitle, description: c.description, is_active: false });
+      setNotice({ id: c.id, text: r.ok ? `“${c.name}” is now hidden from the website.` : r.error });
+      router.refresh();
+    });
+
+  function askDelete(c: Row) {
+    setNotice(null);
+    const { askConfirm } = useUi.getState();
+    const blocked = PROTECTED.has(c.slug)
+      ? `“${c.name}” is a built-in section used for timed deals, so it can't be deleted.`
+      : c.count > 0
+        ? `“${c.name}” still has ${c.count} item${c.count === 1 ? "" : "s"}. Move ${c.count === 1 ? "it" : "them"} to another category (Menu Items → Edit → Category) or delete ${c.count === 1 ? "it" : "them"} first.`
+        : null;
+    if (blocked) {
+      // can't delete: offer to hide it instead (or just explain if it's already hidden)
+      if (!c.is_active) return setNotice({ id: c.id, text: `${blocked} It is already hidden from the website.` });
+      return askConfirm({
+        title: `Can't delete “${c.name}”`,
+        message: `${blocked} You can hide it from the website instead.`,
+        confirmLabel: "Hide it",
+        cancelLabel: "Cancel",
+        onConfirm: () => hide(c),
+      });
+    }
+    askConfirm({
+      title: `Delete “${c.name}”?`,
+      message: "This category is empty. It will be removed from the menu for good, with its photo. This can't be undone.",
+      confirmLabel: "Delete",
+      cancelLabel: "Keep it",
+      onConfirm: () =>
+        start(async () => {
+          const r = await deleteCategory(c.id);
+          if (!r.ok) return setNotice({ id: c.id, text: r.error });
+          if (open === c.id) setOpen(null);
+          router.refresh();
+        }),
+    });
+  }
 
   const move = (id: string, dir: -1 | 1) =>
     start(async () => {
@@ -43,7 +91,7 @@ export function CategoryManager({ categories }: { categories: Row[] }) {
           <li key={c.id} className="rounded-xl bg-surface-card ring-1 ring-border-subtle">
             <div className="flex flex-wrap items-center gap-3 p-3">
               <span className="w-6 text-center font-display text-body-lg text-text-secondary">{i + 1}</span>
-              <div className="min-w-0 flex-1">
+              <div className="min-w-[11rem] flex-1">
                 <p className="flex flex-wrap items-center gap-2 font-display text-body-lg font-semibold text-text-primary">
                   {c.name} <Badge>{c.count} items</Badge>
                   {!c.is_active && <Badge tone="chili">Hidden</Badge>}
@@ -51,7 +99,7 @@ export function CategoryManager({ categories }: { categories: Row[] }) {
                 </p>
                 {c.subtitle && <p className="font-body text-body-sm text-text-secondary">{c.subtitle}</p>}
               </div>
-              <div className="flex gap-1">
+              <div className="ml-auto flex gap-1">
                 <button type="button" disabled={i === 0 || pending} onClick={() => move(c.id, -1)} className="flex h-10 w-10 items-center justify-center rounded-lg text-text-secondary hover:bg-surface-elevated disabled:opacity-30" aria-label={`Move ${c.name} up`}>
                   <Icon name="arrow_upward" size={18} />
                 </button>
@@ -61,8 +109,16 @@ export function CategoryManager({ categories }: { categories: Row[] }) {
                 <button type="button" onClick={() => setOpen(open === c.id ? null : c.id)} className={btnSecondary} aria-expanded={open === c.id}>
                   <Icon name="edit" size={18} /> {open === c.id ? "Close" : "Edit"}
                 </button>
+                <button type="button" disabled={pending} onClick={() => askDelete(c)} className={`${btnDanger} px-3`} aria-label={`Delete ${c.name}`}>
+                  <Icon name="delete" size={18} /> <span className="hidden sm:inline">Delete</span>
+                </button>
               </div>
             </div>
+            {notice?.id === c.id && (
+              <p role="status" className="mx-3 mb-3 flex items-start gap-2 rounded-lg bg-surface-container p-3 font-body text-body-sm text-text-secondary">
+                <Icon name="info" size={18} className="mt-0.5 shrink-0" /> {notice.text}
+              </p>
+            )}
             {open === c.id && (
               <div className="grid gap-4 border-t border-border-subtle p-4 lg:grid-cols-[1fr_340px]">
                 <CategoryForm category={c} onDone={() => { setOpen(null); router.refresh(); }} />
