@@ -55,21 +55,21 @@ describe("structured data", () => {
 });
 
 describe("titles and descriptions", () => {
-  it("fit Google's limits and mention Abdul Hakim", () => {
+  it("fit Google's limits and mention Rehman Garh", () => {
     for (const t of [HOME_TITLE, MENU_TITLE, DEALS_TITLE, CONTACT_TITLE]) {
       expect(t.length).toBeLessThanOrEqual(60);
-      expect(t).toContain("Abdul Hakim");
+      expect(t).toContain("Rehman Garh");
     }
     for (const d of [HOME_DESCRIPTION, MENU_DESCRIPTION, DEALS_DESCRIPTION, CONTACT_DESCRIPTION]) {
       expect(d.length).toBeGreaterThanOrEqual(130);
       expect(d.length).toBeLessThanOrEqual(160);
-      expect(d).toMatch(/Abdul Hakim/);
+      expect(d).toMatch(/Rehman Garh/);
     }
   });
 
   it("category descriptions list dishes but stay under 160 characters", () => {
     const d = categoryDescription("Burgers", ["Zinger Burger", "Student Burger", "Mighty Zinger", "Beef Burger", "Chicken Burger", "Fish Burger"], 180);
-    expect(d.startsWith("Burgers at Spices Cafe, Abdul Hakim: Zinger Burger, Student Burger")).toBe(true);
+    expect(d.startsWith("Burgers at Spices Cafe, Rehman Garh: Zinger Burger, Student Burger")).toBe(true);
     expect(d).toContain("From Rs 180.");
     expect(d.length).toBeLessThanOrEqual(160);
   });

@@ -1,27 +1,25 @@
 import type { Metadata } from "next";
 
-/** Town and region the cafe is in (used in titles, descriptions and Google business info). */
-export const CAFE_TOWN = "Abdul Hakim";
+/** Area and region the cafe is in (used in titles, descriptions, the home page headline
+ *  and Google business info). The cafe is in Rehman Garh, on Abdul Hakim Road. */
+export const CAFE_TOWN = "Rehman Garh";
 export const CAFE_REGION = "Punjab";
-/** The cafe's local area, shown above the home page headline ("Spices Cafe · Rehman Garh").
- *  Titles and Google business info keep CAFE_TOWN, since more people search for the town. */
-export const CAFE_AREA = "Rehman Garh";
 
 /* Page titles (~60 characters max) and descriptions (~140–160) for local search. */
-export const HOME_TITLE = "Spices Cafe Abdul Hakim | Pizza, Burgers, Shawarma & Deals";
+export const HOME_TITLE = "Spices Cafe Rehman Garh | Pizza, Burgers, Shawarma & Deals";
 export const HOME_DESCRIPTION =
-  "Spices Cafe on Abdul Hakim Road: pizzas, zinger burgers, shawarma, wings, pasta and family deals. Delivery, take away & dine-in. Order easily on WhatsApp.";
-export const MENU_TITLE = "Menu & Prices · Spices Cafe Abdul Hakim";
+  "Spices Cafe in Rehman Garh: pizzas, zinger burgers, shawarma, wings, pasta and family deals. Delivery, take away & dine-in. Order easily on WhatsApp.";
+export const MENU_TITLE = "Menu & Prices · Spices Cafe Rehman Garh";
 export const MENU_DESCRIPTION =
-  "The full Spices Cafe menu with prices: pizzas, burgers, shawarma, paratha rolls, wings, pasta and deals. Delivery, take away & dine-in in Abdul Hakim.";
-export const DEALS_TITLE = "Deals & Family Deals · Spices Cafe Abdul Hakim";
+  "The full Spices Cafe menu with prices: pizzas, burgers, shawarma, paratha rolls, wings, pasta and deals. Delivery, take away & dine-in in Rehman Garh.";
+export const DEALS_TITLE = "Deals & Family Deals · Spices Cafe Rehman Garh";
 export const DEALS_DESCRIPTION =
-  "Spices Cafe deals in Abdul Hakim: happy hour, burger, pizza and family deals with prices and everything included. Delivery, take away & dine-in.";
-export const CONTACT_TITLE = "Location, Hours & Phone · Spices Cafe Abdul Hakim";
+  "Spices Cafe deals in Rehman Garh: happy hour, burger, pizza and family deals with prices and everything included. Delivery, take away & dine-in.";
+export const CONTACT_TITLE = "Location, Hours & Phone · Spices Cafe Rehman Garh";
 export const CONTACT_DESCRIPTION =
-  "Find Spices Cafe on Abdul Hakim Road, Rehman Garh: opening hours, phone numbers, WhatsApp and map. Delivery, take away & dine-in in Abdul Hakim.";
+  "Find Spices Cafe in Rehman Garh, on Abdul Hakim Road: opening hours, phone numbers, WhatsApp and map. Delivery, take away & dine-in.";
 
-/** "Burgers in Abdul Hakim · Spices Cafe" */
+/** "Burgers in Rehman Garh · Spices Cafe" */
 export const categoryTitle = (name: string) => `${name} in ${CAFE_TOWN} · Spices Cafe`;
 
 /** Category description from its dishes, kept under ~160 characters. */
