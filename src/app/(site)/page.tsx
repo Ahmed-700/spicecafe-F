@@ -14,7 +14,7 @@ import { telHref, whatsappHref } from "@/lib/format";
 import { getMenu, getSettings, getShowcase, HAPPY_HOUR_SLUG } from "@/lib/menu";
 import { findItem } from "@/lib/pricing";
 import { JsonLd } from "@/components/site/JsonLd";
-import { CAFE_TOWN, HOME_DESCRIPTION, HOME_TITLE, pageSeo } from "@/lib/seo";
+import { CAFE_AREA, HOME_DESCRIPTION, HOME_TITLE, pageSeo } from "@/lib/seo";
 
 export const metadata = pageSeo("/", { title: HOME_TITLE, description: HOME_DESCRIPTION });
 
@@ -67,7 +67,7 @@ export default async function HomePage() {
                 </span>
               </div>
               <HeroHeadline
-                eyebrow={`${settings.cafe_name} · ${CAFE_TOWN}`}
+                eyebrow={`${settings.cafe_name} · ${CAFE_AREA}`}
                 text="Fire-Grilled Flavor, Sizzling Spices & Artisan Bites"
                 className="font-display text-headline-xl-mobile text-text-primary md:text-headline-2xl"
               />

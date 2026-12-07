@@ -3,6 +3,9 @@ import type { Metadata } from "next";
 /** Town and region the cafe is in (used in titles, descriptions and Google business info). */
 export const CAFE_TOWN = "Abdul Hakim";
 export const CAFE_REGION = "Punjab";
+/** The cafe's local area, shown above the home page headline ("Spices Cafe · Rehman Garh").
+ *  Titles and Google business info keep CAFE_TOWN, since more people search for the town. */
+export const CAFE_AREA = "Rehman Garh";
 
 /* Page titles (~60 characters max) and descriptions (~140–160) for local search. */
 export const HOME_TITLE = "Spices Cafe Abdul Hakim | Pizza, Burgers, Shawarma & Deals";
