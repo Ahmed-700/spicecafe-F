@@ -33,6 +33,8 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   // don't advertise the framework in an "X-Powered-By" header
   poweredByHeader: false,
+  // when this version of the site was built (sitemap "lastmod": tells Google the pages changed)
+  env: { SITE_BUILT_AT: new Date().toISOString() },
   partialPrefetching: true,
   turbopack: {
     rules: {

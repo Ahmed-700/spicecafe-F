@@ -114,6 +114,8 @@ export type Settings = {
   /** Home page showcase animation and seconds per slide. */
   showcase_effect: ShowcaseEffect;
   showcase_seconds: number;
+  /** When the settings row last changed (set by the database). */
+  updated_at?: string | null;
 };
 
 export type ShowcaseEffect = "fade" | "slide" | "zoom";
