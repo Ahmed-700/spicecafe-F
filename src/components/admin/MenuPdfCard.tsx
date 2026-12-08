@@ -7,11 +7,12 @@ import { btnPrimary, btnSecondary, Card } from "./ui";
 
 type Action = "download" | "view" | "share" | "copy";
 
-// Two menu designs side by side until the owner picks one (then remove the other here
+// Three menu designs side by side until the owner picks one (then remove the others here
 // and in src/lib/menu-pdf).
 const DESIGNS = [
   { id: 1, name: "Design 1", note: "Light · 3 pages, best for printing", query: "", file: "Spices-Cafe-Menu.pdf", swatch: "bg-[#FBF8F3] border-[#E0D8CC]" },
   { id: 2, name: "Design 2", note: "Dark & Gold · with photos, best for phones", query: "?design=2", file: "Spices-Cafe-Menu-Design-2.pdf", swatch: "bg-[#151517] border-[#C99E4E]" },
+  { id: 3, name: "Design 3", note: "Classic · one styled page per section, like the printed menu", query: "?design=3", file: "Spices-Cafe-Menu-Design-3.pdf", swatch: "bg-[#581523] border-[#D4AF5A]" },
 ] as const;
 
 const LABEL: Record<Action, string> = { download: "Download", view: "View", share: "Share on WhatsApp", copy: "Copy link" };
@@ -66,7 +67,7 @@ export function MenuPdfCard({ url }: { url: string }) {
               <h2 className="font-display text-headline-sm text-text-primary">Menu PDF</h2>
               <p className="max-w-xl font-body text-body-sm text-text-secondary">
                 A printable menu with all categories and prices, made from the website menu. It always shows today&apos;s prices, so
-                after a change just download or share it again. There are two designs to choose from.
+                after a change just download or share it again. There are three designs to choose from.
               </p>
             </div>
           </div>
@@ -95,7 +96,7 @@ export function MenuPdfCard({ url }: { url: string }) {
         {pending && (
           <div id="menu-pdf-designs" className="mt-4 rounded-lg border border-border-subtle bg-surface-container p-3">
             <p className="mb-2 font-body text-body-sm text-text-secondary">{LABEL[pending]}: which design?</p>
-            <div className="grid gap-2 sm:grid-cols-2">
+            <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
               {DESIGNS.map((d) => {
                 const link = `${url}${d.query}`;
                 const inner = (
