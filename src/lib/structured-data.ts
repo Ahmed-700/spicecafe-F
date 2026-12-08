@@ -127,7 +127,7 @@ export function restaurantLd(menu: Menu, settings: Settings) {
     name: settings.cafe_name,
     slogan: settings.tagline ?? undefined,
     url: SITE_URL,
-    logo: abs("/icon"),
+    logo: abs("/brand/spices-cafe-logo.png"),
     image: foodPhotos(menu, settings),
     telephone: settings.phones.map((p) => `+92${p.replace(/\D/g, "").slice(1)}`),
     email: settings.email ?? undefined,

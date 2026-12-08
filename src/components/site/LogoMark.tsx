@@ -1,5 +1,13 @@
 import Image from "next/image";
-import type { LogoSize } from "@/lib/types";
+import type { LogoSize, Settings } from "@/lib/types";
+
+/** The cafe's logo kept in the site itself (public/brand), from assets/brand/7-spices-cafe-final-logo. */
+export const BRAND_LOGO = { src: "/brand/spices-cafe-logo.webp", darkSrc: "/brand/spices-cafe-logo-dark.webp" };
+
+/** The logo uploaded in Cafe Settings, or the brand logo when none is uploaded. */
+export function siteLogo(settings: Pick<Settings, "logo_url" | "logo_dark_url">) {
+  return settings.logo_url ? { src: settings.logo_url, darkSrc: settings.logo_dark_url ?? null } : BRAND_LOGO;
+}
 
 /** Header logo sizes (height in px on computers; phones use a slightly smaller step). */
 export const LOGO_SIZES: { id: LogoSize; label: string; px: number }[] = [

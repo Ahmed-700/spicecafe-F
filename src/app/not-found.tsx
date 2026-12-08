@@ -1,12 +1,12 @@
 import Link from "next/link";
-import { Icon } from "@/components/Icon";
+import { BRAND_LOGO, LogoMark } from "@/components/site/LogoMark";
 
 export default function NotFound() {
   return (
     <main className="flex min-h-dvh flex-col items-center justify-center gap-5 px-6 text-center">
-      <span className="flex h-24 w-24 items-center justify-center rounded-full bg-chili-subtle text-primary-container">
-        <Icon name="local_fire_department" fill size={52} />
-      </span>
+      <Link href="/" aria-label="Spices Cafe home">
+        <LogoMark {...BRAND_LOGO} alt="Spices Cafe" height={96} priority />
+      </Link>
       <p className="font-label text-label-sm uppercase text-primary-container">Error 404</p>
       <h1 className="font-display text-headline-xl-mobile text-text-primary md:text-headline-xl">This page got too spicy</h1>
       <p className="max-w-md font-body text-body-lg text-text-secondary">

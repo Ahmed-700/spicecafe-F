@@ -8,30 +8,20 @@ import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { ThemeIconButton } from "@/components/ThemeToggle";
 import { whatsappHref } from "@/lib/format";
 import { CartButton } from "./Cart";
-import { LogoMark } from "./LogoMark";
+import { LogoMark, siteLogo } from "./LogoMark";
 import { useSite, useStoreOpen } from "./SiteProvider";
 
 export function Logo({ size = "md" }: { size?: "md" | "lg" }) {
   const { settings } = useSite();
-  if (settings.logo_url) {
-    return (
-      <LogoMark
-        src={settings.logo_url}
-        darkSrc={settings.logo_dark_url}
-        alt={settings.cafe_name}
-        size={size === "lg" ? "xl" : (settings.logo_size ?? "md")}
-        priority
-      />
-    );
-  }
-  // Placeholder wordmark until the real logo is uploaded in Admin → Settings.
+  const logo = siteLogo(settings);
   return (
-    <span className="flex items-center gap-1.5">
-      <Icon name="local_fire_department" fill size={size === "lg" ? 34 : 24} className="text-brand" />
-      <span className={`whitespace-nowrap font-display font-extrabold tracking-tight text-text-primary ${size === "lg" ? "text-headline-lg" : "text-headline-sm max-[359px]:text-base"}`}>
-        Spices <span className="text-brand">Cafe</span>
-      </span>
-    </span>
+    <LogoMark
+      src={logo.src}
+      darkSrc={logo.darkSrc}
+      alt={settings.cafe_name}
+      size={size === "lg" ? "xl" : (settings.logo_size ?? "md")}
+      priority
+    />
   );
 }
 

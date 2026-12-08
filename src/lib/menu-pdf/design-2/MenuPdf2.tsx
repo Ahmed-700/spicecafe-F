@@ -489,13 +489,13 @@ export function MenuPdf2({ sections, addOns, info, photos }: { sections: D2Secti
         <View style={s.topBar} fixed />
         {/* running header on every page; the page-1 header is drawn over it */}
         <View style={s.runHeader} fixed>
-          <Wordmark height={17} tone="light" />
+          <Wordmark height={28} tone="light" />
           <Text style={s.runTag}>{`The Full Menu · ${info.edition.replace(/^Menu · /, "")}`}</Text>
         </View>
 
         {/* page 1 header */}
         <View style={s.cover}>
-          <Wordmark height={48} tone="light" />
+          <Wordmark height={84} tone="light" />
           <Text style={s.coverSub}>{info.subtitle}</Text>
           <View style={s.banner}>
             <Text style={s.bannerText}>{`The Full Menu · ${info.edition.replace(/^Menu · /, "")}`}</Text>

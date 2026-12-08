@@ -24,6 +24,7 @@ import {
 } from "@react-pdf/renderer";
 import path from "node:path";
 import type { MenuPdfInfo } from "../MenuPdf";
+import { Wordmark } from "../Wordmark";
 import type { PhotoBox, PhotoSet } from "../design-2/photos";
 import { type D3AddOn, type D3Block, type D3Item, type D3Page, type D3Price, type D3Theme, rows, rs } from "./content";
 
@@ -189,31 +190,19 @@ function Chili({ width = 18 }: { width?: number }) {
   );
 }
 
-/** "SPICES Cafe" logo with the chili as the "i" (the cafe's own logo). */
+/** The cafe's own logo ("SPICES Cafe" with the smiling chili). `size` is the old letter size; the logo is about 1.7× as tall. */
 function Logo({ size = 28, tone = "light", frame }: { size?: number; tone?: "light" | "dark" | "gold"; frame?: "box" | "plaque" }) {
-  const color = tone === "dark" ? "#111111" : tone === "gold" ? C.goldBright : "#FFFFFF";
-  const word: Style = { fontFamily: "Mont", fontWeight: 800, fontSize: size, letterSpacing: 1, color };
-  const mark = (
-    <View style={{ alignItems: "center" }}>
-      <View style={{ flexDirection: "row", alignItems: "center" }}>
-        <Text style={word}>SP</Text>
-        <View style={{ marginHorizontal: -0.5, marginBottom: size * 0.06 }}>
-          <Chili width={size * 0.62} />
-        </View>
-        <Text style={word}>CES</Text>
-      </View>
-      <Text style={{ fontFamily: "Vibes", fontSize: size * 0.86, color: "#E02828", marginTop: -size * 0.5, marginLeft: size * 1.4 }}>Cafe</Text>
-    </View>
-  );
+  // dark pages get the cream-lettered version; the gold plaque and light pages the black-lettered one
+  const mark = <Wordmark height={size * 1.7} tone={tone === "dark" || frame === "plaque" ? "dark" : "light"} />;
   if (frame === "box")
     return (
-      <View style={{ alignSelf: "center", backgroundColor: "#141416", borderWidth: 1, borderColor: C.gold45, borderRadius: 8, paddingTop: 7, paddingBottom: 4, paddingHorizontal: 20 }}>
+      <View style={{ alignSelf: "center", backgroundColor: "#141416", borderWidth: 1, borderColor: C.gold45, borderRadius: 8, paddingVertical: 5, paddingHorizontal: 14 }}>
         {mark}
       </View>
     );
   if (frame === "plaque")
     return (
-      <View style={{ alignSelf: "center", backgroundColor: "#C9A45E", borderWidth: 2, borderColor: "#F6E1A4", borderRadius: 10, paddingTop: 7, paddingBottom: 4, paddingHorizontal: 24 }}>
+      <View style={{ alignSelf: "center", backgroundColor: "#C9A45E", borderWidth: 2, borderColor: "#F6E1A4", borderRadius: 10, paddingVertical: 5, paddingHorizontal: 16 }}>
         {mark}
       </View>
     );
@@ -1181,8 +1170,8 @@ function LaunchPage({ page, ctx }: { page: D3Page; ctx: Ctx }) {
   return (
     <Sheet page={page} bg="fire" base="#8C3712" padTop={20} padX={padX} padBottom={footSpace(40, 0)} numColor="#FFF4D8" footer={footer}>
       <Text style={{ fontSize: 30, fontWeight: 900, color: "#FFE29A", textAlign: "center", lineHeight: 1.05, letterSpacing: 1 }}>{`NEW LAUNCH!\n${upper(item.name)}`}</Text>
-      <View style={{ marginTop: 6 }}>
-        <Logo size={30} tone="dark" />
+      <View style={{ marginTop: 8 }}>
+        <Logo size={30} tone="light" />
       </View>
       <Body>
         <View style={{ position: "relative", alignSelf: "center", width: BOX.launchFire.w, height: BOX.launchFire.h }}>

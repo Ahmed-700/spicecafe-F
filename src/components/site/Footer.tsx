@@ -4,6 +4,7 @@ import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { ThemeSegmented } from "@/components/ThemeToggle";
 import { telHref, whatsappHref } from "@/lib/format";
 import type { Category, Settings } from "@/lib/types";
+import { LogoMark, siteLogo } from "./LogoMark";
 import { SocialLinks } from "./SocialLinks";
 
 export function Footer({ settings, categories }: { settings: Settings; categories: Category[] }) {
@@ -14,10 +15,9 @@ export function Footer({ settings, categories }: { settings: Settings; categorie
       </div>
       <div className="mx-auto grid max-w-7xl gap-10 px-4 md:grid-cols-4 md:px-8">
         <div className="md:col-span-1">
-          <p className="flex items-center gap-1.5 font-display text-headline-sm font-extrabold text-text-primary">
-            <Icon name="local_fire_department" fill className="text-brand" />
-            {settings.cafe_name}
-          </p>
+          <Link href="/" aria-label={`${settings.cafe_name} home`} className="inline-flex">
+            <LogoMark {...siteLogo(settings)} alt={settings.cafe_name} size="xl" />
+          </Link>
           <p className="mt-2 font-body text-body-md text-text-secondary">{settings.tagline}</p>
           <p className="mt-1 font-body text-body-sm text-text-secondary">Dine-in · Take Away · Delivery</p>
           <SocialLinks links={settings.social_links} className="mt-4" />

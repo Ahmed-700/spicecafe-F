@@ -58,7 +58,8 @@ const nextConfig: NextConfig = {
   },
   // the printable menu (/menu.pdf) reads its fonts from assets/fonts at runtime
   outputFileTracingIncludes: {
-    "/menu.pdf": ["./assets/fonts/**/*"],
+    "/menu.pdf": ["./assets/fonts/**/*", "./assets/brand/7-spices-cafe-final-logo/*.png"],
+    "/opengraph-image": ["./public/brand/spices-cafe-logo.png"],
   },
   experimental: {
     serverActions: { bodySizeLimit: "6mb" }, // photo uploads (max 5 MB + form overhead)

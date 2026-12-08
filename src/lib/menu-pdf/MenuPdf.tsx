@@ -279,7 +279,7 @@ export function MenuPdf({ pages, info }: { pages: PdfPage[]; info: MenuPdfInfo }
           {i === 0 ? (
             <View style={s.header}>
               <View>
-                <Wordmark height={36} tone="dark" />
+                <Wordmark height={62} tone="dark" />
                 <Text style={s.brandSub}>{info.subtitle}</Text>
               </View>
               <View style={s.meta}>
@@ -295,7 +295,7 @@ export function MenuPdf({ pages, info }: { pages: PdfPage[]; info: MenuPdfInfo }
           ) : (
             <View style={s.runHeader}>
               <View style={{ flexDirection: "row", alignItems: "flex-end" }}>
-                <Wordmark height={18} tone="dark" />
+                <Wordmark height={30} tone="dark" />
                 <Text style={s.runSub}>Full Menu</Text>
               </View>
               <Text style={[s.runSub, { marginLeft: 0 }]}>{info.edition}</Text>
