@@ -30,6 +30,8 @@ export const DEFAULT_SETTINGS: Settings = {
   announcement: null,
   logo_url: null,
   hero_image_url: null,
+  logo_size: "md",
+  logo_dark_url: null,
   postal_code: null,
   showcase_effect: "fade",
   showcase_seconds: 5,

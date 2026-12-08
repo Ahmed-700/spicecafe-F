@@ -109,6 +109,10 @@ export type Settings = {
   announcement: string | null;
   logo_url: string | null;
   hero_image_url: string | null;
+  /** Logo height in the website header (database file 07; missing = "md"). */
+  logo_size?: LogoSize;
+  /** Optional logo for dark mode (database file 07). Empty = the normal logo with a light outline. */
+  logo_dark_url?: string | null;
   /** Optional postal code for the address (Google business info). */
   postal_code: string | null;
   /** Home page showcase animation and seconds per slide. */
@@ -119,6 +123,8 @@ export type Settings = {
 };
 
 export type ShowcaseEffect = "fade" | "slide" | "zoom";
+
+export type LogoSize = "sm" | "md" | "lg" | "xl";
 
 /** One slide of the home page showcase (as stored). */
 export type ShowcaseRow = { item_id: string; label: string | null; sort_order: number };

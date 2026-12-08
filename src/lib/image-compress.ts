@@ -5,13 +5,14 @@
 // enough for food photos (quality never goes below 0.72).
 // Redrawing also drops hidden data such as the phone's GPS location.
 
-export type ImagePreset = "item" | "category" | "hero" | "logo";
+export type ImagePreset = "item" | "category" | "hero" | "logo" | "logo_dark";
 
 const PRESETS: Record<ImagePreset, { maxSide: number; keepAlpha: boolean }> = {
   item: { maxSide: 1600, keepAlpha: false },
   category: { maxSide: 1600, keepAlpha: false },
   hero: { maxSide: 1920, keepAlpha: false },
-  logo: { maxSide: 800, keepAlpha: true }, // keep transparent backgrounds
+  logo: { maxSide: 1200, keepAlpha: true }, // keep transparent backgrounds
+  logo_dark: { maxSide: 1200, keepAlpha: true },
 };
 
 /** Quality steps: start high, step down only if the file is still big. Never below 0.72 (blurry). */

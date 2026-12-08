@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense } from "react";
@@ -9,15 +8,20 @@ import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { ThemeIconButton } from "@/components/ThemeToggle";
 import { whatsappHref } from "@/lib/format";
 import { CartButton } from "./Cart";
+import { LogoMark } from "./LogoMark";
 import { useSite, useStoreOpen } from "./SiteProvider";
 
 export function Logo({ size = "md" }: { size?: "md" | "lg" }) {
   const { settings } = useSite();
   if (settings.logo_url) {
     return (
-      <span className={`relative block ${size === "lg" ? "h-16 w-40" : "h-10 w-28"}`}>
-        <Image src={settings.logo_url} alt={settings.cafe_name} fill sizes="160px" className="object-contain object-left" priority />
-      </span>
+      <LogoMark
+        src={settings.logo_url}
+        darkSrc={settings.logo_dark_url}
+        alt={settings.cafe_name}
+        size={size === "lg" ? "xl" : (settings.logo_size ?? "md")}
+        priority
+      />
     );
   }
   // Placeholder wordmark until the real logo is uploaded in Admin → Settings.

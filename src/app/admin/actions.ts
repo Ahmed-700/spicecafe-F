@@ -358,13 +358,17 @@ const MAX_SIDE = 2000;
 /** Files above this are re-encoded on the server as a fallback (e.g. old browsers). */
 const REENCODE_ABOVE_BYTES = 1024 * 1024;
 
-type ImageTarget = "item" | "category" | "logo" | "hero";
+type ImageTarget = "item" | "category" | "logo" | "logo_dark" | "hero";
+const IMAGE_TARGETS = ["item", "category", "logo", "logo_dark", "hero"] as const;
+const isSettingsImage = (t: ImageTarget) => t === "logo" || t === "logo_dark" || t === "hero";
+const isLogo = (t: ImageTarget) => t === "logo" || t === "logo_dark";
 
 /** Where each target's photo link lives in the database. */
 function imageColumn(target: ImageTarget) {
   if (target === "item") return { table: "menu_items", column: "image_url", byId: true } as const;
   if (target === "category") return { table: "categories", column: "image_url", byId: true } as const;
   if (target === "logo") return { table: "settings", column: "logo_url", byId: false } as const;
+  if (target === "logo_dark") return { table: "settings", column: "logo_dark_url", byId: false } as const;
   return { table: "settings", column: "hero_image_url", byId: false } as const;
 }
 
@@ -379,7 +383,8 @@ function storagePathFromUrl(url: string | null | undefined) {
 async function currentImageUrl(supabase: Awaited<ReturnType<typeof createSessionClient>>, target: ImageTarget, id: string | null) {
   const { table, column, byId } = imageColumn(target);
   const q = supabase.from(table).select(column);
-  const { data } = await (byId ? q.eq("id", id!) : q.eq("id", true)).maybeSingle();
+  const { data, error } = await (byId ? q.eq("id", id!) : q.eq("id", true)).maybeSingle();
+  if (error) throw new Error(friendlyColumnError(error.message));
   return ((data as Record<string, string | null> | null)?.[column] ?? null) as string | null;
 }
 
@@ -394,7 +399,34 @@ async function setImageUrl(
   const fields: Record<string, string | null> = { [column]: url };
   if (table === "menu_items") fields.updated_by = userId;
   const q = supabase.from(table).update(fields);
-  check(await (byId ? q.eq("id", id!) : q.eq("id", true)));
+  const { error } = await (byId ? q.eq("id", id!) : q.eq("id", true));
+  if (error) throw new Error(friendlyColumnError(error.message));
+}
+
+/** Columns added by a later database file: explain which file to run instead of the raw error. */
+function friendlyColumnError(message: string) {
+  if (/logo_size|logo_dark_url/.test(message)) {
+    return "The database needs a quick update for this: run 07_logo_size_and_dark_logo.sql in the Supabase SQL Editor, then try again.";
+  }
+  return message;
+}
+
+/**
+ * Logos: crop away empty (transparent or plain-colour) edges so the logo fills its space
+ * in the header, then save as WebP with full-quality transparency.
+ */
+async function trimLogo(input: Buffer) {
+  const encode = (img: Buffer) =>
+    sharp(img)
+      .resize({ width: 1600, height: 1600, fit: "inside", withoutEnlargement: true })
+      .webp({ quality: 90, alphaQuality: 100 })
+      .toBuffer();
+  const upright = await sharp(input).rotate().toBuffer();
+  try {
+    return await encode(await sharp(upright).trim({ threshold: 12 }).toBuffer());
+  } catch {
+    return encode(upright); // e.g. an image of a single colour: nothing to crop
+  }
 }
 
 /** Delete an old photo file from storage. Never fails the action: a leftover file is only logged. */
@@ -416,7 +448,7 @@ async function deleteStoredFile(supabase: Awaited<ReturnType<typeof createSessio
 export async function uploadImage(formData: FormData) {
   return run(async () => {
     const staff = await assertOwner();
-    const target = z.enum(["item", "category", "logo", "hero"]).parse(formData.get("target"));
+    const target = z.enum(IMAGE_TARGETS).parse(formData.get("target"));
     const id = target === "item" || target === "category" ? z.string().uuid().parse(formData.get("id")) : null;
     const file = formData.get("file");
     if (!(file instanceof File) || file.size === 0) throw new Error("Choose a photo first.");
@@ -441,7 +473,15 @@ export async function uploadImage(formData: FormData) {
       Math.max(meta.width, meta.height) > MAX_SIDE ||
       file.size > REENCODE_ABOVE_BYTES ||
       (meta.orientation ?? 1) !== 1;
-    if (needsFallback) {
+    if (isLogo(target)) {
+      try {
+        output = await trimLogo(input);
+        contentType = "image/webp";
+        ext = "webp";
+      } catch {
+        throw new Error("That file doesn't look like a valid image.");
+      }
+    } else if (needsFallback) {
       try {
         output = await sharp(input)
           .rotate()
@@ -474,7 +514,7 @@ export async function uploadImage(formData: FormData) {
     // 3. only now delete the old file (the item is never left without a photo)
     if (oldUrl && oldUrl !== url) await deleteStoredFile(supabase, oldUrl);
 
-    updateTag(target === "logo" || target === "hero" ? SETTINGS_TAG : MENU_TAG);
+    updateTag(isSettingsImage(target) ? SETTINGS_TAG : MENU_TAG);
     return { url };
   });
 }
@@ -483,13 +523,13 @@ export async function uploadImage(formData: FormData) {
 export async function removeImage(target: ImageTarget, id?: string) {
   return run(async () => {
     const staff = await assertOwner();
-    const t = z.enum(["item", "category", "logo", "hero"]).parse(target);
+    const t = z.enum(IMAGE_TARGETS).parse(target);
     const rowId = t === "item" || t === "category" ? z.string().uuid().parse(id) : null;
     const supabase = await createSessionClient();
     const oldUrl = await currentImageUrl(supabase, t, rowId);
     await setImageUrl(supabase, t, rowId, null, staff.userId);
     await deleteStoredFile(supabase, oldUrl);
-    updateTag(t === "logo" || t === "hero" ? SETTINGS_TAG : MENU_TAG);
+    updateTag(isSettingsImage(t) ? SETTINGS_TAG : MENU_TAG);
   });
 }
 
@@ -534,6 +574,8 @@ const settingsSchema = z.object({
     .or(z.literal("").transform(() => null))
     .optional(),
   announcement: z.string().trim().max(160).nullable(),
+  /** Only sent when changed, so saving works before database file 07 is run. */
+  logo_size: z.enum(["sm", "md", "lg", "xl"]).optional(),
 });
 export type SettingsInput = z.input<typeof settingsSchema>;
 
@@ -543,20 +585,19 @@ export async function saveSettings(input: SettingsInput) {
     const data = settingsSchema.parse(input);
     const social = Object.fromEntries(Object.entries(data.social_links).filter(([, v]) => v));
     const supabase = await createSessionClient();
-    check(
-      await supabase
-        .from("settings")
-        .update({
-          ...data,
-          tagline: data.tagline || null,
-          address: data.address || null,
-          closed_message: data.closed_message || null,
-          announcement: data.announcement || null,
-          social_links: social,
-          updated_by: staff.userId,
-        })
-        .eq("id", true),
-    );
+    const { error } = await supabase
+      .from("settings")
+      .update({
+        ...data,
+        tagline: data.tagline || null,
+        address: data.address || null,
+        closed_message: data.closed_message || null,
+        announcement: data.announcement || null,
+        social_links: social,
+        updated_by: staff.userId,
+      })
+      .eq("id", true);
+    if (error) throw new Error(friendlyColumnError(error.message));
     updateTag(SETTINGS_TAG);
   });
 }

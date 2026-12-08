@@ -9,7 +9,7 @@ import { compressImage, type CompressedImage, formatBytes, ImageReadError } from
 import { useUi } from "@/store/cart";
 import { btnPrimary, btnSecondary } from "./ui";
 
-type Target = "item" | "category" | "logo" | "hero";
+type Target = "item" | "category" | "logo" | "logo_dark" | "hero";
 type Phase = "idle" | "preparing" | "preview" | "uploading";
 
 /** True on phones/tablets (touch screens), where a "Take photo" camera button makes sense. */
@@ -146,14 +146,14 @@ export function ImageUploader({
       <span className="font-label text-label-md text-text-secondary">{label}</span>
 
       {/* the photo, framed exactly like on the website */}
-      <div className={`relative w-full max-w-sm overflow-hidden rounded-xl bg-surface-elevated ring-1 ${draft ? "ring-2 ring-primary-container" : "ring-border-subtle"} ${aspect}`}>
+      <div className={`relative w-full max-w-sm overflow-hidden rounded-xl ${target === "logo_dark" ? "bg-[#111317]" : "bg-surface-elevated"} ring-1 ${draft ? "ring-2 ring-primary-container" : "ring-border-subtle"} ${aspect}`}>
         {shown ? (
           <Image
             src={shown}
             alt={draft ? `New ${label.toLowerCase()} preview` : `Current ${label.toLowerCase()}`}
             fill
             sizes="384px"
-            className={target === "logo" ? "object-contain p-2" : "object-cover"}
+            className={target === "logo" || target === "logo_dark" ? "object-contain p-2" : "object-cover"}
             unoptimized={shown.startsWith("blob:")}
           />
         ) : (

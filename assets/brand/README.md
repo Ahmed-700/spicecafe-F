@@ -1,6 +1,6 @@
 # Spices Cafe brand options
 
-`logo-options.png` shows all six side by side (light and dark backgrounds).
+`logo-options.png` shows options 1–6 side by side (light and dark backgrounds). Option 7 is the owner's final logo.
 
 | Folder | What it is | Files |
 |---|---|---|
@@ -10,7 +10,8 @@
 | `4-flame-header-logo/` | The website's current header logo: red flame + "Spices Cafe" (Plus Jakarta Sans ExtraBold, letters converted to outlines), with a matching favicon (the red flame on a soft cream square). Not used as the favicon yet. | `favicon.ico` (16/32/48/96 px), `flame-red-icon.svg`, `flame-red-icon-512.png`, `flame-red-transparent.svg` (flame only, no background), `spices-cafe-header-logo.svg/.png` (dark text, for light backgrounds), `spices-cafe-header-logo-white.svg/.png` (white text, for dark backgrounds); PNGs are 2000 px wide with transparent backgrounds |
 | `5-smiling-chili/` | Smiling chili icon (from the owner's image), centred on its dark background in a rounded square. Not used on the site yet. | `favicon.ico` (16/32/48/96 px), `smiling-chili-icon-512.png`, `smiling-chili-original.png` (the image as supplied, 1024 px) |
 | `6-spices-cafe-script-logo/` | "SPICES Cafe" logo with the smiling chili as the **I** and "Cafe" in red script (from the owner's image). Its favicon is the chili cut out of the logo. Not used on the site yet. | `favicon.ico` (16/32/48/96 px), `chili-from-logo-icon-512.png`, `spices-cafe-script-logo.png` (trimmed, 1141 × 380), `spices-cafe-script-logo-original.png` (as supplied, 1376 × 768) |
+| `7-spices-cafe-final-logo/` | **The owner's final logo**: black "SP" + smiling chili + "CES" with "Cafe" in dark red script. Made from the logo they uploaded, cropped tight (no empty space) with a thin cream outline in the light navbar colour (#FAF7F2): invisible on the light header, keeps the black letters readable on the dark header. **Upload `spices-cafe-final-logo.webp` as the Logo in Cafe Settings**, and optionally `spices-cafe-final-logo-dark-mode.webp` as the dark-mode logo. | `spices-cafe-final-logo.png/.webp` (with outline, 753 × 386), `spices-cafe-final-logo-dark-mode.png/.webp` (cream letters, brighter "Cafe", for dark backgrounds), `spices-cafe-final-logo-no-outline.png` (cropped, no outline), `spices-cafe-final-logo-as-uploaded.webp` (the 800 × 800 file as uploaded), `chili-from-final-logo.png` (the chili alone, transparent), `chili-icon-512.png` + `favicon.ico` (16/32/48/96 px: the chili on a cream rounded square) |
 
 To switch the site's favicon, copy the chosen `favicon.ico` to `src/app/favicon.ico`.
 
-Options 5 and 6 are pictures (PNG) on a dark background, not vector drawings: they work well as icons and on screens, but for large prints (signboard, banners) ask the designer for the original vector file (SVG/AI/PDF).
+Options 5, 6 and 7 are pictures (PNG/WebP) on a dark background, not vector drawings: they work well as icons and on screens, but for large prints (signboard, banners) ask the designer for the original vector file (SVG/AI/PDF).
