@@ -1,164 +1,261 @@
-// Design 2 ("Dark & Gold") of the printable menu: turns the live menu into
-// numbered section cards. Each category gets the layout that suits it:
-//   feature — a single item: big title, description, size boxes, large photo
-//   deals   — all deals: boxes with photo, what's included and a gold price badge
-//   table   — items sharing sizes, or without descriptions (pasta, pizzas, drinks):
-//             category photo on the left, names with price columns on the right
-//   cards   — everything else: a grid of photo cards (burgers, rolls, shawarma...)
-// The PDF engine moves whole rows to the next page, so no height maths needed here.
+// Design 2 ("Classic") of the printable menu: the cafe's own printed
+// menu style, one themed page per category. This file turns the live menu into
+// pages; MenuPdf2.tsx draws them.
+//
+// Each category gets the page style the owner's printed menu uses for it
+// (burgundy boxes for appetizers, the pasta hero, gold-framed lists for rolls
+// and burgers, the teal & brass rolls page, deal cards, launch posters…).
+// A category added later gets a sensible style from its content. A few small
+// categories share a page with a bigger one, as in the printed menu.
 import { dealWindow, describeWindow } from "../../deal-time";
 import type { AddOnGroup, Category, Menu, MenuItem } from "../../types";
 import { shorten } from "../layout";
 
-export type D2Price = { label: string | null; value: string };
+export type D2Theme =
+  | "launch" // new-launch poster (one page per item)
+  | "burgundy" // burgundy title bars, numbered boxes (appetizers, fries)
+  | "pasta" // big photo + name/price list (pasta)
+  | "ornate" // gold-framed list with round price badges (rolls, shawarma, burgers, extras)
+  | "rolls" // teal & brass framed photo cards (special rolls)
+  | "sandwich" // 2 × 2 photo cards (sandwiches)
+  | "platters" // photo rows with gold price pills (platters)
+  | "pizzaTrad" // arched photo + centred names with size grid (traditional pizzas)
+  | "pizzaSig" // red & gold double frame, names with a price line (signature pizzas)
+  | "dealsGrid" // deal cards two per row, last odd one wide (burger / crunchy deals)
+  | "dealsStack" // one wide deal card per row (pizza deals, happy hour)
+  | "family"; // family deal cards with price pill (family deals)
+
+export type D2Price = { label: string | null; value: number; dineIn: number | null };
 
 export type D2Item = {
   name: string;
-  tags: string[];
-  /** timed deal hours, e.g. "9 PM – 12 AM · Fri & Sat" */
-  hours: string | null;
+  tagline: string | null;
   desc: string | null;
-  /** what a deal (or platter) includes, one per line */
   includes: string[];
+  /** e.g. "4 pcs + dip sauce" */
+  serving: string | null;
   prices: D2Price[];
-  /** table layout with columns: one price per column ("" when the item doesn't come in that size) */
-  cells: string[] | null;
+  spicy: boolean;
+  isNew: boolean;
+  isDeal: boolean;
+  /** timed deal hours, e.g. "11 AM – 4 PM" */
+  hours: string | null;
   photo: string | null;
 };
 
-export type D2Layout = "feature" | "deals" | "table" | "cards";
+export type D2Group = { title: string | null; items: D2Item[] };
 
-export type D2Section = {
-  key: string;
-  number: number;
+/** One category as drawn on a page. */
+export type D2Block = {
+  slug: string;
   title: string;
-  /** right side of the title bar, e.g. "Premium Appetizers Collection" */
-  note: string | null;
-  /** red pill in the title bar, e.g. "New Launch" */
-  pill: string | null;
-  layout: D2Layout;
-  /** table layout: the category photo on the left */
+  subtitle: string | null;
+  description: string | null;
   photo: string | null;
-  /** table layout: price column headings, e.g. ["S", "M", "L", "XL"] */
-  columns: string[] | null;
   items: D2Item[];
+  /** sub-groups from the items' "section" (e.g. "Chicken Nuggets", "Curated Wings Selection") */
+  groups: D2Group[];
 };
 
-export type D2AddOnGroup = { name: string; lines: { name: string; price: string }[] };
+/** An add-on shown in a badge or row, e.g. "Cheese Slice" Rs 60, or toppings by size. */
+export type D2AddOn = { name: string; prices: D2Price[] };
 
-const PILLS: Record<string, string> = { "new-launches": "New Launch", "happy-hour-deals": "Limited Hours" };
+export type D2Page = {
+  key: string;
+  theme: D2Theme;
+  main: D2Block;
+  /** smaller categories drawn under the main one (e.g. Crust Pizza under Signature Pizzas) */
+  guests: D2Block[];
+  /** add-ons that apply to this page's category (e.g. "Cheese Slice add-on" on burgers) */
+  addOns: D2AddOn[];
+  /** launch posters alternate between the cream and the fire style */
+  variant: number;
+};
+
+/* ------------------------------ page styles ------------------------------ */
+
+const THEMES: Record<string, D2Theme> = {
+  "new-launches": "launch",
+  "happy-hour-deals": "dealsStack",
+  appetizers: "burgundy",
+  fries: "burgundy",
+  pasta: "pasta",
+  "paratha-rolls": "ornate",
+  shawarma: "ornate",
+  burgers: "ornate",
+  "spices-special-rolls": "rolls",
+  sandwiches: "sandwich",
+  "special-platters": "platters",
+  "traditional-pizzas": "pizzaTrad",
+  "signature-pizzas": "pizzaSig",
+  "crust-pizza": "pizzaSig",
+  "burger-deals": "dealsGrid",
+  "crunchy-deals": "dealsGrid",
+  "pizza-deals": "dealsStack",
+  "family-deals": "family",
+  extras: "ornate",
+  beverages: "pasta",
+};
+
+/** small categories that share a page with another one (guest -> host), as in the printed menu */
+const GUESTS: Record<string, string> = {
+  "crust-pizza": "signature-pizzas",
+  "prime-chicken-broast": "crunchy-deals",
+  beverages: "extras",
+};
+
+/** Page style for a category the printed menu doesn't have (added later in the admin panel). */
+export function themeFor(category: Category): D2Theme {
+  const known = THEMES[category.slug];
+  if (known) return known;
+  const items = category.items;
+  if (items.every((i) => i.type === "DEAL")) return items.length <= 3 ? "dealsStack" : "dealsGrid";
+  if (items.some((i) => i.section)) return "burgundy";
+  const multiSize = items.filter((i) => i.variants.length > 1).length;
+  if (multiSize >= Math.max(2, items.length / 2) && items.every((i) => !i.description)) return "pizzaSig";
+  return "ornate";
+}
+
+/* --------------------------------- items --------------------------------- */
+
 const HIDDEN_LABELS = new Set(["regular", "deal"]);
-const SHORT_SIZE: Record<string, string> = { small: "S", medium: "M", large: "L", "x-large": "XL", "extra large": "XL" };
-
-export const rs = (n: number) => `RS ${n.toLocaleString("en-US")}`;
-const num = (n: number) => n.toLocaleString("en-US");
 const httpsOnly = (url: string | null) => (url && /^https:\/\//.test(url) ? url : null);
 
-function tagsFor(item: MenuItem) {
-  const tags: string[] = [];
-  if (item.is_spicy) tags.push("Spicy");
-  if (item.is_new) tags.push("New");
-  if (item.is_featured) tags.push("Popular");
-  return tags;
-}
+export const rs = (n: number) => `RS ${n.toLocaleString("en-US")}`;
 
 function pricesFor(item: MenuItem): D2Price[] {
   return item.variants.map((v) => ({
     label: item.variants.length === 1 && HIDDEN_LABELS.has(v.label.trim().toLowerCase()) ? null : v.label,
-    value: rs(v.price),
+    value: v.price,
+    dineIn: v.price_dine_in != null && v.price_dine_in !== v.price ? v.price_dine_in : null,
   }));
 }
 
-/**
- * Price columns for a table: most items come in 2+ sizes, all from the same
- * short list (max 4), always in the same order — e.g. pizzas S / M / L / XL
- * where one pizza has no XL and another only comes in Large. Returns the size
- * names, or null.
- */
-export function tableColumns(items: MenuItem[]): string[] | null {
-  const multi = items.filter((i) => i.variants.length > 1).length;
-  if (items.length < 2 || multi < Math.max(2, items.length / 2) || items.some((i) => !i.variants.length)) return null;
-  const order: string[] = [];
-  for (const i of items) {
-    let last = -1;
-    for (const v of i.variants) {
-      let at = order.indexOf(v.label);
-      if (at < 0) {
-        // a new size: it must come after every size already seen in this item
-        order.splice(last + 1, 0, v.label);
-        at = last + 1;
-      }
-      if (at <= last) return null; // sizes in a different order: not a clean table
-      last = at;
-    }
-  }
-  return order.length <= 4 ? order : null;
-}
-
-const columnHeading = (labels: string[]) => {
-  const short = labels.map((l) => SHORT_SIZE[l.trim().toLowerCase()]);
-  return labels.length >= 3 && short.every(Boolean) ? short : labels;
-};
-
-function layoutFor(category: Category, columns: string[] | null): D2Layout {
-  const items = category.items;
-  if (items.length === 1) return "feature";
-  if (items.every((i) => i.type === "DEAL")) return "deals";
-  if (columns) return "table";
-  if (items.every((i) => !i.description && !i.includes.length)) return "table";
-  return "cards";
-}
-
-function itemFor(item: MenuItem, columns: string[] | null, descMax: number): D2Item {
+function itemFor(item: MenuItem): D2Item {
   const w = dealWindow(item);
-  const isDeal = item.type === "DEAL";
-  const desc = [item.serving_note, item.description].filter(Boolean).join(" · ") || null;
   return {
     name: item.name,
-    tags: tagsFor(item),
-    hours: w ? describeWindow(w) : null,
-    desc: desc ? shorten(desc, descMax) : null,
-    includes: isDeal || !item.description ? item.includes : [],
+    tagline: item.tagline,
+    desc: item.description ? shorten(item.description, 170) : null,
+    includes: item.includes,
+    serving: item.serving_note,
     prices: pricesFor(item),
-    cells: columns ? columns.map((label) => {
-      const v = item.variants.find((x) => x.label === label);
-      return v ? num(v.price) : "";
-    }) : null,
+    spicy: item.is_spicy,
+    isNew: item.is_new,
+    isDeal: item.type === "DEAL",
+    hours: w ? describeWindow(w) : null,
     photo: httpsOnly(item.image_url),
   };
 }
 
-export function buildSections2(menu: Menu): D2Section[] {
-  return menu.categories
-    .filter((c) => c.items.length > 0)
-    .map((c, k) => {
-      const columns = tableColumns(c.items);
-      const layout = layoutFor(c, columns);
-      const descMax = layout === "feature" ? 220 : layout === "table" ? 80 : 95;
-      return {
-        key: c.slug,
-        number: k + 1,
-        title: c.name,
-        note: c.subtitle,
-        pill: PILLS[c.slug] ?? null,
-        layout,
-        photo: httpsOnly(c.image_url) ?? httpsOnly(c.items.find((i) => i.image_url)?.image_url ?? null),
-        columns: columns ? columnHeading(columns) : null,
-        items: c.items.map((i) => itemFor(i, layout === "table" ? columns : null, descMax)),
-      };
-    });
+/** Items grouped by their "section" name, in menu order (items without one form their own group). */
+export function groupsFor(items: MenuItem[]): D2Group[] {
+  const groups: D2Group[] = [];
+  for (const item of items) {
+    const title = item.section?.trim() || null;
+    const last = groups[groups.length - 1];
+    if (title && last && last.title === title) last.items.push(itemFor(item));
+    else groups.push({ title: title ?? item.name, items: [itemFor(item)] });
+  }
+  return groups;
 }
 
-export function buildAddOns2(groups: AddOnGroup[]): D2AddOnGroup[] {
-  return groups
-    .filter((g) => g.is_active && g.add_ons.length)
-    .map((g) => ({
-      name: g.name,
-      lines: g.add_ons.map((a) => ({
-        name: a.name,
-        price: a.price != null ? `+${num(a.price)}` : a.prices.map((p) => `${p.size_label} +${num(p.price)}`).join(" / "),
-      })),
-    }));
+function blockFor(category: Category): D2Block {
+  return {
+    slug: category.slug,
+    title: category.name,
+    subtitle: category.subtitle,
+    description: category.description,
+    photo: httpsOnly(category.image_url) ?? httpsOnly(category.items.find((i) => i.image_url)?.image_url ?? null),
+    items: category.items.map(itemFor),
+    groups: groupsFor(category.items),
+  };
+}
+
+/* -------------------------------- add-ons -------------------------------- */
+
+/** Words shared by every name, dropped to make a short list: ["Extra Chicken Topping", "Extra Cheese Topping"] -> "Chicken / Cheese". */
+function shortNames(names: string[]) {
+  const words = names.map((n) => n.split(/\s+/));
+  const common = words[0].filter((w) => words.every((ws) => ws.includes(w)));
+  const short = words.map((ws) => ws.filter((w) => !common.includes(w)).join(" ")).filter(Boolean);
+  return short.length === names.length ? short.join(" / ") : names.join(" / ");
+}
+
+/**
+ * Add-on lines for a page: groups that apply to the category (or to one of its
+ * items). Add-ons sharing the same sized prices become one line
+ * ("Extra Toppings (Chicken / Cheese)"). Names already on the page as menu
+ * items are left out (e.g. "Cheese Slice" in Extras).
+ */
+export function addOnsFor(groups: AddOnGroup[], category: Category, skipNames: string[] = []): D2AddOn[] {
+  const itemIds = new Set(category.items.map((i) => i.id));
+  const skip = new Set(skipNames.map((n) => n.trim().toLowerCase()));
+  const out: D2AddOn[] = [];
+  for (const g of groups) {
+    if (!g.is_active || !(g.category_ids.includes(category.id) || g.item_ids.some((id) => itemIds.has(id)))) continue;
+    const addOns = g.add_ons.filter((a) => a.is_available && !skip.has(a.name.trim().toLowerCase()));
+    const sized = addOns.filter((a) => a.price == null && a.prices.length);
+    const flat = addOns.filter((a) => a.price != null);
+    const key = (a: (typeof addOns)[number]) => a.prices.map((p) => `${p.size_label}:${p.price}`).join("|");
+    const bySizes = new Map<string, typeof addOns>();
+    for (const a of sized) bySizes.set(key(a), [...(bySizes.get(key(a)) ?? []), a]);
+    for (const list of bySizes.values()) {
+      const name = list.length > 1 ? `${g.name} (${shortNames(list.map((a) => a.name))})` : list[0].name;
+      out.push({ name, prices: list[0].prices.map((p) => ({ label: p.size_label, value: p.price, dineIn: null })) });
+    }
+    for (const a of flat) out.push({ name: a.name, prices: [{ label: null, value: a.price!, dineIn: null }] });
+  }
+  return out;
+}
+
+/* --------------------------------- pages --------------------------------- */
+
+export function buildPages2(menu: Menu): D2Page[] {
+  const cats = menu.categories.filter((c) => c.items.length > 0);
+  const present = new Set(cats.map((c) => c.slug));
+  const pages: D2Page[] = [];
+  const bySlug = new Map<string, D2Page>();
+  let posters = 0;
+
+  for (const c of cats) {
+    const host = GUESTS[c.slug];
+    if (host && present.has(host)) continue; // drawn on its host's page below
+    const theme = themeFor(c);
+    if (theme === "launch") {
+      // one poster per new dish
+      c.items.forEach((item) => {
+        const block = blockFor({ ...c, items: [item] });
+        pages.push({ key: `${c.slug}-${item.slug}`, theme, main: block, guests: [], addOns: [], variant: posters++ });
+      });
+      continue;
+    }
+    const extrasNames = c.items.map((i) => i.name);
+    const page: D2Page = {
+      key: c.slug,
+      theme,
+      main: blockFor(c),
+      guests: [],
+      addOns: addOnsFor(menu.addOnGroups, c, extrasNames),
+      variant: 0,
+    };
+    pages.push(page);
+    bySlug.set(c.slug, page);
+  }
+  for (const c of cats) {
+    const host = GUESTS[c.slug];
+    if (host && bySlug.has(host)) bySlug.get(host)!.guests.push(blockFor(c));
+  }
+  // the Extras page also lists add-ons that aren't tied to one category (e.g. pizza toppings)
+  const extras = bySlug.get("extras");
+  if (extras) {
+    const seen = new Set(pages.flatMap((p) => (p === extras ? [] : p.addOns.map((a) => a.name))));
+    const names = extras.main.items.map((i) => i.name);
+    const all = cats.flatMap((c) => addOnsFor(menu.addOnGroups, c, names));
+    const unique = all.filter((a, k) => all.findIndex((b) => b.name === a.name) === k);
+    extras.addOns = unique.filter((a) => a.prices.length > 1 || !seen.has(a.name));
+  }
+  return pages;
 }
 
 /** Split a list into rows of n. */

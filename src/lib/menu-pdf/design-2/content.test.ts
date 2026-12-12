@@ -1,71 +1,103 @@
 import { describe, expect, test } from "vitest";
-import type { Category, Menu, MenuItem } from "../../types";
-import { buildSections2, rows, tableColumns } from "./content";
+import type { AddOnGroup, Category, Menu, MenuItem } from "../../types";
+import { addOnsFor, buildPages2, groupsFor, themeFor } from "./content";
 
 let n = 0;
-function item(name: string, variants: [string, number][], extra: Partial<MenuItem> = {}): MenuItem {
+function item(name: string, variants: [string, number, number?][], extra: Partial<MenuItem> = {}): MenuItem {
   n++;
   return {
     id: `i${n}`, name, slug: `i${n}`, type: "ITEM", is_new: false, section: null, tagline: null, includes: [], is_spicy: false,
     image_url: `https://x.supabase.co/storage/v1/object/public/menu-images/item/${n}.webp`, sort_order: n, category_id: "c",
     description: null, is_featured: false, is_available: true, serving_note: null, available_days: null, available_from: null, available_until: null,
-    variants: variants.map(([label, price], k) => ({ id: `v${n}-${k}`, item_id: `i${n}`, label, price, sort_order: k, is_default: k === 0 })),
+    variants: variants.map(([label, price, dine], k) => ({ id: `v${n}-${k}`, label, price, price_dine_in: dine ?? null, sort_order: k, is_available: true })),
     ...extra,
   } as MenuItem;
 }
 const cat = (slug: string, items: MenuItem[], extra: Partial<Category> = {}): Category =>
   ({ id: slug, name: slug, slug, subtitle: null, description: null, image_url: "https://x.supabase.co/c.webp", sort_order: 0, is_active: true, items, ...extra }) as Category;
-const menu = (categories: Category[]): Menu => ({ categories, addOnGroups: [] }) as unknown as Menu;
+const deal = (name: string, price: number) => item(name, [["Deal", price]], { type: "DEAL", includes: ["1 x Burger"] });
+const group = (name: string, addOns: { name: string; price?: number; prices?: [string, number][] }[], categoryIds: string[], itemIds: string[] = []): AddOnGroup =>
+  ({
+    id: name, name, slug: name, description: null, min_select: 0, max_select: null, sort_order: 0, is_active: true,
+    add_ons: addOns.map((a, k) => ({ id: `${name}${k}`, group_id: name, name: a.name, price: a.price ?? null, sort_order: k, is_available: true, prices: (a.prices ?? []).map(([size_label, price]) => ({ size_label, price })) })),
+    category_ids: categoryIds,
+    item_ids: itemIds,
+  }) as AddOnGroup;
 
-describe("tableColumns", () => {
-  test("shared sizes, with one item missing a size and one with a single size", () => {
-    const sizes: [string, number][] = [["Small", 1], ["Medium", 2], ["Large", 3], ["X-Large", 4]];
-    expect(tableColumns([item("a", sizes), item("b", sizes.slice(0, 3)), item("c", [["Large", 9]])])).toEqual(["Small", "Medium", "Large", "X-Large"]);
+describe("page styles", () => {
+  test("known categories get the printed menu's style", () => {
+    expect(themeFor(cat("appetizers", [item("Nuggets", [["5 pcs", 300]])]))).toBe("burgundy");
+    expect(themeFor(cat("burgers", [item("Zinger", [["Regular", 300]])]))).toBe("ornate");
+    expect(themeFor(cat("family-deals", [deal("A", 1)]))).toBe("family");
   });
-  test("not a table: mostly single prices, sizes in a different order, or more than 4 sizes", () => {
-    expect(tableColumns([item("a", [["Regular", 1]]), item("b", [["Regular", 2]])])).toBeNull();
-    expect(tableColumns([item("a", [["S", 1], ["M", 2]]), item("b", [["M", 1], ["S", 2]])])).toBeNull();
-    const five: [string, number][] = [["a", 1], ["b", 2], ["c", 3], ["d", 4], ["e", 5]];
-    expect(tableColumns([item("a", five), item("b", five)])).toBeNull();
+  test("a new category gets a style from its content", () => {
+    expect(themeFor(cat("combo-deals", [deal("A", 1), deal("B", 2)]))).toBe("dealsStack");
+    expect(themeFor(cat("combo-deals", [deal("A", 1), deal("B", 2), deal("C", 3), deal("D", 4)]))).toBe("dealsGrid");
+    expect(themeFor(cat("calzones", [item("A", [["S", 1], ["L", 2]]), item("B", [["S", 1], ["L", 2]])]))).toBe("pizzaSig");
+    expect(themeFor(cat("desserts", [item("Brownie", [["Regular", 200]], { description: "Warm" })]))).toBe("ornate");
+    expect(themeFor(cat("starters", [item("A", [["Regular", 1]], { section: "Wings" })]))).toBe("burgundy");
   });
 });
 
-describe("buildSections2", () => {
-  const sections = buildSections2(
-    menu([
-      cat("new-launches", [item("Combo", [["Deal", 1100]], { type: "DEAL", includes: ["1 x Sandwich", "Fries"] })]),
-      cat("burger-deals", [item("Solo", [["Deal", 400]], { type: "DEAL", includes: ["Burger"] }), item("Duo", [["Deal", 800]], { type: "DEAL" })]),
-      cat("pizzas", [item("Tikka", [["Small", 450], ["Large", 1100]]), item("Fajita", [["Small", 450], ["Large", 1200]])]),
-      cat("burgers", [item("Zinger", [["Regular", 300]], { description: "Crispy" }), item("Beef", [["Regular", 450]], { is_spicy: true })]),
-      cat("drinks", [item("Coke", [["Regular", 80]]), item("Water", [["Regular", 50]])]),
-      cat("empty", []),
-    ]),
-  );
-  test("numbers the non-empty categories and picks a layout for each", () => {
-    expect(sections.map((s) => [s.number, s.key, s.layout])).toEqual([
-      [1, "new-launches", "feature"],
-      [2, "burger-deals", "deals"],
-      [3, "pizzas", "table"],
-      [4, "burgers", "cards"],
-      [5, "drinks", "table"],
+describe("groupsFor", () => {
+  test("consecutive items with the same section form one numbered group", () => {
+    const groups = groupsFor([
+      item("Classic Nuggets", [["5 pcs", 300]], { section: "Chicken Nuggets" }),
+      item("Arabian Nuggets", [["5 pcs", 350]], { section: "Chicken Nuggets" }),
+      item("Hot Wings", [["5 pcs", 300]], { section: "Wings" }),
+      item("Hot Shots", [["5 pcs", 300]]),
+    ]);
+    expect(groups.map((g) => [g.title, g.items.length])).toEqual([["Chicken Nuggets", 2], ["Wings", 1], ["Hot Shots", 1]]);
+  });
+});
+
+describe("add-ons", () => {
+  const pizzas = cat("traditional-pizzas", [item("Tikka", [["Small", 450]])]);
+  const burgers = cat("burgers", [item("Zinger", [["Regular", 300]])]);
+  const groups = [
+    group("Burger Extras", [{ name: "Cheese Slice", price: 60 }], ["burgers"]),
+    group("Extra Toppings", [{ name: "Extra Chicken Topping", prices: [["Small", 70], ["Large", 150]] }, { name: "Extra Cheese Topping", prices: [["Small", 70], ["Large", 150]] }], ["traditional-pizzas"]),
+  ];
+  test("toppings with the same sized prices share one line", () => {
+    expect(addOnsFor(groups, pizzas)).toEqual([
+      { name: "Extra Toppings (Chicken / Cheese)", prices: [{ label: "Small", value: 70, dineIn: null }, { label: "Large", value: 150, dineIn: null }] },
     ]);
   });
-  test("prices, pills, columns and tags", () => {
-    expect(sections[0].pill).toBe("New Launch");
-    expect(sections[0].items[0].prices).toEqual([{ label: null, value: "RS 1,100" }]);
-    expect(sections[0].items[0].includes).toEqual(["1 x Sandwich", "Fries"]);
-    expect(sections[2].columns).toEqual(["Small", "Large"]);
-    expect(sections[2].items[1].cells).toEqual(["450", "1,200"]);
-    expect(sections[3].items[1].tags).toEqual(["Spicy"]);
-    expect(sections[4].items[0].cells).toBeNull();
-  });
-  test("only https photos are used", () => {
-    const s = buildSections2(menu([cat("x", [item("a", [["Regular", 1]], { image_url: "http://evil/a.png" })], { image_url: "file:///etc/passwd" })]));
-    expect(s[0].items[0].photo).toBeNull();
-    expect(s[0].photo).toBeNull();
+  test("a flat add-on for burgers, skipped where it is already a menu item", () => {
+    expect(addOnsFor(groups, burgers)).toEqual([{ name: "Cheese Slice", prices: [{ label: null, value: 60, dineIn: null }] }]);
+    expect(addOnsFor(groups, burgers, ["Cheese Slice"])).toEqual([]);
   });
 });
 
-test("rows", () => {
-  expect(rows([1, 2, 3, 4, 5], 2)).toEqual([[1, 2], [3, 4], [5]]);
+describe("buildPages2", () => {
+  const m = {
+    categories: [
+      cat("new-launches", [item("Combo", [["Deal", 1100]], { type: "DEAL", is_new: true }), item("Doner", [["Regular", 1100]])]),
+      cat("burgers", [item("Student Burger", [["Regular", 180, 150]])]),
+      cat("signature-pizzas", [item("Special", [["Small", 550], ["Large", 1450]])]),
+      cat("crust-pizza", [item("Royal Crust", [["Medium", 1000]])]),
+      cat("prime-chicken-broast", [item("Broast", [["3 Pcs", 500], ["6 Pcs", 1000]])]),
+      cat("extras", [item("Cheese Slice", [["Regular", 60]])]),
+      cat("beverages", [item("Coke", [["Regular", 80]])]),
+      cat("empty", []),
+    ],
+    addOnGroups: [group("Burger Extras", [{ name: "Cheese Slice", price: 60 }], ["burgers"])],
+  } as unknown as Menu;
+  const pages = buildPages2(m);
+
+  test("one poster per new launch, alternating styles", () => {
+    expect(pages.filter((p) => p.theme === "launch").map((p) => p.variant)).toEqual([0, 1]);
+  });
+  test("small categories join their host page; a missing host gives them their own page", () => {
+    expect(pages.map((p) => p.theme === "launch" ? "poster" : p.key)).toEqual(["poster", "poster", "burgers", "signature-pizzas", "prime-chicken-broast", "extras"]);
+    expect(pages.find((p) => p.key === "signature-pizzas")!.guests.map((g) => g.slug)).toEqual(["crust-pizza"]);
+    expect(pages.find((p) => p.key === "extras")!.guests.map((g) => g.slug)).toEqual(["beverages"]);
+  });
+  test("dine-in price and add-on badge come through", () => {
+    const burgersPage = pages.find((p) => p.key === "burgers")!;
+    expect(burgersPage.main.items[0].prices).toEqual([{ label: null, value: 180, dineIn: 150 }]);
+    expect(burgersPage.addOns.map((a) => a.name)).toEqual(["Cheese Slice"]);
+    // already listed as an Extras item, so not repeated there
+    expect(pages.find((p) => p.key === "extras")!.addOns).toEqual([]);
+  });
 });

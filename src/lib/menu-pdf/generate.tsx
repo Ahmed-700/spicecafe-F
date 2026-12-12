@@ -5,13 +5,11 @@ import { SITE_URL } from "@/lib/env";
 import { getMenu, getSettings, MENU_TAG, SETTINGS_TAG } from "@/lib/menu";
 import { CAFE_TOWN } from "@/lib/seo";
 import type { Menu, Settings } from "@/lib/types";
-import { buildAddOns2, buildSections2 } from "./design-2/content";
-import { MenuPdf2, planPhotos } from "./design-2/MenuPdf2";
-import { type Fetcher, PhotoSet } from "./design-2/photos";
-import { buildPages3 } from "./design-3/content";
-import { MenuPdf3, PhotoPlan } from "./design-3/MenuPdf3";
+import { buildPages2 } from "./design-2/content";
+import { MenuPdf2, PhotoPlan } from "./design-2/MenuPdf2";
 import { buildAddOns, buildSections, hoursLine, packPages } from "./layout";
 import { MenuPdf, type MenuPdfInfo } from "./MenuPdf";
+import { type Fetcher, PhotoSet } from "./photos";
 
 /** "7/9-R Rehman Garh, 6KM Kacha Khuh, Abdul Hakim Road" -> two balanced lines. */
 function addressLines(address: string | null) {
@@ -46,34 +44,25 @@ function info(settings: Settings): MenuPdfInfo {
   };
 }
 
-export type MenuDesign = 1 | 2 | 3;
-
-/** Design 2 ("Dark & Gold", with photos), not cached: also used by tests. */
-export async function renderMenuPdf2(menu: Menu, settings: Settings, fetcher?: Fetcher): Promise<Buffer> {
-  const sections = buildSections2(menu);
-  const photos = new PhotoSet();
-  planPhotos(sections, photos);
-  await photos.load(fetcher);
-  return renderToBuffer(<MenuPdf2 sections={sections} addOns={buildAddOns2(menu.addOnGroups)} info={info(settings)} photos={photos} />);
-}
+export type MenuDesign = 1 | 2;
 
 /**
- * Design 3 ("Classic 18-page", the cafe's printed menu style), not cached: also used by tests.
+ * Design 2 ("Classic", the cafe's printed menu style, one styled page per section), not cached: also used by tests.
  * Laid out once to find which photos are needed at which size, then drawn with them.
  */
-export async function renderMenuPdf3(menu: Menu, settings: Settings, fetcher?: Fetcher): Promise<Buffer> {
-  const pages = buildPages3(menu);
+export async function renderMenuPdf2(menu: Menu, settings: Settings, fetcher?: Fetcher): Promise<Buffer> {
+  const pages = buildPages2(menu);
   const set = new PhotoSet();
   const plan = new PhotoPlan(set);
-  const doc = <MenuPdf3 pages={pages} info={info(settings)} photos={plan} />;
+  const doc = <MenuPdf2 pages={pages} info={info(settings)} photos={plan} />;
   await renderToBuffer(doc);
   await set.load(fetcher);
   plan.recording = false;
-  return renderToBuffer(<MenuPdf3 pages={pages} info={info(settings)} photos={plan} />);
+  return renderToBuffer(<MenuPdf2 pages={pages} info={info(settings)} photos={plan} />);
 }
 
 /**
- * The printable menu as a base64 PDF (Design 1, 2 or 3). Cached: made once, then reused until the
+ * The printable menu as a base64 PDF (Design 1 or 2). Cached: made once, then reused until the
  * menu or settings change (admin edits clear it) or the day changes (so the
  * "Menu · Month Year" stays current).
  */
@@ -84,7 +73,6 @@ export async function getMenuPdfBase64(design: MenuDesign = 1): Promise<string> 
 
   const [menu, settings] = await Promise.all([getMenu(), getSettings()]);
   if (design === 2) return (await renderMenuPdf2(menu, settings)).toString("base64");
-  if (design === 3) return (await renderMenuPdf3(menu, settings)).toString("base64");
   const pages = packPages(buildSections(menu), buildAddOns(menu.addOnGroups));
   const pdf = await renderToBuffer(<MenuPdf pages={pages} info={info(settings)} />);
   return Buffer.from(pdf).toString("base64");
