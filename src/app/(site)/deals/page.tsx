@@ -33,17 +33,17 @@ export default async function DealsPage() {
   return (
     <div className="mx-auto max-w-7xl px-4 pt-4 md:px-8 md:pt-6">
       <LdScript data={dealsPageLd(groups.map((g) => ({ category: g.cat, items: g.items, title: g.title })), "Spices Cafe")} />
-      <p className="font-label text-label-sm uppercase text-primary-container">Save more</p>
-      <h1 className="font-display text-[clamp(1.5rem,5vw+0.5rem,2.5rem)] font-extrabold leading-tight tracking-tight text-text-primary">Deals</h1>
+      <p className="font-label text-caption font-semibold uppercase tracking-wide text-text-secondary">Save more</p>
+      <h1 className="font-display text-display text-text-primary">Deals</h1>
       <SectionTabs sections={groups.map((g) => ({ slug: g.slug, name: g.title }))} idPrefix="deals-" label="Deal types" />
       {groups.map(({ slug, title, cat, items }) => {
         return (
-          <section key={slug} id={`deals-${slug}`} aria-labelledby={`d-${slug}`} className="scroll-mt-32 pt-7 md:pt-10">
-            <h2 id={`d-${slug}`} className="font-display text-[clamp(1.25rem,4.5vw+0.25rem,1.75rem)] font-bold leading-tight tracking-tight text-text-primary">
+          <section key={slug} id={`deals-${slug}`} aria-labelledby={`d-${slug}`} className="scroll-mt-32 pt-8 md:pt-12">
+            <h2 id={`d-${slug}`} className="font-display text-section text-text-primary">
               {title}
             </h2>
-            {cat.subtitle && <p className="mt-0.5 font-label text-label-sm uppercase text-amber-flame md:text-label-md">{cat.subtitle}</p>}
-            <Stagger className={`mt-3 md:mt-4 ${CARD_GRID}`}>
+            {cat.subtitle && <p className="mt-1 font-label text-caption text-text-secondary">{cat.subtitle}</p>}
+            <Stagger className={`mt-4 ${CARD_GRID}`}>
               {items.map((item) => (
                 <StaggerItem key={item.id}>
                   <ItemCard item={item} categorySlug={cat.slug} />

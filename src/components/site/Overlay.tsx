@@ -78,7 +78,7 @@ export function Overlay({
       {open && (
         <div className="fixed inset-0 z-[60]">
           <motion.div
-            className="absolute inset-0 bg-black/65 backdrop-blur-sm"
+            className="absolute inset-0 bg-black/65"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -93,7 +93,7 @@ export function Overlay({
               aria-modal="true"
               aria-label={label}
               tabIndex={-1}
-              className={`flex max-h-[92dvh] flex-col overflow-hidden rounded-t-2xl bg-surface-sheet shadow-2xl ring-1 ring-border-subtle outline-none md:h-full md:max-h-[inherit] ${
+              className={`flex max-h-[92dvh] flex-col overflow-hidden rounded-t-2xl bg-surface-sheet shadow-float ring-1 ring-border-subtle outline-none md:h-full md:max-h-[inherit] ${
                 variant === "drawer" ? "md:rounded-none md:rounded-l-2xl" : "md:rounded-2xl"
               }`}
               initial={reduce ? { opacity: 0 } : { y: "100%" }}

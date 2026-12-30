@@ -62,12 +62,12 @@ export function CartContents({ onNavigate }: { onNavigate?: () => void }) {
         <span className="flex h-20 w-20 items-center justify-center rounded-full bg-chili-subtle text-primary-container">
           <Icon name="shopping_bag" size={40} />
         </span>
-        <p className="font-display text-headline-sm text-text-primary">Your cart is empty</p>
-        <p className="font-body text-body-md text-text-secondary">Add something tasty from the menu.</p>
+        <p className="font-display text-body font-bold text-text-primary">Your cart is empty</p>
+        <p className="font-body text-body text-text-secondary">Add something tasty from the menu.</p>
         <Link
           href="/menu"
           onClick={onNavigate}
-          className="rounded-full bg-primary-container px-6 py-3 font-label text-label-lg text-on-primary-container"
+          className="rounded-full bg-primary-container px-6 py-4 font-label text-body font-semibold text-on-primary-container"
         >
           Browse the menu
         </Link>
@@ -94,7 +94,7 @@ export function CartContents({ onNavigate }: { onNavigate?: () => void }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <ul className="flex flex-col gap-3" aria-live="polite">
+      <ul className="flex flex-col gap-4" aria-live="polite">
         <AnimatePresence initial={false}>
           {lines.map((l, i) => {
             const p = totals.lines[i];
@@ -109,7 +109,7 @@ export function CartContents({ onNavigate }: { onNavigate?: () => void }) {
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, x: -24 }}
-                className="flex gap-3 rounded-xl bg-surface-card p-3 ring-1 ring-border-subtle"
+                className="flex gap-4 rounded-xl bg-surface-card p-4 ring-1 ring-border-subtle"
               >
                 <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-lg">
                   <FoodImage src={l.imageUrl} alt={l.name} categorySlug={slug} sizes="64px" iconSize={28} />
@@ -117,12 +117,12 @@ export function CartContents({ onNavigate }: { onNavigate?: () => void }) {
                 <div className="min-w-0 flex-1">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="font-display text-body-lg font-semibold text-text-primary">{l.name}</p>
-                      {details && <p className="font-body text-body-sm text-text-secondary">{details}</p>}
-                      {l.notes && <p className="font-body text-body-sm italic text-text-secondary">“{l.notes}”</p>}
-                      {!p.ok && <p className="font-body text-body-sm text-error">{p.error}</p>}
+                      <p className="font-display text-body font-semibold text-text-primary">{l.name}</p>
+                      {details && <p className="font-body text-caption text-text-secondary">{details}</p>}
+                      {l.notes && <p className="font-body text-caption italic text-text-secondary">“{l.notes}”</p>}
+                      {!p.ok && <p className="font-body text-caption text-error">{p.error}</p>}
                       {p.ok && t.timed && (
-                        <p className={`flex items-center gap-1 font-body text-body-sm ${t.open === false ? "text-error" : "text-mint-glow"}`}>
+                        <p className={`flex items-center gap-1 font-body text-caption ${t.open === false ? "text-error" : "text-mint-glow"}`}>
                           <Icon name="schedule" size={14} className="shrink-0" />
                           {t.open === false ? `Only available ${t.window}. Remove it to send your order.` : `Deal hours ${t.window}`}
                         </p>
@@ -142,22 +142,22 @@ export function CartContents({ onNavigate }: { onNavigate?: () => void }) {
                       <button
                         type="button"
                         onClick={() => (l.quantity <= 1 ? confirmRemove(l.key, l.name) : setQuantity(l.key, l.quantity - 1))}
-                        className="flex h-9 w-9 items-center justify-center text-text-primary"
+                        className="flex h-10 w-10 items-center justify-center text-text-primary"
                         aria-label={`Decrease ${l.name}`}
                       >
                         <Icon name="remove" size={18} />
                       </button>
-                      <span className="w-6 text-center font-label text-label-lg text-text-primary">{l.quantity}</span>
+                      <span className="w-6 text-center font-label text-body font-semibold tabular-nums text-text-primary">{l.quantity}</span>
                       <button
                         type="button"
                         onClick={() => setQuantity(l.key, l.quantity + 1)}
-                        className="flex h-9 w-9 items-center justify-center text-text-primary"
+                        className="flex h-10 w-10 items-center justify-center text-text-primary"
                         aria-label={`Increase ${l.name}`}
                       >
                         <Icon name="add" size={18} />
                       </button>
                     </div>
-                    <span className="font-display text-body-lg font-bold text-amber-flame">{formatRs(p.lineTotal)}</span>
+                    <span className="font-display text-body font-bold tabular-nums text-amber-flame">{formatRs(p.lineTotal)}</span>
                   </div>
                 </div>
               </motion.li>
@@ -167,22 +167,22 @@ export function CartContents({ onNavigate }: { onNavigate?: () => void }) {
       </ul>
 
       <div className="flex items-center justify-between rounded-xl bg-surface-card p-4 ring-1 ring-border-subtle">
-        <span className="font-body text-body-md text-text-secondary">
+        <span className="font-body text-body text-text-secondary">
           Total ({count} {count === 1 ? "item" : "items"})
         </span>
-        <span className="font-display text-headline-sm text-text-primary">{formatRs(totals.subtotal)}</span>
+        <span className="font-display text-section tabular-nums text-text-primary">{formatRs(totals.subtotal)}</span>
       </div>
 
       {!open && (
-        <p className="flex items-start gap-2 rounded-xl bg-amber-subtle p-3 font-body text-body-sm text-amber-flame">
+        <p className="flex items-start gap-2 rounded-xl bg-amber-subtle p-4 font-body text-caption text-amber-flame">
           <Icon name="schedule" size={18} />
           We&apos;re closed right now. You can still send your order on WhatsApp and we&apos;ll reply when we open.
         </p>
       )}
 
       {outOfHours.length > 0 ? (
-        <p role="alert" className="flex items-start gap-2 rounded-xl bg-chili-subtle p-3 font-body text-body-sm text-chili-neon">
-          <Icon name="schedule" size={18} className="mt-0.5 shrink-0" />
+        <p role="alert" className="flex items-start gap-2 rounded-xl bg-chili-subtle p-4 font-body text-caption text-chili-neon">
+          <Icon name="schedule" size={18} className="mt-1 shrink-0" />
           <span>
             {outOfHours.map(({ l }) => l.name).join(", ")} {outOfHours.length === 1 ? "isn't" : "aren't"} available right now. Remove{" "}
             {outOfHours.length === 1 ? "it" : "them"} from your cart to send your order.
@@ -194,17 +194,17 @@ export function CartContents({ onNavigate }: { onNavigate?: () => void }) {
           target="_blank"
           rel="noopener noreferrer"
           onClick={() => setSent(true)}
-          className="flex min-h-14 items-center justify-center gap-2 rounded-full bg-whatsapp px-6 text-center font-label text-label-lg text-on-secondary-fixed shadow-[0_8px_30px_rgba(0,208,132,0.3)] transition active:scale-[0.98]"
+          className="flex min-h-14 items-center justify-center gap-2 rounded-full bg-whatsapp px-6 text-center font-label text-body font-semibold text-on-secondary-fixed shadow-soft transition active:scale-[0.98]"
         >
           <WhatsAppIcon size={22} /> Order Now on WhatsApp · {formatRs(totals.subtotal)}
         </a>
       ) : (
-        <p className="rounded-xl bg-chili-subtle p-3 text-center font-body text-body-sm text-chili-neon">
+        <p className="rounded-xl bg-chili-subtle p-4 text-center font-body text-caption text-chili-neon">
           The items in your cart are not available right now.
         </p>
       )}
 
-      <p role="status" className="text-center font-body text-body-sm text-text-secondary">
+      <p role="status" className="text-center font-body text-caption text-text-secondary">
         {sent ? (
           <>
             WhatsApp opened with your order: just press <b className="text-text-primary">Send</b>. Didn&apos;t open? Message us on{" "}
@@ -229,7 +229,7 @@ export function CartContents({ onNavigate }: { onNavigate?: () => void }) {
             },
           })
         }
-        className="mx-auto flex min-h-11 items-center gap-2 rounded-full px-4 font-label text-label-md text-text-secondary hover:text-error"
+        className="mx-auto flex min-h-11 items-center gap-2 rounded-full px-4 font-label text-caption font-semibold text-text-secondary hover:text-error"
       >
         <Icon name="delete" size={18} /> Clear cart
       </button>
@@ -244,7 +244,7 @@ export function CartDrawer() {
   return (
     <Overlay open={cartOpen} onClose={close} label="Your cart" variant="drawer">
       <div className="flex items-center justify-between px-4 pb-2 md:px-6 md:pt-4">
-        <h2 className="font-display text-headline-md text-text-primary">Your cart</h2>
+        <h2 className="font-display text-section text-text-primary">Your cart</h2>
         <button
           type="button"
           onClick={close}
@@ -282,7 +282,7 @@ export function CartButton({ className = "" }: { className?: string }) {
           initial={{ scale: 0.6 }}
           animate={{ scale: [1.35, 1] }}
           transition={{ duration: 0.35 }}
-          className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary-container px-1 font-label text-label-sm text-on-primary-container"
+          className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary-container px-1 font-label text-caption font-semibold text-on-primary-container"
         >
           {shown}
         </motion.span>
@@ -311,7 +311,7 @@ export function FloatingCartBar() {
           <button
             type="button"
             onClick={() => setCartOpen(true)}
-            className="flex min-h-12 w-full items-center justify-between rounded-full bg-primary-container px-5 font-label text-label-lg text-on-primary-container shadow-[0_6px_20px_rgba(230,57,70,0.28)]"
+            className="flex min-h-12 w-full items-center justify-between rounded-full bg-primary-container px-6 font-label text-body font-semibold text-on-primary-container shadow-soft"
           >
             <span className="flex items-center gap-2">
               <motion.span key={bump} animate={{ scale: [1, 1.25, 1] }} transition={{ duration: 0.35 }} className="flex">
@@ -319,7 +319,7 @@ export function FloatingCartBar() {
               </motion.span>
               {count} {count === 1 ? "item" : "items"}
             </span>
-            <span>View cart · {formatRs(totals.total)}</span>
+            <span className="tabular-nums">View cart · {formatRs(totals.total)}</span>
           </button>
         </motion.div>
       )}
@@ -343,7 +343,7 @@ export function Toast() {
             initial={{ opacity: 0, y: -12, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -12 }}
-            className="flex max-w-md items-center gap-2 rounded-full bg-surface-sheet px-4 py-2.5 font-label text-label-md text-text-primary shadow-xl ring-1 ring-border-interactive"
+            className="flex max-w-md items-center gap-2 rounded-full bg-surface-sheet px-4 py-2 font-label text-caption font-semibold text-text-primary shadow-float ring-1 ring-border-interactive"
           >
             <Icon name="check_circle" size={18} fill className="text-mint-glow" />
             {toast.text}

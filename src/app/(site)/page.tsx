@@ -52,51 +52,47 @@ export default async function HomePage() {
 
       {/* ------------------------------ Hero ------------------------------ */}
       <section className="mx-auto max-w-7xl px-4 pt-4 md:px-8 md:pt-8">
-        <div className="relative overflow-hidden rounded-2xl bg-surface-card shadow-xl ring-1 ring-border-subtle">
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-chili-subtle via-transparent to-amber-subtle" />
+        <div className="relative overflow-hidden rounded-2xl bg-surface-card shadow-soft ring-1 ring-border-subtle">
+          <div className="pointer-events-none ambient absolute inset-0" />
           <SpiceDecor />
-          <div className="relative grid items-center gap-6 p-5 md:grid-cols-2 md:gap-10 md:p-12">
-            <div className="flex flex-col gap-4">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-mint-subtle px-3 py-1 font-label text-label-sm text-mint-glow">
-                  <span className="h-2 w-2 animate-pulse rounded-full bg-whatsapp" />
-                  Dine-in • Take Away • Delivery
-                </span>
-                <span className="inline-flex items-center gap-1 rounded-full bg-amber-subtle px-2.5 py-1 font-label text-label-sm text-amber-flame">
-                  <Icon name="bolt" fill size={14} /> {settings.tagline ?? "Premium Dining Experience"}
-                </span>
-              </div>
-              <HeroHeadline
-                eyebrow={`${settings.cafe_name} · ${CAFE_TOWN}`}
-                text="Fire-Grilled Flavor, Sizzling Spices & Artisan Bites"
-                className="font-display text-headline-xl-mobile text-text-primary md:text-headline-2xl"
-              />
-              {settings.address && (
-                <p className="flex items-start gap-2 font-body text-body-md text-text-secondary">
-                  <Icon name="location_on" size={18} className="mt-0.5 text-primary-container" />
-                  {settings.address}
+          <div className="relative grid items-center gap-6 p-6 md:grid-cols-2 md:gap-12 md:p-12">
+            <div className="flex flex-col items-start gap-6">
+              <div className="flex flex-col gap-4">
+                <HeroHeadline
+                  eyebrow={`${settings.cafe_name} · ${CAFE_TOWN}`}
+                  text="Fire-Grilled Flavor, Sizzling Spices & Artisan Bites"
+                  className="font-display text-display text-text-primary"
+                />
+                <p className="font-body text-body text-text-secondary">
+                  {settings.tagline ?? "Premium Dining Experience"} · Dine-in • Take Away • Delivery
                 </p>
-              )}
-              <Reveal onLoad delay={0.35} className="flex flex-col gap-3 sm:flex-row">
+              </div>
+              <Reveal onLoad delay={0.35} className="flex w-full flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6">
                 <a
                   href={whatsappHref(settings.whatsapp_number, `Assalam-o-Alaikum ${settings.cafe_name}! I would like to place an order.`)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-whatsapp px-6 font-label text-label-lg text-on-secondary-fixed transition hover:opacity-95 active:scale-[0.98]"
+                  className="flex min-h-14 items-center justify-center gap-2 rounded-full bg-whatsapp px-8 font-label text-body font-semibold text-on-secondary-fixed shadow-soft transition hover:opacity-95 active:scale-[0.98]"
                 >
                   <WhatsAppIcon size={20} /> Order via WhatsApp
                 </a>
+                <Link
+                  href="/menu"
+                  className="inline-flex min-h-12 items-center justify-center gap-1 font-label text-body font-semibold text-primary hover:text-text-primary"
+                >
+                  See full menu{itemCount > 0 && ` · ${itemCount} dishes & deals`}
+                  <Icon name="chevron_right" size={20} />
+                </Link>
               </Reveal>
-              <Link
-                href="/menu"
-                className="inline-flex min-h-11 items-center gap-1 self-start font-label text-label-md text-primary hover:text-text-primary"
-              >
-                See full menu{itemCount > 0 && ` · ${itemCount} dishes & deals`}
-                <Icon name="chevron_right" size={18} />
-              </Link>
+              {settings.address && (
+                <p className="flex items-start gap-1 font-body text-caption text-text-secondary">
+                  <Icon name="location_on" size={16} className="mt-0.5 shrink-0" />
+                  {settings.address}
+                </p>
+              )}
             </div>
 
-            <HeroZoom className="relative aspect-[4/3] overflow-hidden rounded-xl ring-1 ring-border-subtle md:aspect-square">
+            <HeroZoom className="relative aspect-[4/3] overflow-hidden rounded-xl ring-1 ring-border-subtle">
               {slides.length > 0 ? (
                 <SiteShowcase slides={slides} />
               ) : (
@@ -110,14 +106,14 @@ export default async function HomePage() {
                     iconSize={120}
                   />
                   {heroItem && (
-                    <div className="absolute inset-x-3 bottom-3 flex items-center justify-between gap-3 rounded-xl bg-surface-base/80 p-3 backdrop-blur-md">
+                    <div className="absolute inset-x-4 bottom-4 flex items-center justify-between gap-4 glass rounded-xl p-4">
                       <div>
-                        <p className="font-label text-label-sm uppercase text-mint-glow">New launch</p>
-                        <p className="font-display text-headline-sm text-text-primary">{heroItem.name}</p>
+                        <p className="font-label text-caption font-semibold uppercase text-text-secondary">New launch</p>
+                        <p className="font-display text-body font-bold text-text-primary">{heroItem.name}</p>
                       </div>
                       <Link
                         href="/menu/new-launches"
-                        className="flex h-11 shrink-0 items-center rounded-full bg-primary-container px-4 font-label text-label-md text-on-primary-container"
+                        className="flex h-11 shrink-0 items-center rounded-full px-4 font-label text-caption font-semibold text-text-primary ring-1 ring-border-interactive"
                       >
                         Try it
                       </Link>
@@ -131,16 +127,16 @@ export default async function HomePage() {
       </section>
 
       {/* --------------------------- Services --------------------------- */}
-      <section aria-label="Services" className="mx-auto mt-6 max-w-7xl px-4 md:px-8">
+      <section aria-label="Services" className="mx-auto mt-4 max-w-7xl px-4 md:px-8">
         <Stagger className="grid grid-cols-3 gap-2 md:gap-4">
           {services.map((s) => (
-            <StaggerItem key={s.title} className="flex flex-col items-center gap-2 rounded-xl bg-surface-card p-3 text-center ring-1 ring-border-subtle md:flex-row md:p-5 md:text-left">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-chili-subtle text-primary-container">
-                <Icon name={s.icon} size={22} />
+            <StaggerItem key={s.title} className="flex flex-col items-center gap-2 rounded-xl px-2 py-4 text-center md:flex-row md:justify-center md:gap-4 md:p-6 md:text-left">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface-elevated text-text-secondary">
+                <Icon name={s.icon} size={20} />
               </span>
               <span>
-                <span className="block font-display text-body-lg font-semibold text-text-primary">{s.title}</span>
-                <span className="hidden font-body text-body-sm text-text-secondary md:block">{s.text}</span>
+                <span className="block font-display text-body font-semibold text-text-primary">{s.title}</span>
+                <span className="hidden font-body text-caption text-text-secondary md:block">{s.text}</span>
               </span>
             </StaggerItem>
           ))}
@@ -149,8 +145,8 @@ export default async function HomePage() {
 
       {/* -------------------------- New launches -------------------------- */}
       {newLaunches && newLaunches.items.length > 0 && (
-        <section aria-labelledby="new-launches" className="mx-auto mt-14 max-w-7xl px-4 md:px-8">
-          <SectionHeading id="new-launches" eyebrow="Just launched" title="New Launches" href="/menu/new-launches" />
+        <section aria-labelledby="new-launches" className="mx-auto mt-16 max-w-7xl md:mt-24 px-4 md:px-8">
+          <SectionHeading id="new-launches" eyebrow="Just launched" title="New Launches" href="/menu/new-launches" arrows={false} />
           <Stagger className={CARD_GRID}>
             {newLaunches.items.map((item) => (
               <StaggerItem key={item.id}>
@@ -163,7 +159,7 @@ export default async function HomePage() {
 
       {/* ------------------------- Happy hour deals ------------------------- */}
       {happyHour && happyHour.items.length > 0 && (
-        <section aria-labelledby="happy-hour" className="mx-auto mt-14 max-w-7xl px-4 md:px-8">
+        <section aria-labelledby="happy-hour" className="mx-auto mt-16 max-w-7xl md:mt-24 px-4 md:px-8">
           <SectionHeading id="happy-hour" eyebrow={happyHour.subtitle ?? "Deal hours"} title={happyHour.name} href={`/menu/${happyHour.slug}`} />
           <Carousel label={happyHour.name}>
             {happyHour.items.map((item) => (
@@ -177,7 +173,7 @@ export default async function HomePage() {
 
       {/* ---------------------------- Hot deals ---------------------------- */}
       {deals.length > 0 && (
-        <section aria-labelledby="hot-deals" className="mx-auto mt-14 max-w-7xl px-4 md:px-8">
+        <section aria-labelledby="hot-deals" className="mx-auto mt-16 max-w-7xl md:mt-24 px-4 md:px-8">
           <SectionHeading id="hot-deals" eyebrow="Save more" title="Hot Deals" href="/deals" linkLabel="All deals" />
           <Carousel label="Hot deals">
             {deals.map(({ item, slug }) => (
@@ -191,7 +187,7 @@ export default async function HomePage() {
 
       {/* --------------------------- Categories --------------------------- */}
       {menu.categories.length > 0 && (
-        <section aria-labelledby="categories" className="mx-auto mt-14 max-w-7xl px-4 md:px-8">
+        <section aria-labelledby="categories" className="mx-auto mt-16 max-w-7xl md:mt-24 px-4 md:px-8">
           <SectionHeading id="categories" eyebrow="Explore" title="Our Menu" href="/menu" linkLabel="Full menu" />
           {/* one swipeable row, like Hot Deals: ~2.5 tiles on phones, ~3.5 on tablets, 6 on laptops */}
           <Carousel label="Menu categories">
@@ -205,9 +201,9 @@ export default async function HomePage() {
                     <FoodImage src={c.image_url} alt={c.name} categorySlug={c.slug} sizes="(min-width: 1024px) 200px, (min-width: 640px) 28vw, 40vw" iconSize={48} />
                   </div>
                   <div className="absolute inset-0 bg-gradient-to-t from-surface-base via-surface-base/30 to-transparent" />
-                  <div className="absolute inset-x-3 bottom-3">
-                    <p className="font-display text-body-lg font-semibold text-text-primary">{c.name}</p>
-                    <p className="font-label text-label-sm text-text-secondary">{c.items.length} items</p>
+                  <div className="absolute inset-x-4 bottom-4">
+                    <p className="font-display text-body font-semibold text-text-primary">{c.name}</p>
+                    <p className="font-label text-caption font-semibold text-text-secondary">{c.items.length} items</p>
                   </div>
                 </Link>
               </div>
@@ -218,7 +214,7 @@ export default async function HomePage() {
 
       {/* ---------------------------- Featured ---------------------------- */}
       {featured.length > 0 && (
-        <section aria-labelledby="featured" className="mx-auto mt-14 max-w-7xl px-4 md:px-8">
+        <section aria-labelledby="featured" className="mx-auto mt-16 max-w-7xl md:mt-24 px-4 md:px-8">
           <SectionHeading id="featured" eyebrow="Customer favourites" title="Featured" href="/menu" />
           {/* one swipeable row with arrows, same as Hot Deals */}
           <Carousel label="Featured dishes">
@@ -232,9 +228,9 @@ export default async function HomePage() {
       )}
 
       {/* ------------------------- Why Spices Cafe ------------------------- */}
-      <section aria-labelledby="why" className="mx-auto mt-14 max-w-7xl px-4 md:px-8">
+      <section aria-labelledby="why" className="mx-auto mt-16 max-w-7xl md:mt-24 px-4 md:px-8">
         <SectionHeading id="why" eyebrow="Why us" title="Why Spices Cafe" />
-        <Stagger className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <Stagger className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {(
             [
               { icon: "local_dining", title: `${menu.categories.length || 17} menu categories`, text: "Burgers, pizzas, shawarma, wings, pasta, platters and family deals." },
@@ -243,22 +239,22 @@ export default async function HomePage() {
               { icon: "call", title: "Call us anytime", text: "Prefer to talk? Call us and we'll take your order on the phone." },
             ] as { icon: IconName; title: string; text: string }[]
           ).map((f) => (
-            <StaggerItem key={f.title} className="rounded-xl bg-surface-card p-5 ring-1 ring-border-subtle">
-              <Icon name={f.icon} size={28} className="text-amber-flame" />
-              <p className="mt-3 font-display text-headline-sm text-text-primary">{f.title}</p>
-              <p className="mt-1 font-body text-body-md text-text-secondary">{f.text}</p>
+            <StaggerItem key={f.title} className="rounded-xl bg-surface-card p-6 ring-1 ring-border-subtle">
+              <Icon name={f.icon} size={24} className="text-text-secondary" />
+              <p className="mt-4 font-display text-body font-bold text-text-primary">{f.title}</p>
+              <p className="mt-1 font-body text-caption text-text-secondary">{f.text}</p>
             </StaggerItem>
           ))}
         </Stagger>
       </section>
 
       {/* ----------------------------- Visit us ----------------------------- */}
-      <section aria-labelledby="visit" className="mx-auto mt-14 max-w-7xl px-4 md:px-8">
-        <SectionHeading id="visit" eyebrow="Find us" title="Visit Spices Cafe" href="/contact" linkLabel="Contact" />
+      <section aria-labelledby="visit" className="mx-auto mt-16 max-w-7xl md:mt-24 px-4 md:px-8">
+        <SectionHeading id="visit" eyebrow="Find us" title="Visit Spices Cafe" href="/contact" linkLabel="Contact" arrows={false} />
         <Reveal className="grid gap-4 md:grid-cols-2">
-          <div className="flex flex-col gap-4 rounded-xl bg-surface-card p-5 ring-1 ring-border-subtle">
+          <div className="flex flex-col gap-4 rounded-xl bg-surface-card p-6 ring-1 ring-border-subtle">
             {settings.address && (
-              <p className="flex gap-3 font-body text-body-lg text-text-primary">
+              <p className="flex gap-2 font-body text-body text-text-primary">
                 <Icon name="location_on" className="mt-1 text-primary-container" /> {settings.address}
               </p>
             )}
@@ -267,7 +263,7 @@ export default async function HomePage() {
                 <a
                   key={p}
                   href={telHref(p)}
-                  className="flex min-h-11 items-center gap-2 rounded-full bg-surface-elevated px-4 font-label text-label-lg text-text-primary hover:bg-chili-subtle"
+                  className="flex min-h-11 items-center gap-2 rounded-full bg-surface-elevated px-4 font-label text-body font-semibold text-text-primary hover:bg-chili-subtle"
                 >
                   <Icon name="call" size={18} className="text-primary-container" /> {p}
                 </a>
@@ -289,10 +285,10 @@ export default async function HomePage() {
                 href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${settings.cafe_name} ${settings.address ?? ""}`)}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="food-placeholder absolute inset-0 flex flex-col items-center justify-center gap-3 text-center"
+                className="food-placeholder absolute inset-0 flex flex-col items-center justify-center gap-4 text-center"
               >
                 <Icon name="map" size={56} className="text-primary-container" />
-                <span className="font-label text-label-lg text-text-primary">Open in Google Maps</span>
+                <span className="font-label text-body font-semibold text-text-primary">Open in Google Maps</span>
               </a>
             )}
           </div>

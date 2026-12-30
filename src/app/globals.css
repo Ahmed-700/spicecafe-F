@@ -51,6 +51,11 @@
   /* borders */
   --c-border-subtle: rgba(226, 232, 240, 0.9); /* slate-200 */
   --c-border-interactive: #cbd5e1; /* slate-300 */
+
+  /* depth */
+  --glass: 94%;
+  --c-ambient-chili: rgba(230, 57, 70, 0.12);
+  --c-ambient-amber: rgba(245, 158, 11, 0.14);
 }
 
 [data-theme="dark"] {
@@ -90,6 +95,10 @@
 
   --c-border-subtle: rgba(255, 255, 255, 0.08);
   --c-border-interactive: rgba(255, 255, 255, 0.16);
+
+  --glass: 88%;
+  --c-ambient-chili: rgba(255, 69, 69, 0.2);
+  --c-ambient-amber: rgba(245, 158, 11, 0.12);
 }
 
 @theme inline {
@@ -144,7 +153,27 @@
   --radius-xl: 0.75rem;
   --radius-2xl: 1rem;
 
-  /* type scale */
+  /* ---- customer site: 4 text sizes only (display and section grow on laptops, below) ----
+     display = page titles, section = section headings, body = names/prices/buttons/text,
+     caption = descriptions, labels, badges */
+  --text-display: 2rem;
+  --text-display--line-height: 1.25;
+  --text-display--letter-spacing: -0.025em;
+  --text-display--font-weight: 800;
+  --text-section: 1.25rem;
+  --text-section--line-height: 1.4;
+  --text-section--letter-spacing: -0.015em;
+  --text-section--font-weight: 700;
+  --text-body: 1rem;
+  --text-body--line-height: 1.5rem;
+  --text-caption: 0.8125rem;
+  --text-caption--line-height: 1.25rem;
+
+  /* two elevations: resting cards, and things that float above the page */
+  --shadow-soft: 0 1px 2px rgba(28, 25, 23, 0.04), 0 8px 24px -8px rgba(28, 25, 23, 0.12);
+  --shadow-float: 0 16px 48px -8px rgba(0, 0, 0, 0.28);
+
+  /* older type scale: the admin panel only */
   --text-headline-2xl: 56px;
   --text-headline-2xl--line-height: 64px;
   --text-headline-2xl--letter-spacing: -0.03em;
@@ -195,6 +224,33 @@
   --text-price--line-height: 24px;
   --text-price--letter-spacing: -0.02em;
   --text-price--font-weight: 700;
+}
+
+@media (min-width: 48rem) {
+  :root {
+    --text-display: 3rem;
+    --text-display--line-height: calc(3.5 / 3);
+    --text-section: 1.5rem;
+    --text-section--line-height: calc(2 / 1.5);
+  }
+}
+
+/* Frosted surface, only for things that float over content (header, bottom menu, tabs,
+   hero caption, install card). Nearly opaque, so text keeps its contrast over any photo. */
+@utility glass {
+  background: color-mix(in srgb, var(--c-surface) var(--glass), transparent);
+  backdrop-filter: blur(16px);
+  @media (prefers-reduced-transparency: reduce) {
+    background: var(--c-surface);
+    backdrop-filter: none;
+  }
+}
+
+/* Still, warm light behind the hero (plain gradients: no blur, no animation). */
+@utility ambient {
+  background:
+    radial-gradient(60% 80% at 80% 30%, var(--c-ambient-chili), transparent 70%),
+    radial-gradient(60% 70% at 10% 100%, var(--c-ambient-amber), transparent 70%);
 }
 
 html {

@@ -83,9 +83,9 @@ function useAppUpdate() {
 }
 
 const PRIMARY =
-  "min-h-11 rounded-full bg-primary-container px-5 font-label text-label-md text-on-primary-container transition hover:brightness-110 active:scale-[0.98]";
+  "min-h-12 rounded-full bg-primary-container px-6 font-label text-caption font-semibold text-on-primary-container transition hover:brightness-110 active:scale-[0.98]";
 const SECONDARY =
-  "min-h-11 rounded-full bg-surface-card px-5 font-label text-label-md text-text-primary ring-1 ring-border-subtle transition hover:bg-surface-container-high active:scale-[0.98]";
+  "min-h-12 rounded-full bg-surface-card px-6 font-label text-caption font-semibold text-text-primary ring-1 ring-border-subtle transition hover:bg-surface-container-high active:scale-[0.98]";
 
 /** Small card above the bottom menu: "New version ready" or "Install the app" (one at a time). */
 export function AppPrompts() {
@@ -107,8 +107,8 @@ export function AppPrompts() {
         {ready ? (
           <Card key="update" label="New version ready" onEscape={later}>
             <div role="status" className="min-w-0 flex-1">
-              <p className="font-display text-headline-sm text-text-primary">New version ready</p>
-              <p className="mt-0.5 font-body text-body-sm text-text-secondary">Your cart is kept.</p>
+              <p className="font-display text-body font-bold text-text-primary">New version ready</p>
+              <p className="mt-1 font-body text-caption text-text-secondary">Your cart is kept.</p>
             </div>
             <div className="flex w-full gap-2">
               <button type="button" onClick={update} className={`${PRIMARY} flex-1`}>
@@ -123,14 +123,14 @@ export function AppPrompts() {
           <Card key="install" label="Install the app" onEscape={closeBanner}>
             <Image src="/icons/icon-192.png" alt="" width={48} height={48} className="rounded-xl ring-1 ring-border-subtle" />
             <div className={`min-w-0 flex-1 pr-9 ${way === "prompt" ? "md:pr-0" : ""}`}>
-              <p className="font-display text-headline-sm text-text-primary">Install Spices Cafe</p>
+              <p className="font-display text-body font-bold text-text-primary">Install Spices Cafe</p>
               {way === "ios" ? (
-                <p className="mt-0.5 font-body text-body-sm text-text-secondary">
+                <p className="mt-1 font-body text-caption text-text-secondary">
                   Tap Share <Icon name="ios_share" size={16} className="inline-block align-text-bottom" />, then “Add to Home
                   Screen”. Can’t see Share? Tap ••• first.
                 </p>
               ) : (
-                <p className="mt-0.5 font-body text-body-sm text-text-secondary">Order faster, right from your home screen.</p>
+                <p className="mt-1 font-body text-caption text-text-secondary">Order faster, right from your home screen.</p>
               )}
             </div>
             {way === "prompt" && (
@@ -142,7 +142,7 @@ export function AppPrompts() {
               type="button"
               onClick={closeBanner}
               aria-label="Close"
-              className="absolute right-1.5 top-1.5 flex h-11 w-11 items-center justify-center rounded-full text-text-secondary transition-colors hover:text-text-primary"
+              className="absolute right-2 top-2 flex h-11 w-11 items-center justify-center rounded-full text-text-secondary transition-colors hover:text-text-primary"
             >
               <Icon name="close" size={20} />
             </button>
@@ -178,7 +178,7 @@ function Card({ label, onEscape, children }: { label: string; onEscape: () => vo
       animate={{ opacity: 1, y: 0 }}
       exit={reduce ? { opacity: 0 } : { opacity: 0, y: 16 }}
       transition={{ duration: 0.2 }}
-      className="pointer-events-auto relative flex w-full flex-wrap items-center gap-3 rounded-2xl bg-surface-sheet p-4 shadow-2xl outline-none ring-1 ring-border-interactive md:w-[30rem]"
+      className="pointer-events-auto relative flex w-full flex-wrap items-center gap-4 rounded-2xl glass p-4 shadow-float outline-none ring-1 ring-border-interactive md:w-[30rem]"
     >
       {children}
     </motion.section>

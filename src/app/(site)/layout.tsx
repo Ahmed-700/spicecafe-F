@@ -1,7 +1,7 @@
 import { AppPrompts } from "@/components/site/AppPrompts";
 import { CartDrawer, FloatingCartBar, Toast } from "@/components/site/Cart";
 import { ConfirmToast } from "@/components/site/ConfirmToast";
-import { Banners, BottomNav, FloatingWhatsApp, Header } from "@/components/site/Chrome";
+import { Banners, BottomNav, Header } from "@/components/site/Chrome";
 import { Footer } from "@/components/site/Footer";
 import { ItemSheet } from "@/components/site/ItemSheet";
 import { SiteProvider } from "@/components/site/SiteProvider";
@@ -22,7 +22,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <div className="pt-14 md:pt-16">
         <Banners />
         {!isSupabaseConfigured() && (
-          <p className="bg-amber-subtle px-4 py-2 text-center font-label text-label-md text-amber-flame">
+          <p className="bg-amber-subtle px-4 py-2 text-center font-label text-caption font-semibold text-amber-flame">
             Setup needed: add your Supabase keys to .env.local to load the menu (see README).
           </p>
         )}
@@ -31,7 +31,6 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       </div>
       <BottomNav />
       <FloatingCartBar />
-      <FloatingWhatsApp />
       <AppPrompts />
       <ItemSheet />
       <CartDrawer />

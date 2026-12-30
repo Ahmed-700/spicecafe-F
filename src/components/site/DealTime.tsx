@@ -58,8 +58,8 @@ export function DealTimeBadge({ status }: { status: DealStatus }) {
   if (!status.timed) return null;
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full px-2 py-1 font-label text-label-sm backdrop-blur-md ${
-        status.open ? "bg-whatsapp text-on-secondary-fixed" : "bg-surface-base/85 text-text-primary"
+      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-label text-caption font-semibold ${
+        status.open ? "bg-whatsapp text-on-secondary-fixed" : "bg-surface-card text-text-primary"
       }`}
     >
       <Icon name="schedule" size={13} /> {status.badge}
@@ -71,7 +71,7 @@ export function DealTimeBadge({ status }: { status: DealStatus }) {
 export function DealTimeLine({ status, className = "" }: { status: DealStatus; className?: string }) {
   if (!status.timed) return null;
   return (
-    <p className={`flex items-center gap-1 font-label ${status.open ? "text-mint-glow" : "text-amber-flame"} ${className}`}>
+    <p className={`flex items-center gap-1 font-label ${status.open ? "text-mint-glow" : "text-text-secondary"} ${className}`}>
       <Icon name="schedule" size={14} className="shrink-0" />
       <span>{status.detail}</span>
     </p>

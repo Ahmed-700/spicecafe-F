@@ -90,47 +90,47 @@ function SheetBody({ item, category, onDone }: { item: MenuItem; category: Categ
             sizes="(min-width: 768px) 520px, 100vw"
             iconSize={88}
           />
-          <ItemBadges item={item} timeStatus={time} className="absolute left-3 top-3" />
+          <ItemBadges item={item} timeStatus={time} className="absolute left-4 top-4" />
           <button
             type="button"
             onClick={onDone}
-            className="absolute right-3 top-3 flex h-11 w-11 items-center justify-center rounded-full bg-surface-base/80 text-text-primary backdrop-blur-md"
+            className="absolute right-4 top-4 flex h-11 w-11 items-center justify-center rounded-full glass text-text-primary"
             aria-label="Close"
           >
             <Icon name="close" size={20} />
           </button>
         </div>
 
-        <div className="flex flex-col gap-5 px-4 pb-6 md:px-6">
+        <div className="flex flex-col gap-6 px-4 pb-6 md:px-6">
           <div>
-            <p className="font-label text-label-sm uppercase text-text-secondary">{category.name}</p>
-            <h2 className="mt-1 font-display text-headline-md text-text-primary">
+            <p className="font-label text-caption font-semibold uppercase text-text-secondary">{category.name}</p>
+            <h2 className="mt-1 font-display text-section text-text-primary">
               {item.name} {item.is_spicy && <span aria-label="spicy">🌶️</span>}
             </h2>
-            {item.tagline && <p className="font-label text-label-md text-amber-flame">{item.tagline}</p>}
+            {item.tagline && <p className="font-label text-caption text-text-secondary">{item.tagline}</p>}
             {time.timed && (
-              <div className={`mt-3 rounded-xl p-3 ${time.open ? "bg-mint-subtle" : "bg-amber-subtle"}`}>
-                <DealTimeLine status={time} className="text-label-md" />
+              <div className={`mt-4 rounded-xl p-4 ${time.open ? "bg-mint-subtle" : "bg-amber-subtle"}`}>
+                <DealTimeLine status={time} className="text-caption font-semibold" />
                 {timeClosed && (
-                  <p className="mt-1 font-body text-body-sm text-text-secondary">
+                  <p className="mt-1 font-body text-caption text-text-secondary">
                     You can add this deal to your cart during these hours ({time.window}).
                   </p>
                 )}
               </div>
             )}
-            {item.description && <p className="mt-2 font-body text-body-md text-text-secondary">{item.description}</p>}
+            {item.description && <p className="mt-2 font-body text-body text-text-secondary">{item.description}</p>}
             {item.serving_note && (
-              <p className="mt-2 font-label text-label-sm uppercase text-text-secondary">Served as {item.serving_note}</p>
+              <p className="mt-2 font-label text-caption font-semibold uppercase text-text-secondary">Served as {item.serving_note}</p>
             )}
           </div>
 
           {item.includes.length > 0 && (
             <section>
-              <h3 className="mb-2 font-label text-label-md uppercase text-text-secondary">What&apos;s included</h3>
-              <ul className="space-y-1.5 font-body text-body-md text-text-primary">
+              <h3 className="mb-2 font-label text-caption font-semibold uppercase text-text-secondary">What&apos;s included</h3>
+              <ul className="space-y-2 font-body text-body text-text-primary">
                 {item.includes.map((line) => (
                   <li key={line} className="flex gap-2">
-                    <Icon name="check_circle" size={18} fill className="mt-0.5 text-mint-glow" />
+                    <Icon name="check_circle" size={18} fill className="mt-1 text-mint-glow" />
                     {line}
                   </li>
                 ))}
@@ -140,7 +140,7 @@ function SheetBody({ item, category, onDone }: { item: MenuItem; category: Categ
 
           {item.variants.length > 1 && (
             <fieldset>
-              <legend className="mb-2 font-label text-label-md uppercase text-text-secondary">Choose {sizeWord.toLowerCase()}</legend>
+              <legend className="mb-2 font-label text-caption font-semibold uppercase text-text-secondary">Choose {sizeWord.toLowerCase()}</legend>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                 {item.variants.map((v) => {
                   const active = v.id === variant.id;
@@ -161,8 +161,8 @@ function SheetBody({ item, category, onDone }: { item: MenuItem; category: Categ
                         disabled={!v.is_available}
                         onChange={() => setVariantId(v.id)}
                       />
-                      <span className="font-label text-label-lg">{v.label}</span>
-                      <span className="font-display text-body-md font-semibold text-amber-flame">
+                      <span className="font-label text-body font-semibold">{v.label}</span>
+                      <span className="font-display text-body font-semibold text-amber-flame">
                         {v.is_available ? formatRs(unitPrice(v, orderType)) : "Sold out"}
                       </span>
                     </label>
@@ -170,14 +170,14 @@ function SheetBody({ item, category, onDone }: { item: MenuItem; category: Categ
                 })}
               </div>
               {variant.price_dine_in != null && (
-                <p className="mt-2 font-body text-body-sm text-mint-glow">
+                <p className="mt-2 font-body text-caption text-mint-glow">
                   Dine-in price {formatRs(variant.price_dine_in)}
                 </p>
               )}
             </fieldset>
           )}
           {item.variants.length === 1 && variant.price_dine_in != null && (
-            <p className="font-body text-body-sm text-mint-glow">
+            <p className="font-body text-caption text-mint-glow">
               Dine-in price {formatRs(variant.price_dine_in)}
             </p>
           )}
@@ -186,7 +186,7 @@ function SheetBody({ item, category, onDone }: { item: MenuItem; category: Categ
             const ids = g.add_ons.map((a) => a.id);
             return (
               <fieldset key={g.id}>
-                <legend className="mb-2 font-label text-label-md uppercase text-text-secondary">
+                <legend className="mb-2 font-label text-caption font-semibold uppercase text-text-secondary">
                   {g.name}
                   {g.min_select > 0 ? " (required)" : " (optional)"}
                 </legend>
@@ -198,11 +198,11 @@ function SheetBody({ item, category, onDone }: { item: MenuItem; category: Categ
                     return (
                       <label
                         key={a.id}
-                        className={`flex min-h-12 cursor-pointer items-center justify-between gap-3 rounded-xl bg-surface-card px-4 py-2 ring-1 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-40 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary-container ${
+                        className={`flex min-h-12 cursor-pointer items-center justify-between gap-4 rounded-xl bg-surface-card px-4 py-2 ring-1 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-40 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary-container ${
                           checked ? "ring-primary-container" : "ring-border-subtle"
                         }`}
                       >
-                        <span className="flex items-center gap-3">
+                        <span className="flex items-center gap-4">
                           <input
                             type="checkbox"
                             className="h-5 w-5 accent-[#ff544e]"
@@ -210,9 +210,9 @@ function SheetBody({ item, category, onDone }: { item: MenuItem; category: Categ
                             disabled={unavailable}
                             onChange={() => toggleAddOn(a.id, g.max_select, ids)}
                           />
-                          <span className="font-body text-body-md text-text-primary">{a.name}</span>
+                          <span className="font-body text-body text-text-primary">{a.name}</span>
                         </span>
-                        <span className="font-label text-label-md text-amber-flame">
+                        <span className="font-label text-caption font-semibold text-amber-flame">
                           {price == null ? "n/a" : `+${formatRs(price)}`}
                         </span>
                       </label>
@@ -224,20 +224,20 @@ function SheetBody({ item, category, onDone }: { item: MenuItem; category: Categ
           })}
 
           <label className="flex flex-col gap-2">
-            <span className="font-label text-label-md uppercase text-text-secondary">Special instructions</span>
+            <span className="font-label text-caption font-semibold uppercase text-text-secondary">Special instructions</span>
             <textarea
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               maxLength={200}
               rows={2}
               placeholder="e.g. less spicy, no onions"
-              className="rounded-xl bg-surface-card px-4 py-3 font-body text-body-md text-text-primary ring-1 ring-border-subtle placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-primary-container"
+              className="rounded-xl bg-surface-card px-4 py-4 font-body text-body text-text-primary ring-1 ring-border-subtle placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-primary-container"
             />
           </label>
         </div>
       </div>
 
-      <div className="flex items-center gap-3 border-t border-border-subtle bg-surface-sheet px-4 py-3 pb-safe md:px-6">
+      <div className="flex items-center gap-4 border-t border-border-subtle bg-surface-sheet px-4 py-4 pb-safe md:px-6">
         <div className="flex items-center rounded-full bg-surface-card ring-1 ring-border-subtle">
           <button
             type="button"
@@ -248,7 +248,7 @@ function SheetBody({ item, category, onDone }: { item: MenuItem; category: Categ
           >
             <Icon name="remove" />
           </button>
-          <span className="w-8 text-center font-display text-headline-sm text-text-primary" aria-live="polite">
+          <span className="w-8 text-center font-display text-body font-bold text-text-primary" aria-live="polite">
             {quantity}
           </span>
           <button
@@ -264,7 +264,7 @@ function SheetBody({ item, category, onDone }: { item: MenuItem; category: Categ
           type="button"
           onClick={onAdd}
           disabled={!priced.ok || soldOut || timeClosed}
-          className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full bg-primary-container px-4 font-label text-label-lg text-on-primary-container transition active:scale-[0.98] disabled:bg-surface-card disabled:text-text-muted"
+          className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full bg-primary-container px-4 font-label text-body font-semibold text-on-primary-container transition active:scale-[0.98] disabled:bg-surface-card disabled:text-text-muted"
         >
           {soldOut ? (
             "Sold out"

@@ -35,7 +35,7 @@ export function ThemeSegmented({ className = "" }: { className?: string }) {
   ];
   return (
     <div className={`flex items-center gap-3 ${className}`}>
-      <span id="appearance-label" className="font-label text-label-md uppercase text-text-secondary">
+      <span id="appearance-label" className="font-label text-caption font-semibold uppercase text-text-secondary">
         Appearance
       </span>
       <div role="radiogroup" aria-labelledby="appearance-label" className="flex rounded-full bg-surface-elevated p-1 ring-1 ring-border-subtle dark:ring-0">
@@ -48,7 +48,7 @@ export function ThemeSegmented({ className = "" }: { className?: string }) {
               role="radio"
               aria-checked={active}
               onClick={() => setTheme(o.value)}
-              className={`flex min-h-11 items-center gap-1.5 rounded-full px-4 font-label text-label-md transition-colors ${
+              className={`flex min-h-11 items-center gap-1 rounded-full px-4 font-label text-caption font-semibold transition-colors ${
                 active ? "bg-surface-card text-text-primary shadow-sm dark:bg-surface-container-high" : "text-text-secondary hover:text-text-primary"
               }`}
             >

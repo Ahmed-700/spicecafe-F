@@ -35,17 +35,17 @@ export default async function CategoryPage({ params }: PageProps<"/menu/[categor
   return (
     <>
       <LdScript data={categoryPageLd(c, "Spices Cafe")} />
-      <header className="mx-auto max-w-7xl px-4 pt-3 md:px-8 md:pt-6">
-        <Link href="/menu" className="inline-flex min-h-11 items-center gap-1 font-label text-label-lg text-text-secondary hover:text-text-primary">
+      <header className="mx-auto max-w-7xl px-4 pt-4 md:px-8 md:pt-6">
+        <Link href="/menu" className="inline-flex min-h-11 items-center gap-1 font-label text-body font-semibold text-text-secondary hover:text-text-primary">
           <Icon name="arrow_back" size={18} /> Full menu
         </Link>
-        <h1 className="font-display text-[clamp(1.5rem,5vw+0.5rem,2.5rem)] font-extrabold leading-tight tracking-tight text-text-primary">{c.name}</h1>
-        {c.subtitle && <p className="font-label text-label-md uppercase text-amber-flame">{c.subtitle}</p>}
-        {c.description && <p className="mt-1 max-w-3xl font-body text-body-md text-text-secondary">{c.description}</p>}
+        <h1 className="font-display text-display text-text-primary">{c.name}</h1>
+        {c.subtitle && <p className="font-label text-caption font-semibold text-text-secondary">{c.subtitle}</p>}
+        {c.description && <p className="mt-1 max-w-3xl font-body text-body text-text-secondary">{c.description}</p>}
       </header>
       <MenuBrowser onlyCategorySlug={c.slug} />
-      <nav aria-label="Other categories" className="mx-auto mt-10 max-w-7xl px-4 md:px-8">
-        <h2 className="mb-3 font-label text-label-md uppercase text-text-secondary">More from the menu</h2>
+      <nav aria-label="Other categories" className="mx-auto mt-12 max-w-7xl px-4 md:px-8">
+        <h2 className="mb-4 font-label text-caption font-semibold uppercase text-text-secondary">More from the menu</h2>
         <div className="flex flex-wrap gap-2">
           {menu.categories
             .filter((x) => x.slug !== c.slug)
@@ -53,7 +53,7 @@ export default async function CategoryPage({ params }: PageProps<"/menu/[categor
               <Link
                 key={x.id}
                 href={`/menu/${x.slug}`}
-                className="rounded-full bg-surface-elevated px-4 py-2 font-label text-label-md text-text-secondary hover:text-text-primary"
+                className="flex min-h-11 items-center rounded-full bg-surface-elevated px-4 font-label text-caption font-semibold text-text-secondary hover:text-text-primary"
               >
                 {x.name}
               </Link>

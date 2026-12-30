@@ -158,8 +158,8 @@ export function HeroShowcase({
       {count > 1 && (
         <>
           {/* dots + pause */}
-          <div className="absolute inset-x-0 top-3 flex justify-center">
-            <div className="flex items-center gap-0.5 rounded-full bg-surface-base/70 px-1.5 backdrop-blur-md">
+          <div className="absolute inset-x-0 top-2 flex md:top-4 justify-center">
+            <div className="flex items-center glass gap-1 rounded-full px-2">
               {slides.map((s, i) => (
                 <button
                   key={s.item.id}
@@ -189,7 +189,7 @@ export function HeroShowcase({
             type="button"
             onClick={() => go(-1)}
             aria-label="Previous"
-            className="absolute left-3 top-1/2 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-surface-base/80 text-text-primary opacity-0 backdrop-blur-md transition-opacity focus-visible:opacity-100 group-hover:opacity-100 md:flex"
+            className="absolute left-4 top-1/2 hidden h-11 w-11 -translate-y-1/2 items-center justify-center glass rounded-full text-text-primary opacity-0 transition-opacity focus-visible:opacity-100 group-hover:opacity-100 md:flex"
           >
             <Icon name="arrow_back" />
           </button>
@@ -197,7 +197,7 @@ export function HeroShowcase({
             type="button"
             onClick={() => go(1)}
             aria-label="Next"
-            className="absolute right-3 top-1/2 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-surface-base/80 text-text-primary opacity-0 backdrop-blur-md transition-opacity focus-visible:opacity-100 group-hover:opacity-100 md:flex"
+            className="absolute right-4 top-1/2 hidden h-11 w-11 -translate-y-1/2 items-center justify-center glass rounded-full text-text-primary opacity-0 transition-opacity focus-visible:opacity-100 group-hover:opacity-100 md:flex"
           >
             <Icon name="arrow_forward" />
           </button>
@@ -205,7 +205,7 @@ export function HeroShowcase({
       )}
 
       {/* caption card */}
-      <div className="absolute inset-x-3 bottom-3 overflow-hidden rounded-xl bg-surface-base/80 backdrop-blur-md" aria-live={paused ? "polite" : "off"}>
+      <div className="absolute inset-x-2 bottom-2 md:inset-x-4 md:bottom-4 glass overflow-hidden rounded-xl" aria-live={paused ? "polite" : "off"}>
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={`${slide.item.id}-${index}`}
@@ -226,15 +226,15 @@ function Caption({ slide, timeZone, onTry }: { slide: ShowcaseSlide; timeZone: s
   const time = useDealStatus(item, timeZone);
   const price = fromPrice(item, MENU_PRICE_TYPE);
   return (
-    <div className="flex items-center justify-between gap-3 p-3">
+    <div className="flex items-center justify-between gap-4 px-4 py-2 md:py-4">
       <div className="min-w-0">
-        <p className="truncate font-label text-label-sm uppercase text-mint-glow">{slide.label || autoLabel(item)}</p>
-        <p className="line-clamp-2 font-display text-headline-sm leading-tight text-text-primary">{item.name}</p>
+        <p className="truncate font-label text-caption font-semibold uppercase text-text-secondary">{slide.label || autoLabel(item)}</p>
+        <p className="line-clamp-2 font-display text-body font-bold leading-tight text-text-primary">{item.name}</p>
         {time.timed ? (
-          <DealTimeLine status={time} className="text-label-sm" />
+          <DealTimeLine status={time} className="text-caption font-semibold" />
         ) : (
           price > 0 && (
-            <p className="font-label text-label-md text-amber-flame">
+            <p className="font-label text-caption font-semibold tabular-nums text-text-primary">
               {item.variants.length > 1 ? "from " : ""}
               {formatRs(price)}
             </p>
@@ -245,12 +245,12 @@ function Caption({ slide, timeZone, onTry }: { slide: ShowcaseSlide; timeZone: s
         <button
           type="button"
           onClick={() => onTry(item.id)}
-          className="flex h-11 shrink-0 items-center rounded-full bg-primary-container px-4 font-label text-label-md text-on-primary-container transition hover:brightness-110 active:scale-[0.97]"
+          className="flex h-11 shrink-0 items-center rounded-full px-4 font-label text-caption font-semibold text-text-primary ring-1 ring-border-interactive transition hover:bg-surface-elevated active:scale-[0.97]"
         >
           Try it
         </button>
       ) : (
-        <span className="flex h-11 shrink-0 items-center rounded-full bg-primary-container px-4 font-label text-label-md text-on-primary-container">Try it</span>
+        <span className="flex h-11 shrink-0 items-center rounded-full px-4 font-label text-caption font-semibold text-text-primary ring-1 ring-border-interactive">Try it</span>
       )}
     </div>
   );

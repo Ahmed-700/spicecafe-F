@@ -77,7 +77,7 @@ export function SectionTabs({ sections, idPrefix, label }: { sections: SectionTa
 
   if (sections.length < 2) return null;
   return (
-    <div className="sticky top-14 z-30 -mx-4 mt-1 bg-surface/90 px-4 py-1.5 backdrop-blur-xl md:top-16 md:-mx-8 md:mt-3 md:px-8 md:py-2">
+    <div className="sticky top-14 z-30 -mx-4 glass mt-1 px-4 py-1 md:top-16 md:-mx-8 md:mt-2 md:px-8 md:py-2">
       <LayoutGroup id={idPrefix}>
         <div ref={tabsRef} role="tablist" aria-label={label} className="no-scrollbar relative flex gap-2 overflow-x-auto py-1">
           {sections.map((s) => {
@@ -90,8 +90,8 @@ export function SectionTabs({ sections, idPrefix, label }: { sections: SectionTa
                 aria-selected={on}
                 data-slug={s.slug}
                 onClick={() => jump(s.slug)}
-                className={`relative min-h-9 shrink-0 rounded-full px-4 font-label text-label-md transition-colors before:absolute before:-inset-y-1 before:inset-x-0 before:content-[''] ${
-                  on ? "text-on-primary-container" : "bg-surface-field text-text-secondary shadow-sm ring-1 ring-border-subtle hover:text-text-primary dark:shadow-none dark:ring-0"
+                className={`relative min-h-10 shrink-0 rounded-full px-4 font-label text-caption font-semibold transition-colors before:absolute before:-inset-y-0.5 before:inset-x-0 before:content-[''] ${
+                  on ? "text-on-primary-container" : "bg-surface-field text-text-secondary ring-1 ring-border-subtle hover:text-text-primary dark:ring-0"
                 }`}
               >
                 {on && (

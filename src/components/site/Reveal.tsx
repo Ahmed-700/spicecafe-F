@@ -35,9 +35,9 @@ export function HeroHeadline({ text, eyebrow, className = "" }: { text: string; 
   const words = text.split(" ");
   return (
     <h1 className={className} aria-label={eyebrow ? `${eyebrow.replace(" · ", ", ")}: ${text}` : text}>
-      {/* small red line ("SPICES CAFE · REHMAN GARH"), same style as the other section eyebrows */}
+      {/* small quiet line ("SPICES CAFE · REHMAN GARH"), same style as the other section eyebrows */}
       {eyebrow && (
-        <span className="mb-2 block font-label text-label-sm uppercase tracking-normal text-primary-container" aria-hidden>
+        <span className="mb-2 block font-label text-caption font-semibold uppercase tracking-wide text-text-secondary" aria-hidden>
           {eyebrow}
         </span>
       )}

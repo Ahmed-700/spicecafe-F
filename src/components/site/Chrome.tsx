@@ -41,7 +41,7 @@ export function OpenBadge() {
   const open = useStoreOpen(settings);
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-label text-label-sm max-[359px]:px-2 ${
+      className={`inline-flex items-center gap-2 rounded-full px-2 py-1 font-label text-caption font-semibold max-[359px]:px-2 ${
         open ? "bg-mint-subtle text-mint-glow ring-1 ring-emerald-200 dark:ring-0" : "bg-chili-subtle text-chili-neon ring-1 ring-red-200 dark:ring-0"
       }`}
     >
@@ -68,8 +68,8 @@ function DesktopLinks({ pathname }: { pathname: string | null }) {
             key={n.href}
             href={n.href}
             aria-current={active ? "page" : undefined}
-            className={`rounded-full px-4 py-2 font-label text-label-lg transition-colors ${
-              active ? "bg-chili-subtle text-primary-container" : "text-text-secondary hover:text-text-primary"
+            className={`flex min-h-11 items-center rounded-full px-4 font-label text-body font-semibold transition-colors ${
+              active ? "bg-chili-subtle text-primary" : "text-text-secondary hover:text-text-primary"
             }`}
           >
             {n.label}
@@ -83,7 +83,7 @@ function DesktopLinks({ pathname }: { pathname: string | null }) {
 export function Header() {
   const { settings } = useSite();
   return (
-    <header className="fixed inset-x-0 top-0 z-50 border-b border-border-subtle bg-surface/80 backdrop-blur-xl">
+    <header className="fixed inset-x-0 top-0 z-50 border-b border-border-subtle glass">
       <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-2 px-4 md:h-16 md:px-8">
         <Link href="/" aria-label={`${settings.cafe_name} home`} className="flex min-h-11 items-center">
           <Logo />
@@ -117,7 +117,7 @@ export function BottomNav() {
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-50 border-t border-border-subtle bg-surface-card/95 pb-safe shadow-[0_-4px_16px_rgba(15,23,42,0.06)] backdrop-blur-xl md:hidden dark:bg-surface/90 dark:shadow-none"
+      className="fixed inset-x-0 bottom-0 z-50 border-t border-border-subtle glass pb-safe md:hidden"
     >
       <Suspense fallback={<BottomLinks pathname={null} />}>
         <BottomLinksWithPath />
@@ -141,11 +141,11 @@ function BottomLinks({ pathname }: { pathname: string | null }) {
             href={n.href}
             aria-current={active ? "page" : undefined}
             className={`flex min-h-11 min-w-11 flex-col items-center justify-center gap-1 px-2 transition-colors ${
-              active ? "text-primary-container" : "text-text-secondary hover:text-on-surface"
+              active ? "text-primary" : "text-text-secondary hover:text-on-surface"
             }`}
           >
             <Icon name={n.icon} size={22} fill={active} />
-            <span className="font-label text-label-sm">{n.label}</span>
+            <span className="font-label text-caption font-semibold">{n.label}</span>
           </Link>
         );
       })}
@@ -160,31 +160,16 @@ export function Banners() {
   return (
     <div className="flex flex-col">
       {settings.announcement && (
-        <p className="bg-amber-subtle px-4 py-2 text-center font-label text-label-md text-amber-flame">
+        <p className="bg-amber-subtle px-4 py-2 text-center font-label text-caption font-semibold text-amber-flame">
           {settings.announcement}
         </p>
       )}
       {!open && (
-        <p role="status" className="flex items-center justify-center gap-2 bg-chili-subtle px-4 py-2 text-center font-label text-label-md text-chili-neon">
+        <p role="status" className="flex items-center justify-center gap-2 bg-chili-subtle px-4 py-2 text-center font-label text-caption font-semibold text-chili-neon">
           <Icon name="schedule" size={16} />
           {settings.closed_message || "We're closed right now. You can still send your order on WhatsApp and we'll reply when we open."}
         </p>
       )}
     </div>
-  );
-}
-
-export function FloatingWhatsApp() {
-  const { settings } = useSite();
-  return (
-    <a
-      href={whatsappHref(settings.whatsapp_number, `Assalam-o-Alaikum ${settings.cafe_name}! I would like to place an order.`)}
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label="Order on WhatsApp"
-      className="fixed bottom-6 right-6 z-40 hidden h-14 w-14 items-center justify-center rounded-full bg-whatsapp text-on-secondary-fixed shadow-[0_8px_30px_rgba(0,208,132,0.35)] transition hover:scale-105 md:flex"
-    >
-      <WhatsAppIcon size={26} />
-    </a>
   );
 }

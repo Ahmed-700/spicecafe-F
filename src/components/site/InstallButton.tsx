@@ -13,7 +13,7 @@ export function InstallButton() {
       type="button"
       onClick={startInstall}
       data-opens-prompt=""
-      className="flex min-h-11 items-center gap-2 rounded-full bg-surface-elevated px-5 font-label text-label-md text-text-primary ring-1 ring-border-subtle transition hover:bg-surface-container-high active:scale-[0.98] dark:ring-0"
+      className="flex min-h-11 items-center gap-2 rounded-full bg-surface-elevated px-6 font-label text-caption font-semibold text-text-primary ring-1 ring-border-subtle transition hover:bg-surface-container-high active:scale-[0.98] dark:ring-0"
     >
       <Icon name="download" size={18} /> Install app
     </button>
