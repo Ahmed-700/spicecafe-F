@@ -85,6 +85,14 @@ One-time setup:
 
 Without `CRON_SECRET` the route refuses every call (401), so nobody else can trigger it. It only reads, never changes anything.
 
+## Installable app (PWA)
+
+Customers can install the site from the browser (banner, or **Install app** in the footer). Needs HTTPS; `localhost` works for testing, but only with `npm run build && npm start` (the service worker is off in `npm run dev`).
+
+- `src/app/manifest.ts`: name, colours, icons. Icons are made from the logo with `npm run app-icons`.
+- `src/lib/service-worker.ts`: served at `/sw.js`. Saves only built files, icons and `public/offline.html`; never pages, prices, admin or Supabase data.
+- `src/components/site/AppPrompts.tsx`: install banner and the "New version ready" message (shown after a new deployment, not after menu edits).
+
 ## 8. Backups
 
 Supabase → Database → Backups (daily backups on paid plans). On the free plan, export regularly:

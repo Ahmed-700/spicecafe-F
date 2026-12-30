@@ -1,3 +1,4 @@
+import { AppPrompts } from "@/components/site/AppPrompts";
 import { CartDrawer, FloatingCartBar, Toast } from "@/components/site/Cart";
 import { ConfirmToast } from "@/components/site/ConfirmToast";
 import { Banners, BottomNav, FloatingWhatsApp, Header } from "@/components/site/Chrome";
@@ -31,6 +32,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <BottomNav />
       <FloatingCartBar />
       <FloatingWhatsApp />
+      <AppPrompts />
       <ItemSheet />
       <CartDrawer />
       <Toast />

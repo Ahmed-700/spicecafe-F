@@ -1,17 +1,23 @@
 import type { MetadataRoute } from "next";
+import { THEME_COLOR } from "@/lib/theme";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
+    id: "/",
     name: "Spices Cafe",
     short_name: "Spices Cafe",
     description: "Order from Spices Cafe: Dine-in, Take Away & Delivery.",
     start_url: "/",
+    scope: "/",
     display: "standalone",
-    background_color: "#111317",
-    theme_color: "#111317",
+    // the site opens in light mode by default
+    background_color: THEME_COLOR.light,
+    theme_color: THEME_COLOR.light,
     icons: [
-      // the cafe's logo (src/app/icon.png, apple-icon.png; made from assets/brand/7-spices-cafe-final-logo)
-      { src: "/icon.png", sizes: "512x512", type: "image/png", purpose: "any" },
+      // the cafe's logo on cream (made by scripts/gen-app-icons.mjs)
+      { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+      { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+      { src: "/icons/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
       { src: "/apple-icon.png", sizes: "180x180", type: "image/png" },
     ],
   };

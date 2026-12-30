@@ -78,12 +78,6 @@ export default async function HomePage() {
                 </p>
               )}
               <Reveal onLoad delay={0.35} className="flex flex-col gap-3 sm:flex-row">
-                <Link
-                  href="/menu"
-                  className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary-container px-6 font-label text-label-lg text-on-primary-container shadow-[0_8px_30px_rgba(255,69,69,0.3)] transition hover:brightness-110 active:scale-[0.98]"
-                >
-                  <Icon name="restaurant" size={20} /> Order Now
-                </Link>
                 <a
                   href={whatsappHref(settings.whatsapp_number, `Assalam-o-Alaikum ${settings.cafe_name}! I would like to place an order.`)}
                   target="_blank"
@@ -93,9 +87,13 @@ export default async function HomePage() {
                   <WhatsAppIcon size={20} /> Order via WhatsApp
                 </a>
               </Reveal>
-              <p className="font-label text-label-sm text-text-secondary">
-                Add to cart, then order on WhatsApp · {itemCount > 0 ? `${itemCount} dishes & deals` : "Full menu online"}
-              </p>
+              <Link
+                href="/menu"
+                className="inline-flex min-h-11 items-center gap-1 self-start font-label text-label-md text-primary hover:text-text-primary"
+              >
+                See full menu{itemCount > 0 && ` · ${itemCount} dishes & deals`}
+                <Icon name="chevron_right" size={18} />
+              </Link>
             </div>
 
             <HeroZoom className="relative aspect-[4/3] overflow-hidden rounded-xl ring-1 ring-border-subtle md:aspect-square">

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import { SITE_URL } from "@/lib/env";
 import { HOME_DESCRIPTION, HOME_TITLE, SHARED_OPEN_GRAPH } from "@/lib/seo";
+import { INSTALL_INIT_SCRIPT } from "@/lib/install";
 import { THEME_COLOR, THEME_INIT_SCRIPT } from "@/lib/theme";
 import "./globals.css";
 
@@ -21,6 +22,7 @@ export const metadata: Metadata = {
   },
   description: HOME_DESCRIPTION,
   applicationName: "Spices Cafe",
+  appleWebApp: { title: "Spices Cafe" },
   openGraph: SHARED_OPEN_GRAPH,
 };
 
@@ -39,6 +41,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="en" data-theme="light" className={jakarta.variable} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: INSTALL_INIT_SCRIPT }} />
       </head>
       <body className="min-h-dvh antialiased">{children}</body>
     </html>
