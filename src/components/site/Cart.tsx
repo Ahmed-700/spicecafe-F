@@ -2,29 +2,37 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 import { HoldButton } from "@/components/HoldButton";
 import { Icon } from "@/components/Icon";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { dealStatus } from "@/lib/deal-time";
 import { formatRs, whatsappHref } from "@/lib/format";
+import { detailErrors } from "@/lib/order-details";
 import { findItem, priceMenuCart } from "@/lib/pricing";
 import { buildOrderMessage } from "@/lib/whatsapp-order";
 import { useCart, useUi } from "@/store/cart";
+import { currentDetails, useOrderDetails } from "@/store/order-details";
 import { useNowMinute } from "./DealTime";
 import { FoodImage } from "./FoodImage";
+import { OrderDetails } from "./OrderDetails";
 import { Overlay } from "./Overlay";
 import { useCartHydrated, useSite, useStoreOpen } from "./SiteProvider";
 
 export function useCartTotals() {
   const { menu } = useSite();
   const lines = useCart((s) => s.lines);
-  const totals = priceMenuCart(menu, lines);
+  const orderType = useOrderDetails((s) => currentDetails(s).type);
+  const totals = priceMenuCart(menu, lines, orderType);
   const count = lines.reduce((n, l) => n + l.quantity, 0);
   return { lines, totals, count };
 }
 
-/** Cart lines + total + "Order Now on WhatsApp". Used in the drawer and on /cart. */
+const ORDER_BTN =
+  "flex min-h-14 items-center justify-center gap-2 rounded-full bg-whatsapp px-6 text-center font-label text-body font-semibold text-on-secondary-fixed shadow-soft transition active:scale-[0.98]";
+
+/** Cart lines + total + order details + "Order Now on WhatsApp". Used in the drawer and on /cart. */
 export function CartContents({ onNavigate }: { onNavigate?: () => void }) {
   const { menu, settings } = useSite();
   const hydrated = useCartHydrated();
@@ -34,6 +42,19 @@ export function CartContents({ onNavigate }: { onNavigate?: () => void }) {
   const remove = useCart((s) => s.remove);
   const clear = useCart((s) => s.clear);
   const [sent, setSent] = useState(false);
+  const boxRef = useRef<HTMLDivElement>(null);
+  const details = useOrderDetails(currentDetails);
+  const hasSaved = useOrderDetails((s) => s.saved != null);
+  const saveDetails = useOrderDetails((s) => s.save);
+  const [editing, setEditing] = useState(false);
+  const [checked, setChecked] = useState(false); // tapped the button: from now on, mark what is missing
+  const missing = detailErrors(details);
+  const showMissing = () => {
+    setEditing(true);
+    setChecked(true);
+    // after the fields are on screen (and the name isn't there until a type is chosen)
+    requestAnimationFrame(() => boxRef.current?.querySelector<HTMLElement>(`[data-field="${missing[0].field}"]`)?.focus());
+  };
   const { askConfirm, showToast } = useUi.getState();
   const minute = useNowMinute(lines.length > 0);
   // deal hours per line: a timed deal outside its hours blocks the order until removed
@@ -104,7 +125,12 @@ export function CartContents({ onNavigate }: { onNavigate?: () => void }) {
       notes: l.notes,
       lineTotal: p.lineTotal,
     }));
-  const message = buildOrderMessage(settings.cafe_name, orderable, totals.subtotal);
+  const message = buildOrderMessage(settings.cafe_name, orderable, totals.subtotal, details);
+  const orderLabel = (
+    <>
+      <WhatsAppIcon size={22} /> Order Now on WhatsApp · {formatRs(totals.subtotal)}
+    </>
+  );
   const whatsappPhone = settings.phones.find((ph) => ph.replace(/\D/g, "").slice(-9) === (settings.whatsapp_number ?? "").slice(-9)) ?? settings.phones[0];
 
   return (
@@ -188,6 +214,16 @@ export function CartContents({ onNavigate }: { onNavigate?: () => void }) {
         <span className="font-display text-section tabular-nums text-text-primary">{formatRs(totals.subtotal)}</span>
       </div>
 
+      {orderable.length > 0 && (
+        <div ref={boxRef}>
+          <OrderDetails
+            open={editing || !hasSaved || missing.length > 0}
+            onOpen={setEditing}
+            errors={checked ? Object.fromEntries(missing.map((m) => [m.field, m.text])) : {}}
+          />
+        </div>
+      )}
+
       {!open && (
         <p className="flex items-start gap-2 rounded-xl bg-amber-subtle p-4 font-body text-caption text-amber-flame">
           <Icon name="schedule" size={18} />
@@ -204,15 +240,27 @@ export function CartContents({ onNavigate }: { onNavigate?: () => void }) {
           </span>
         </p>
       ) : orderable.length > 0 ? (
-        <a
-          href={whatsappHref(settings.whatsapp_number, message)}
-          target="_blank"
-          rel="noopener noreferrer"
-          onClick={() => setSent(true)}
-          className="flex min-h-14 items-center justify-center gap-2 rounded-full bg-whatsapp px-6 text-center font-label text-body font-semibold text-on-secondary-fixed shadow-soft transition active:scale-[0.98]"
-        >
-          <WhatsAppIcon size={22} /> Order Now on WhatsApp · {formatRs(totals.subtotal)}
-        </a>
+        missing.length > 0 ? (
+          // same look, but it leads to the first empty field instead of WhatsApp
+          <button type="button" onClick={showMissing} className={ORDER_BTN}>
+            {orderLabel}
+          </button>
+        ) : (
+          <a
+            href={whatsappHref(settings.whatsapp_number, message)}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => {
+              saveDetails();
+              setEditing(false);
+              setChecked(false);
+              setSent(true);
+            }}
+            className={ORDER_BTN}
+          >
+            {orderLabel}
+          </a>
+        )
       ) : (
         <p className="rounded-xl bg-chili-subtle p-4 text-center font-body text-caption text-chili-neon">
           The items in your cart are not available right now.
@@ -298,13 +346,13 @@ export function CartButton({ className = "" }: { className?: string }) {
   );
 }
 
-/** Mobile: sticky "View cart" bar above the bottom nav. */
+/** Mobile: sticky "View cart" bar above the bottom nav. Not on the cart page, where it would cover the order form. */
 export function FloatingCartBar() {
   const hydrated = useCartHydrated();
   const { totals, count } = useCartTotals();
   const bump = useUi((s) => s.bump);
   const setCartOpen = useUi((s) => s.setCartOpen);
-  const show = hydrated && count > 0;
+  const show = usePathname() !== "/cart" && hydrated && count > 0;
   return (
     <AnimatePresence>
       {show && (

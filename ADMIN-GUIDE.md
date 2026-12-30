@@ -4,7 +4,11 @@ Open the admin panel at **your-website/admin** and log in with your email and pa
 
 ## How customers order
 
-Customers add items to their cart on the website, then tap **"Order Now on WhatsApp"**. Their order arrives on the cafe's WhatsApp (0349-1919877), already typed out with the items, sizes, extras and total. Reply to them on WhatsApp as usual.
+Customers add items to their cart on the website, then tap **"Order Now on WhatsApp"**. Their order arrives on the cafe's WhatsApp (0349-1919877), already typed out with the items, sizes, extras and total, plus Delivery, Take Away or Dine-in, their name, and their address for delivery. Reply to them on WhatsApp as usual.
+
+The name and address are saved only on the customer's own phone, so next time they are already filled in. They are not stored in the admin panel.
+
+If a dish has a dine-in price, the cart total uses it when the customer chooses Dine-in.
 
 ---
 

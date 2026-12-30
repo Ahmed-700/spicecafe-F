@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { canTransition, normalizePhone, nextStatus, formatRs } from "./format";
 import { isWithinHours } from "./hours";
-import { addOnPrice, priceCart, unitPrice } from "./pricing";
+import { cleanDetails, detailErrors, EMPTY_DETAILS } from "./order-details";
+import { addOnPrice, priceCart, priceMenuCart, unitPrice } from "./pricing";
 import { buildOrderMessage } from "./whatsapp-order";
-import type { AddOnGroup, Category, Menu, MenuItem } from "./types";
+import type { AddOnGroup, Category, Menu, MenuItem, OrderType } from "./types";
 
 const v = (id: string, label: string, price: number, price_dine_in: number | null = null) => ({
   id,
@@ -215,6 +216,46 @@ describe("WhatsApp order message", () => {
       800,
     );
     expect(msg).toContain("• 1 × Lunch Deal – Rs 800\n   Deal hours: 12 PM – 4 PM\n   Note: no onions");
+  });
+});
+
+describe("order details in the WhatsApp message", () => {
+  const line = [{ name: "Zinger Burger", variantLabel: "Regular", quantity: 1, addOnNames: [], notes: "", lineTotal: 300 }];
+  const d = { ...EMPTY_DETAILS, name: " Ali ", address: "House 12\n Street 3 ", landmark: "near the mosque", table: "4" };
+  const end = (type: OrderType, patch = {}) => buildOrderMessage("Spices Cafe", line, 300, { ...d, type, ...patch }).split("Total: Rs 300")[1];
+
+  it("adds only the lines that belong to the order type", () => {
+    expect(end("DELIVERY")).toBe("\n\n*Order type:* Delivery\n*Name:* Ali\n*Address:* House 12, Street 3\n*Landmark:* near the mosque");
+    expect(end("TAKEAWAY")).toBe("\n\n*Order type:* Take Away\n*Name:* Ali");
+    expect(end("DINE_IN")).toBe("\n\n*Order type:* Dine-in\n*Name:* Ali\n*Table:* 4");
+  });
+
+  it("leaves out empty optional lines", () => {
+    expect(end("DELIVERY", { landmark: " " })).not.toContain("Landmark");
+    expect(end("DINE_IN", { table: "" })).not.toContain("Table");
+  });
+
+  it("says what is missing, in screen order", () => {
+    const fields = (x: object) => detailErrors({ ...EMPTY_DETAILS, ...x }).map((e) => e.field);
+    expect(fields({})).toEqual(["type", "name"]);
+    expect(fields({ type: "DELIVERY", name: "  " })).toEqual(["name", "address"]);
+    expect(fields({ type: "TAKEAWAY", name: "Ali" })).toEqual([]);
+    expect(fields({ type: "DINE_IN", name: "Ali" })).toEqual([]);
+  });
+
+  it("ignores damaged saved details and limits their length", () => {
+    expect(cleanDetails("oops")).toEqual(EMPTY_DETAILS);
+    expect(cleanDetails({ type: "DRONE", name: 5, address: "x".repeat(500) })).toEqual({ ...EMPTY_DETAILS, address: "x".repeat(200) });
+  });
+});
+
+describe("cart prices by order type", () => {
+  it("uses the dine-in price only for dine-in", () => {
+    const menu: Menu = { categories: [cat("c", [item("i", "c", "Student Burger", [v("a", "Regular", 200, 250), v("b", "Large", 300)])])], addOnGroups: [] };
+    const lines = ["a", "b"].map((variantId) => ({ itemId: "i", variantId, addOnIds: [], quantity: 1 }));
+    expect(priceMenuCart(menu, lines).subtotal).toBe(500);
+    expect(priceMenuCart(menu, lines, "DELIVERY").subtotal).toBe(500);
+    expect(priceMenuCart(menu, lines, "DINE_IN").subtotal).toBe(550);
   });
 });
 

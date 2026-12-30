@@ -1,4 +1,5 @@
-import { formatRs } from "./format";
+import { formatRs, ORDER_TYPE_LABEL } from "./format";
+import { detailLines, type OrderDetails } from "./order-details";
 
 export type OrderMessageLine = {
   name: string;
@@ -24,8 +25,14 @@ const HIDDEN_LABELS = new Set(["regular", "deal"]);
  *      Note: less spicy
  *
  *   Total: Rs 2,860
+ *
+ *   *Order type:* Delivery
+ *   *Name:* Ali
+ *   *Address:* House 12, Street 3
+ *
+ * (*text* is bold in WhatsApp.)
  */
-export function buildOrderMessage(cafeName: string, lines: OrderMessageLine[], total: number) {
+export function buildOrderMessage(cafeName: string, lines: OrderMessageLine[], total: number, details?: OrderDetails) {
   const items = lines.map((l) => {
     const size = HIDDEN_LABELS.has(l.variantLabel.trim().toLowerCase()) ? "" : ` (${l.variantLabel})`;
     const extras = l.addOnNames.length ? ` + ${l.addOnNames.join(", ")}` : "";
@@ -33,5 +40,8 @@ export function buildOrderMessage(cafeName: string, lines: OrderMessageLine[], t
     const hours = l.hours ? `\n   Deal hours: ${l.hours}` : "";
     return `• ${l.quantity} × ${l.name}${size}${extras} – ${formatRs(l.lineTotal)}${hours}${note}`;
   });
-  return [`Assalam-o-Alaikum ${cafeName}! I want to order:`, "", ...items, "", `Total: ${formatRs(total)}`].join("\n");
+  const about = details?.type
+    ? ["", `*Order type:* ${ORDER_TYPE_LABEL[details.type]}`, ...detailLines(details).map(([label, value]) => `*${label}:* ${value}`)]
+    : [];
+  return [`Assalam-o-Alaikum ${cafeName}! I want to order:`, "", ...items, "", `Total: ${formatRs(total)}`, ...about].join("\n");
 }

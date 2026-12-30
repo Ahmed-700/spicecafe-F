@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { AppPrompts } from "@/components/site/AppPrompts";
 import { CartDrawer, FloatingCartBar, Toast } from "@/components/site/Cart";
 import { ConfirmToast } from "@/components/site/ConfirmToast";
@@ -31,7 +32,9 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         <Footer settings={settings} categories={menu.categories} />
       </div>
       <BottomNav />
-      <FloatingCartBar />
+      <Suspense fallback={null}>
+        <FloatingCartBar />
+      </Suspense>
       <AppPrompts />
       <ItemSheet />
       <CartDrawer />

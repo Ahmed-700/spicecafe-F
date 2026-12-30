@@ -31,6 +31,22 @@ export function lineKey(itemId: string, variantId: string, addOnIds: string[], n
   return [itemId, variantId, [...addOnIds].sort().join("+"), notes.trim().toLowerCase()].join("|");
 }
 
+/** localStorage that never throws: when it's blocked or full, things just aren't remembered next time. */
+export function safeStorage<T>() {
+  const attempt = <R>(run: () => R) => {
+    try {
+      return run();
+    } catch {
+      return null;
+    }
+  };
+  return createJSONStorage<T>(() => ({
+    getItem: (k) => attempt(() => localStorage.getItem(k)),
+    setItem: (k, v) => void attempt(() => localStorage.setItem(k, v)),
+    removeItem: (k) => void attempt(() => localStorage.removeItem(k)),
+  }));
+}
+
 export const useCart = create<CartState>()(
   persist(
     (set) => ({
@@ -63,19 +79,7 @@ export const useCart = create<CartState>()(
       version: 2,
       // v1 also stored an order type (delivery / take away / dine-in); keep only the items.
       migrate: (persisted) => ({ lines: (persisted as { lines?: CartLine[] } | null)?.lines ?? [] }) as CartState,
-      storage: createJSONStorage(() => {
-        try {
-          return localStorage;
-        } catch {
-          // private mode / blocked storage: keep the cart in memory only
-          const mem = new Map<string, string>();
-          return {
-            getItem: (k: string) => mem.get(k) ?? null,
-            setItem: (k: string, v: string) => void mem.set(k, v),
-            removeItem: (k: string) => void mem.delete(k),
-          };
-        }
-      }),
+      storage: safeStorage<CartState>(),
     },
   ),
 );

@@ -7,15 +7,15 @@ import type { AddOn, AddOnGroup, Menu, MenuItem, OrderType, Settings, Variant } 
 
 /**
  * The website is an online menu that sends orders by WhatsApp, so there is no
- * order type or delivery fee: items are priced at their normal (take away /
- * delivery) price. Dine-in prices are only shown as a note on the item.
+ * delivery fee, and the menu shows the normal (take away / delivery) prices with
+ * the dine-in price as a note. The cart uses dine-in prices once Dine-in is chosen.
  */
 export const MENU_PRICE_TYPE: OrderType = "TAKEAWAY";
 const NO_FEES = { delivery_fee: 0, free_delivery_above: null, minimum_order: 0 };
 
-/** Prices a cart the way the website shows it (normal prices, no fees). */
-export function priceMenuCart(menu: Menu, lines: CartLineInput[]) {
-  return priceCart(menu, lines, MENU_PRICE_TYPE, NO_FEES);
+/** Prices the website's cart: no fees, normal prices until an order type is chosen. */
+export function priceMenuCart(menu: Menu, lines: CartLineInput[], orderType: OrderType | null = null) {
+  return priceCart(menu, lines, orderType ?? MENU_PRICE_TYPE, NO_FEES);
 }
 
 export type CartLineInput = {

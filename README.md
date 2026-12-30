@@ -2,7 +2,7 @@
 
 Next.js 16 (App Router, TypeScript) · Tailwind CSS 4 · Supabase (Postgres, Auth, Storage) · Motion
 
-- **Customer site:** home, full menu with search and filters, deals, item options (sizes, extras), and a cart. The cart's **"Order Now on WhatsApp"** button opens the cafe's WhatsApp with the order already typed out (items, extras, notes, prices and total). The customer just presses Send.
+- **Customer site:** home, full menu with search and filters, deals, item options (sizes, extras), and a cart. The cart's **"Order Now on WhatsApp"** button opens the cafe's WhatsApp with the order already typed out (items, extras, notes, prices, total, order type, name and delivery address). The customer just presses Send.
 - **Admin panel** (`/admin`): menu items and prices, photos, sold-out switches, deals (with a **deal builder**: pick menu items, add drinks, set your own price), add-ons, categories, and cafe settings (contact details, opening hours, open/closed, logo and home photo).
 
 There is no online checkout, payment or order tracking: orders arrive on WhatsApp.
