@@ -53,11 +53,11 @@ export function HeroHeadline({ text, eyebrow, className = "" }: { text: string; 
   );
 }
 
-/** Hero image slow scale-in. */
-export function HeroZoom({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+/** Hero image slow scale-in. The box is 4:3; with `strip`, on phones and tablets it's as tall as its content. */
+export function HeroZoom({ children, className = "", strip = false }: { children: React.ReactNode; className?: string; strip?: boolean }) {
   return (
-    <div className={className}>
-      <div className="hero-zoom absolute inset-0">{children}</div>
+    <div className={`${strip ? "lg:aspect-[4/3]" : "aspect-[4/3]"} ${className}`}>
+      <div className={`hero-zoom ${strip ? "lg:absolute lg:inset-0" : "absolute inset-0"}`}>{children}</div>
     </div>
   );
 }

@@ -162,7 +162,7 @@ export function Banners() {
   const { settings } = useSite();
   const open = useStoreOpen(settings);
   return (
-    <div className="flex flex-col">
+    <div className="flex flex-col bg-surface">
       {settings.announcement && (
         <p className="bg-amber-subtle px-4 py-2 text-center font-label text-caption font-semibold text-amber-flame">
           {settings.announcement}

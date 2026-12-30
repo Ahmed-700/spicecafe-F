@@ -12,6 +12,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   const [menu, settings] = await Promise.all([getMenu(), getSettings()]);
   return (
     <SiteProvider menu={menu} settings={settings}>
+      <div aria-hidden className="backdrop" />
       <a
         href="#main"
         className="sr-only z-[80] rounded-full bg-primary-container px-4 py-2 text-on-primary-container focus:not-sr-only focus:fixed focus:left-4 focus:top-4"

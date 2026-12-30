@@ -53,7 +53,7 @@ export default async function HomePage() {
 
       {/* ------------------------------ Hero ------------------------------ */}
       <section className="mx-auto max-w-7xl px-4 pt-4 md:px-8 md:pt-8">
-        <div className="relative overflow-hidden rounded-2xl bg-surface-card shadow-soft ring-1 ring-border-subtle">
+        <div className="relative overflow-hidden rounded-2xl glass-card shadow-soft ring-1 ring-border-subtle">
           <div className="pointer-events-none ambient absolute inset-0" />
           <SpiceDecor />
           <div className="relative grid items-center gap-6 p-6 md:grid-cols-2 md:gap-12 md:p-12">
@@ -93,7 +93,7 @@ export default async function HomePage() {
               )}
             </div>
 
-            <HeroZoom className="relative aspect-[4/3] overflow-hidden rounded-xl ring-1 ring-border-subtle">
+            <HeroZoom strip={slides.length > 0} className="relative overflow-hidden rounded-xl ring-1 ring-border-subtle">
               {slides.length > 0 ? (
                 <SiteShowcase slides={slides} />
               ) : (
@@ -240,7 +240,7 @@ export default async function HomePage() {
               { icon: "call", title: "Call us anytime", text: "Prefer to talk? Call us and we'll take your order on the phone." },
             ] as { icon: IconName; title: string; text: string }[]
           ).map((f) => (
-            <StaggerItem key={f.title} className="rounded-xl bg-surface-card p-6 ring-1 ring-border-subtle">
+            <StaggerItem key={f.title} className="rounded-xl glass-card p-6 ring-1 ring-border-subtle">
               <Icon name={f.icon} size={24} className="text-text-secondary" />
               <p className="mt-4 font-display text-body font-bold text-text-primary">{f.title}</p>
               <p className="mt-1 font-body text-caption text-text-secondary">{f.text}</p>
@@ -253,7 +253,7 @@ export default async function HomePage() {
       <section aria-labelledby="visit" className="mx-auto mt-16 max-w-7xl md:mt-24 px-4 md:px-8">
         <SectionHeading id="visit" eyebrow="Find us" title="Visit Spices Cafe" href="/contact" linkLabel="Contact" arrows={false} />
         <Reveal className="grid gap-4 md:grid-cols-2">
-          <div className="flex flex-col gap-4 rounded-xl bg-surface-card p-6 ring-1 ring-border-subtle">
+          <div className="flex flex-col gap-4 rounded-xl glass-card p-6 ring-1 ring-border-subtle">
             {settings.address && (
               <p className="flex gap-2 font-body text-body text-text-primary">
                 <Icon name="location_on" className="mt-1 text-primary-container" /> {settings.address}
@@ -272,7 +272,7 @@ export default async function HomePage() {
             </div>
             <HoursTable settings={settings} />
           </div>
-          <div className="relative min-h-64 overflow-hidden rounded-xl bg-surface-card ring-1 ring-border-subtle">
+          <div className="relative min-h-64 overflow-hidden rounded-xl glass-card ring-1 ring-border-subtle">
             {settings.map_embed_url ? (
               <iframe
                 src={settings.map_embed_url}

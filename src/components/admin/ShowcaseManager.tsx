@@ -233,7 +233,7 @@ export function ShowcaseManager({
       <div className="flex flex-col gap-4 xl:sticky xl:top-4 xl:self-start">
         <Card>
           <h2 className="mb-3 font-display text-headline-sm text-text-primary">Preview</h2>
-          <div className="relative aspect-[4/3] overflow-hidden rounded-xl ring-1 ring-border-subtle">
+          <div className={`relative overflow-hidden rounded-xl ring-1 ring-border-subtle ${preview.length > 0 ? "lg:aspect-[4/3]" : "aspect-[4/3]"}`}>
             {preview.length > 0 ? (
               <HeroShowcase key={`${effect}-${seconds}`} slides={preview} effect={effect} seconds={seconds} timeZone={timeZone} />
             ) : (

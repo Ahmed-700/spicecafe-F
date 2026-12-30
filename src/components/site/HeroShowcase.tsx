@@ -43,6 +43,8 @@ const VARIANTS: Record<ShowcaseEffect, Variants> = {
 };
 
 /**
+ * Phones and tablets: the photo is clear and the name, price and dots sit in a strip under it.
+ * From lg up they float over the photo, which then fills the parent (4:3 there).
  * Rotating hero card: the dishes and deals the owner picked in the admin panel
  * (Home Showcase). Autoplays, swipes on phones, arrows on desktop, dots to jump.
  * Pauses on hover, touch, keyboard focus, the pause button, or a hidden tab.
@@ -106,7 +108,7 @@ export function HeroShowcase({
       role="region"
       aria-roledescription="carousel"
       aria-label="Featured dishes and deals"
-      className="group absolute inset-0 touch-pan-y"
+      className="group touch-pan-y lg:absolute lg:inset-0"
       onPointerEnter={(e) => e.pointerType === "mouse" && setHovered(true)}
       onPointerLeave={(e) => e.pointerType === "mouse" && setHovered(false)}
       onFocus={() => setFocused(true)}
@@ -126,41 +128,57 @@ export function HeroShowcase({
       }}
     >
       {/* photos */}
-      <AnimatePresence initial={false} custom={state.dir}>
-        <motion.div
-          key={`${slide.item.id}-${index}`}
-          custom={state.dir}
-          variants={variants}
-          initial="enter"
-          animate="center"
-          exit="exit"
-          className="absolute inset-0"
-          role="group"
-          aria-roledescription="slide"
-          aria-label={`${index + 1} of ${count}: ${slide.item.name}`}
-        >
-          <FoodImage
-            src={slide.item.image_url}
-            alt={slide.item.name}
-            categorySlug={slide.categorySlug}
-            sizes="(min-width: 768px) 560px, 100vw"
-            priority={index === 0}
-            iconSize={120}
-            reveal={false}
-          />
-        </motion.div>
-      </AnimatePresence>
-      {preloadNext && count > 1 && next.item.image_url && (
-        <div aria-hidden className="pointer-events-none absolute inset-0 opacity-0">
-          <FoodImage src={next.item.image_url} alt="" sizes="(min-width: 768px) 560px, 100vw" reveal={false} />
-        </div>
-      )}
+      <div className="relative aspect-[4/3] overflow-hidden lg:absolute lg:inset-0 lg:aspect-auto">
+        <AnimatePresence initial={false} custom={state.dir}>
+          <motion.div
+            key={`${slide.item.id}-${index}`}
+            custom={state.dir}
+            variants={variants}
+            initial="enter"
+            animate="center"
+            exit="exit"
+            className="absolute inset-0"
+            role="group"
+            aria-roledescription="slide"
+            aria-label={`${index + 1} of ${count}: ${slide.item.name}`}
+          >
+            <FoodImage
+              src={slide.item.image_url}
+              alt={slide.item.name}
+              categorySlug={slide.categorySlug}
+              sizes="(min-width: 768px) 560px, 100vw"
+              priority={index === 0}
+              iconSize={120}
+              reveal={false}
+            />
+          </motion.div>
+        </AnimatePresence>
+        {preloadNext && count > 1 && next.item.image_url && (
+          <div aria-hidden className="pointer-events-none absolute inset-0 opacity-0">
+            <FoodImage src={next.item.image_url} alt="" sizes="(min-width: 768px) 560px, 100vw" reveal={false} />
+          </div>
+        )}
+      </div>
+
+      {/* caption: one fixed height on phones and tablets, so the page never jumps between slides */}
+      <div className="overflow-hidden lg:absolute lg:inset-x-4 lg:bottom-4 lg:glass lg:rounded-xl" aria-live={paused ? "polite" : "off"}>
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={`${slide.item.id}-${index}`}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0, transition: { duration: 0.35, delay: 0.15 } }}
+            exit={{ opacity: 0, y: -6, transition: { duration: 0.2 } }}
+          >
+            <Caption slide={slide} timeZone={timeZone} onTry={onTry} />
+          </motion.div>
+        </AnimatePresence>
+      </div>
 
       {count > 1 && (
         <>
           {/* dots + pause */}
-          <div className="absolute inset-x-0 top-2 flex md:top-4 justify-center">
-            <div className="flex items-center glass gap-1 rounded-full px-2">
+          <div className="flex justify-center pb-2 lg:absolute lg:inset-x-0 lg:top-4 lg:pb-0">
+            <div className="flex items-center gap-1 rounded-full lg:glass lg:px-2">
               {slides.map((s, i) => (
                 <button
                   key={s.item.id}
@@ -169,7 +187,7 @@ export function HeroShowcase({
                   aria-label={`Show ${i + 1}: ${s.item.name}`}
                   aria-current={i === index ? "true" : undefined}
                   // 28px tall + 8px invisible tap area above and below = 44px; full 44px wide when there's room
-                  className={`relative flex h-7 items-center justify-center before:absolute before:inset-x-0 before:-inset-y-2 before:content-[''] ${count <= 4 ? "w-11" : "w-8"}`}
+                  className={`relative flex h-7 items-center justify-center before:absolute before:inset-x-0 before:-inset-y-2 before:content-[''] ${count <= 4 ? "w-11" : count <= 6 ? "w-8" : "w-7 lg:w-8"}`}
                 >
                   <span className={`block h-2 rounded-full transition-all duration-300 ${i === index ? "w-5 bg-primary-container" : "w-2 bg-text-secondary/50"}`} />
                 </button>
@@ -190,7 +208,7 @@ export function HeroShowcase({
             type="button"
             onClick={() => go(-1)}
             aria-label="Previous"
-            className="absolute left-4 top-1/2 hidden h-11 w-11 -translate-y-1/2 items-center justify-center glass rounded-full text-text-primary opacity-0 transition-opacity focus-visible:opacity-100 group-hover:opacity-100 md:flex"
+            className="absolute left-4 top-1/2 hidden h-11 w-11 -translate-y-1/2 items-center justify-center glass rounded-full text-text-primary opacity-0 transition-opacity focus-visible:opacity-100 group-hover:opacity-100 lg:flex"
           >
             <Icon name="arrow_back" />
           </button>
@@ -198,26 +216,12 @@ export function HeroShowcase({
             type="button"
             onClick={() => go(1)}
             aria-label="Next"
-            className="absolute right-4 top-1/2 hidden h-11 w-11 -translate-y-1/2 items-center justify-center glass rounded-full text-text-primary opacity-0 transition-opacity focus-visible:opacity-100 group-hover:opacity-100 md:flex"
+            className="absolute right-4 top-1/2 hidden h-11 w-11 -translate-y-1/2 items-center justify-center glass rounded-full text-text-primary opacity-0 transition-opacity focus-visible:opacity-100 group-hover:opacity-100 lg:flex"
           >
             <Icon name="arrow_forward" />
           </button>
         </>
       )}
-
-      {/* caption card */}
-      <div className="absolute inset-x-2 bottom-2 md:inset-x-4 md:bottom-4 glass overflow-hidden rounded-xl" aria-live={paused ? "polite" : "off"}>
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.div
-            key={`${slide.item.id}-${index}`}
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0, transition: { duration: 0.35, delay: 0.15 } }}
-            exit={{ opacity: 0, y: -6, transition: { duration: 0.2 } }}
-          >
-            <Caption slide={slide} timeZone={timeZone} onTry={onTry} />
-          </motion.div>
-        </AnimatePresence>
-      </div>
     </div>
   );
 }
@@ -227,12 +231,18 @@ function Caption({ slide, timeZone, onTry }: { slide: ShowcaseSlide; timeZone: s
   const time = useDealStatus(item, timeZone);
   const price = fromPrice(item, MENU_PRICE_TYPE);
   return (
-    <div className="flex items-center justify-between gap-4 px-4 py-2 md:py-4">
+    <div className="flex items-center justify-between gap-4 px-4 py-2 max-lg:h-24 lg:py-4">
       <div className="min-w-0">
         <p className="truncate font-label text-caption font-semibold uppercase text-text-secondary">{slide.label || autoLabel(item)}</p>
         <p className="line-clamp-2 font-display text-body font-bold leading-tight text-text-primary">{item.name}</p>
         {time.timed ? (
-          <DealTimeLine status={time} className="text-caption font-semibold" />
+          <>
+            <DealTimeLine status={time} className="text-caption font-semibold max-lg:hidden" />
+            <p className={`truncate font-label text-caption font-semibold lg:hidden ${time.open ? "text-mint-glow" : "text-text-secondary"}`}>
+              {price > 0 && <span className="tabular-nums text-text-primary">{formatRs(price)} · </span>}
+              {time.badge}
+            </p>
+          </>
         ) : (
           price > 0 && (
             <p className="font-label text-caption font-semibold tabular-nums text-text-primary">

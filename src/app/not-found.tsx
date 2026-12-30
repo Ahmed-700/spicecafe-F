@@ -4,6 +4,7 @@ import { BRAND_LOGO, LogoMark } from "@/components/site/LogoMark";
 export default function NotFound() {
   return (
     <main className="flex min-h-dvh flex-col items-center justify-center gap-6 px-6 text-center">
+      <div aria-hidden className="backdrop" />
       <Link href="/" aria-label="Spices Cafe home">
         <LogoMark {...BRAND_LOGO} alt="Spices Cafe" height={96} priority />
       </Link>

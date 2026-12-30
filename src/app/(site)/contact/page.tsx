@@ -23,7 +23,7 @@ export default async function ContactPage() {
       <p className="mt-1 font-body text-body text-text-secondary">{s.tagline} · Dine-in, Take Away & Delivery</p>
 
       <div className="mt-6 grid gap-4 md:grid-cols-2">
-        <section className="flex flex-col gap-4 rounded-2xl bg-surface-card p-6 ring-1 ring-border-subtle">
+        <section className="flex flex-col gap-4 rounded-2xl glass-card p-6 ring-1 ring-border-subtle">
           <h2 className="font-display text-section text-text-primary">Call or message us</h2>
           <div className="flex flex-col gap-2">
             {s.phones.map((p) => (
@@ -52,7 +52,7 @@ export default async function ContactPage() {
           <SocialLinks links={s.social_links} />
         </section>
 
-        <section className="flex flex-col gap-4 rounded-2xl bg-surface-card p-6 ring-1 ring-border-subtle">
+        <section className="flex flex-col gap-4 rounded-2xl glass-card p-6 ring-1 ring-border-subtle">
           <h2 className="font-display text-section text-text-primary">Opening hours</h2>
           <HoursTable settings={s} />
           {s.delivery_areas && (
@@ -62,7 +62,7 @@ export default async function ContactPage() {
           )}
         </section>
 
-        <section className="flex flex-col gap-4 rounded-2xl bg-surface-card p-6 ring-1 ring-border-subtle md:col-span-2">
+        <section className="flex flex-col gap-4 rounded-2xl glass-card p-6 ring-1 ring-border-subtle md:col-span-2">
           <h2 className="font-display text-section text-text-primary">Find us</h2>
           {s.address && (
             <address className="flex gap-2 font-body text-body not-italic text-text-primary">

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Icon } from "@/components/Icon";
 import { formatRs } from "@/lib/format";
-import { groupsForItem, MENU_PRICE_TYPE, unitPrice } from "@/lib/pricing";
+import { fromPrice, groupsForItem, MENU_PRICE_TYPE, unitPrice } from "@/lib/pricing";
 import type { MenuItem } from "@/lib/types";
 import { useCart, useUi } from "@/store/cart";
 import { AnimatedPrice } from "./AnimatedPrice";
@@ -12,9 +12,19 @@ import { DealTimeLine } from "./DealTime";
 import { FoodImage } from "./FoodImage";
 import { useItemDealStatus, useSite } from "./SiteProvider";
 
-/** On phones/tablets cards are compact (2 per row); from laptop width (lg) they get roomier. */
-const MAX_INCLUDES_COMPACT = 2;
+/** The one short line under the price on phones and tablets. */
+function shortDetail(item: MenuItem, sizeWord: string) {
+  if (item.tagline) return item.tagline;
+  if (item.includes.length > 0) return `${item.includes.length} ${item.includes.length === 1 ? "item" : "items"} included`;
+  if (item.variants.length > 1) return `${item.variants.length} ${sizeWord === "Size" ? "sizes" : "portions"}`;
+  return item.description || item.serving_note || "";
+}
 
+/**
+ * Phones and tablets: every card has the same parts and the same height (photo, 2 name
+ * lines, price, 1 detail line, button); the item window shows the rest.
+ * From laptop width (lg) the card itself also shows the details and the size buttons.
+ */
 export function ItemCard({
   item,
   categorySlug,
@@ -41,11 +51,11 @@ export function ItemCard({
   const unavailable = soldOut || timeClosed;
   const showSizes = item.variants.length > 1;
   const sizeWord = /pcs/i.test(item.variants[0].label) ? "Pieces" : "Size";
-  const hiddenIncludes = Math.max(0, item.includes.length - MAX_INCLUDES_COMPACT);
 
   function onAdd() {
     if (unavailable) return;
-    if (hasExtras) {
+    // small cards have no size buttons: the size is chosen in the item window
+    if (hasExtras || (showSizes && !window.matchMedia("(min-width: 64rem)").matches)) {
       openItem(item.id);
       return;
     }
@@ -68,7 +78,7 @@ export function ItemCard({
 
   return (
     <article
-      className={`group flex h-full flex-col overflow-hidden rounded-2xl bg-surface-card shadow-soft ring-1 ring-border-subtle transition-transform duration-300 ease-out hover:-translate-y-1 ${soldOut ? "opacity-75" : ""}`}
+      className={`group flex h-full flex-col overflow-hidden rounded-2xl glass-card shadow-soft ring-1 ring-border-subtle transition-transform duration-300 ease-out hover:-translate-y-1 ${soldOut ? "opacity-75" : ""}`}
     >
       {/* photo: 4:3 on phones/tablets, fixed height on laptops */}
       <div className="relative aspect-[16/10] w-full overflow-hidden bg-surface-elevated min-[360px]:aspect-[4/3] lg:aspect-auto lg:h-44">
@@ -92,59 +102,52 @@ export function ItemCard({
         <ItemBadges item={item} timeStatus={time} className="pointer-events-none absolute left-2 top-2" />
       </div>
 
-      <div className="flex flex-1 flex-col gap-2 p-4 lg:gap-4">
+      <div className="flex flex-1 flex-col gap-2 p-3 md:p-4 lg:gap-4">
         <div className="flex flex-col gap-1">
           {/* name, then price: stacked on small cards, side by side on laptops */}
           <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between lg:gap-4">
-            <h3 className="min-w-0 font-display text-body font-bold text-text-primary">
-              <button type="button" onClick={() => openItem(item.id)} className="relative line-clamp-3 text-left before:absolute before:-inset-y-3 before:inset-x-0 before:content-[''] hover:text-primary lg:line-clamp-none">
+            <h3 className="min-h-12 min-w-0 lg:min-h-0 font-display text-body font-bold text-text-primary">
+              <button type="button" onClick={() => openItem(item.id)} className="relative line-clamp-2 text-left before:absolute before:-inset-y-3 before:inset-x-0 before:content-[''] hover:text-primary lg:line-clamp-none">
                 {item.name}
                 {item.is_spicy && <span className="ml-1" aria-label="spicy">🌶️</span>}
               </button>
             </h3>
+            {showSizes && (
+              <p className="truncate font-display text-body font-bold tabular-nums text-amber-flame lg:hidden">from {formatRs(fromPrice(item, orderType))}</p>
+            )}
             <AnimatedPrice
               value={unitPrice(variant, orderType)}
-              className="shrink-0 font-display text-body font-bold text-amber-flame"
+              className={`shrink-0 font-display text-body font-bold text-amber-flame ${showSizes ? "max-lg:hidden" : ""}`}
             />
           </div>
-          {item.tagline && <p className="font-label text-caption text-text-secondary">{item.tagline}</p>}
-          <DealTimeLine status={time} className="text-caption" />
+          <p className="h-5 truncate font-body text-caption text-text-secondary lg:hidden">{shortDetail(item, sizeWord)}</p>
+          {item.tagline && <p className="hidden font-label text-caption text-text-secondary lg:block">{item.tagline}</p>}
+          <DealTimeLine status={time} className="text-caption max-lg:hidden" />
         </div>
 
         {item.description && (
-          <p className="line-clamp-2 font-body text-caption text-text-secondary lg:line-clamp-3">
+          <p className="hidden font-body text-caption text-text-secondary lg:line-clamp-3">
             {item.description}
           </p>
         )}
         {item.serving_note && (
-          <p className="font-label text-caption text-text-secondary">{item.serving_note}</p>
+          <p className="hidden font-label text-caption text-text-secondary lg:block">{item.serving_note}</p>
         )}
 
         {item.includes.length > 0 && (
-          <ul className="space-y-1 font-body text-caption text-text-secondary">
-            {item.includes.map((line, i) => (
-              <li key={line} className={`gap-1 ${i >= MAX_INCLUDES_COMPACT ? "hidden lg:flex" : "flex"}`}>
+          <ul className="hidden space-y-1 font-body text-caption text-text-secondary lg:block">
+            {item.includes.map((line) => (
+              <li key={line} className="flex gap-1">
                 <Icon name="check" size={16} className="mt-0.5 shrink-0 text-text-secondary" />
                 <span>{line}</span>
               </li>
             ))}
-            {hiddenIncludes > 0 && (
-              <li className="lg:hidden">
-                <button
-                  type="button"
-                  onClick={() => openItem(item.id)}
-                  className="-my-2 inline-flex min-h-11 min-w-11 items-center font-label text-caption font-semibold text-primary"
-                >
-                  +{hiddenIncludes} more
-                </button>
-              </li>
-            )}
           </ul>
         )}
 
         {showSizes && (
-          <div className="flex flex-wrap items-center gap-2" role="radiogroup" aria-label={`${sizeWord} for ${item.name}`}>
-            <span className="hidden font-label text-caption text-text-secondary lg:inline">{sizeWord}:</span>
+          <div className="hidden flex-wrap items-center gap-2 lg:flex" role="radiogroup" aria-label={`${sizeWord} for ${item.name}`}>
+            <span className="font-label text-caption text-text-secondary">{sizeWord}:</span>
             {item.variants.map((v) => {
               const active = v.id === variant.id;
               return (
@@ -156,15 +159,14 @@ export function ItemCard({
                   disabled={!v.is_available}
                   onClick={() => setVariantId(v.id)}
                   // 40px tall pill, plus 2px of invisible tap area above and below = 44px target
-                  className={`relative min-h-10 min-w-11 rounded-full px-2 font-label text-caption font-semibold tabular-nums transition-colors before:absolute before:-inset-y-0.5 before:inset-x-0 before:content-[''] disabled:opacity-40 lg:px-4 ${
+                  className={`relative min-h-10 min-w-11 rounded-full px-4 font-label text-caption font-semibold tabular-nums transition-colors before:absolute before:-inset-y-0.5 before:inset-x-0 before:content-[''] disabled:opacity-40 ${
                     active
                       ? "bg-primary-container text-on-primary-container"
                       : "bg-surface-elevated text-text-secondary hover:text-text-primary"
                   }`}
                 >
                   {v.label}
-                  {/* price visible on laptops; read by screen readers everywhere */}
-                  <span className="sr-only lg:not-sr-only"> • {formatRs(unitPrice(v, orderType))}</span>
+                  <span> • {formatRs(unitPrice(v, orderType))}</span>
                 </button>
               );
             })}
@@ -172,7 +174,7 @@ export function ItemCard({
         )}
 
         {item.variants[0].price_dine_in != null && (
-          <p className="font-body text-caption tabular-nums text-text-secondary">
+          <p className="hidden font-body text-caption tabular-nums text-text-secondary lg:block">
             Dine-in price {formatRs(item.variants[0].price_dine_in)}
           </p>
         )}
@@ -181,8 +183,8 @@ export function ItemCard({
           type="button"
           onClick={onAdd}
           disabled={unavailable}
-          aria-label={timeClosed ? undefined : soldOut ? `Sold out: ${item.name}` : hasExtras ? `Customise & add: ${item.name}` : `Add to cart: ${item.name}`}
-          className={`mt-auto flex min-h-12 w-full items-center justify-center gap-1 rounded-full px-2 font-label text-body font-semibold transition-colors active:scale-[0.97] disabled:cursor-not-allowed ${
+          aria-label={timeClosed ? undefined : soldOut ? `Sold out: ${item.name}` : hasExtras ? `Customise & add: ${item.name}` : showSizes ? undefined : `Add to cart: ${item.name}`}
+          className={`relative mt-auto flex min-h-12 w-full items-center justify-center gap-1 rounded-full px-2 font-label text-body font-semibold transition-colors active:scale-[0.97] disabled:cursor-not-allowed ${
             added
               ? "bg-whatsapp text-on-secondary-fixed"
               : unavailable
@@ -209,8 +211,9 @@ export function ItemCard({
             ) : (
               <>
                 <Icon name={hasExtras ? "tune" : "add"} size={18} />
-                <span className="lg:hidden">{hasExtras ? "Customise" : "Add"}</span>
+                <span className="whitespace-nowrap lg:hidden">{hasExtras ? "Customise" : showSizes ? (sizeWord === "Size" ? "Choose size" : "Choose pcs") : "Add"}</span>
                 <span className="hidden lg:inline">{hasExtras ? "Customise & add" : "Add to cart"}</span>
+                {!hasExtras && showSizes && <span className="sr-only">: {item.name}</span>}
               </>
             )}
           </span>
