@@ -10,6 +10,7 @@ import { categoryIcon } from "@/lib/category-icons";
 import { dealWindow, describeWindow } from "@/lib/deal-time";
 import { formatRs } from "@/lib/format";
 import type { Category, MenuItem, StaffRole } from "@/lib/types";
+import { useUi } from "@/store/cart";
 import { Badge, inputCls, Switch } from "./ui";
 
 export function MenuCatalog({
@@ -121,11 +122,16 @@ export function MenuCatalog({
                     return r;
                   })
                 }
-                onDelete={() => {
-                  if (confirm(`Delete “${item.name}” permanently? Past orders keep their copy. Tip: mark it sold out instead if it's coming back.`)) {
-                    act(() => deleteItem(item.id));
-                  }
-                }}
+                onDelete={() =>
+                  useUi.getState().askConfirm({
+                    title: `Delete “${item.name}” permanently?`,
+                    message: "Past orders keep their copy. Tip: mark it sold out instead if it's coming back.",
+                    confirmLabel: "Hold to delete",
+                    cancelLabel: "Keep it",
+                    hold: true,
+                    onConfirm: () => act(() => deleteItem(item.id)),
+                  })
+                }
               />
             ))}
             {c.items.length === 0 && <li className="px-4 py-6 font-body text-body-md text-text-secondary">No items yet.</li>}

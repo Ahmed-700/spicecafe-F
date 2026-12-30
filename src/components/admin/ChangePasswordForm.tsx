@@ -4,7 +4,8 @@ import { useState, useTransition } from "react";
 import { changePassword } from "@/app/admin/auth-actions";
 import { Icon } from "@/components/Icon";
 import { MIN_PASSWORD, passwordProblem } from "@/lib/password";
-import { btnPrimary, inputCls } from "./ui";
+import { SaveButton } from "./SaveButton";
+import { inputCls } from "./ui";
 
 /** Password box with the 👁 show/hide button (same as the login page). */
 function PasswordField({
@@ -137,9 +138,7 @@ export function ChangePasswordForm() {
           </span>
         </p>
       )}
-      <button type="submit" disabled={pending} className={btnPrimary}>
-        <Icon name="lock" size={18} /> {pending ? "Changing…" : "Change password"}
-      </button>
+      <SaveButton pending={pending} ok={done} icon="lock" label="Change password" pendingLabel="Changing…" doneLabel="Changed" />
     </form>
   );
 }

@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { setAcceptingOrders } from "@/app/admin/actions";
+import { useUi } from "@/store/cart";
 
 /** Open / Closed switch in the admin header (shown on the website). OWNER can flip it. */
 export function StoreToggle({ initial, canEdit }: { initial: boolean; canEdit: boolean }) {
@@ -11,8 +12,18 @@ export function StoreToggle({ initial, canEdit }: { initial: boolean; canEdit: b
 
   const toggle = () => {
     if (!canEdit) return;
-    const next = !on;
-    if (!next && !confirm("Show the cafe as CLOSED on the website? Customers can still browse the menu and send WhatsApp orders.")) return;
+    if (!on) return save(true);
+    useUi.getState().askConfirm({
+      title: "Show the cafe as closed?",
+      message: "Customers can still browse the menu and send WhatsApp orders.",
+      confirmLabel: "Show as closed",
+      cancelLabel: "Stay open",
+      icon: "storefront",
+      onConfirm: () => save(false),
+    });
+  };
+
+  const save = (next: boolean) => {
     setOn(next);
     start(async () => {
       const res = await setAcceptingOrders(next);

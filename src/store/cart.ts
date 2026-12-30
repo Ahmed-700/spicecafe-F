@@ -2,6 +2,7 @@
 
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
+import type { IconName } from "@/components/icon-paths";
 
 export type CartLine = {
   /** same item + variant + add-ons = same line */
@@ -102,6 +103,10 @@ export type ConfirmRequest = {
   message: string;
   confirmLabel: string;
   cancelLabel: string;
+  /** can't be undone: the red button has to be held (keyboards: a normal press) */
+  hold?: boolean;
+  /** default: a bin */
+  icon?: IconName;
   onConfirm: () => void;
 };
 

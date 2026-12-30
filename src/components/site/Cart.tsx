@@ -3,6 +3,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { HoldButton } from "@/components/HoldButton";
 import { Icon } from "@/components/Icon";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { dealStatus } from "@/lib/deal-time";
@@ -52,6 +53,20 @@ export function CartContents({ onNavigate }: { onNavigate?: () => void }) {
         remove(key);
         showToast(`Removed ${name} from your cart`);
       },
+    });
+
+  const clearCart = () => {
+    clear();
+    showToast("Your cart is now empty");
+  };
+  /** Keyboards, screen readers and people who can't hold the button get the pop-up. */
+  const confirmClear = () =>
+    askConfirm({
+      title: "Clear your cart?",
+      message: `All ${count} ${count === 1 ? "item" : "items"} will be removed from your cart.`,
+      confirmLabel: "Clear cart",
+      cancelLabel: "Cancel",
+      onConfirm: clearCart,
     });
 
   if (!hydrated) return <div className="p-6 text-text-secondary">Loading your cart…</div>;
@@ -215,24 +230,16 @@ export function CartContents({ onNavigate }: { onNavigate?: () => void }) {
         )}
       </p>
 
-      <button
-        type="button"
-        onClick={() =>
-          askConfirm({
-            title: "Clear your cart?",
-            message: `All ${count} ${count === 1 ? "item" : "items"} will be removed from your cart.`,
-            confirmLabel: "Clear cart",
-            cancelLabel: "Cancel",
-            onConfirm: () => {
-              clear();
-              showToast("Your cart is now empty");
-            },
-          })
-        }
-        className="mx-auto flex min-h-11 items-center gap-2 rounded-full px-4 font-label text-caption font-semibold text-text-secondary hover:text-error"
+      <HoldButton
+        hint="Keep holding to clear"
+        onHold={clearCart}
+        onPress={confirmClear}
+        onSecondTap={confirmClear}
+        fillClassName="bg-chili-subtle"
+        className="mx-auto min-h-11 rounded-full px-4 font-label text-caption font-semibold text-text-secondary hover:text-error"
       >
         <Icon name="delete" size={18} /> Clear cart
-      </button>
+      </HoldButton>
     </div>
   );
 }

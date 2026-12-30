@@ -10,7 +10,8 @@ import { dealWindow, describeWindow } from "@/lib/deal-time";
 import { formatRs } from "@/lib/format";
 import { normalize } from "@/lib/search";
 import type { Category, MenuItem, ShowcaseEffect, ShowcaseRow } from "@/lib/types";
-import { btnPrimary, Card, inputCls } from "./ui";
+import { SaveButton } from "./SaveButton";
+import { Card, inputCls } from "./ui";
 
 const MAX_SLIDES = 8;
 /** How long each photo stays on screen (seconds). */
@@ -291,9 +292,7 @@ export function ShowcaseManager({
         <div className="flex flex-col gap-2 rounded-xl bg-surface-card/95 p-3 ring-1 ring-border-subtle">
           {error && <p role="alert" className="font-body text-body-sm text-chili-neon">{error}</p>}
           {saved && !error && <p className="font-body text-body-sm text-mint-glow">Saved. The home page is updated.</p>}
-          <button type="button" onClick={save} disabled={pending} className={btnPrimary}>
-            <Icon name="check" size={18} /> {pending ? "Saving…" : "Save showcase"}
-          </button>
+          <SaveButton pending={pending} ok={saved && !error} icon="check" label="Save showcase" onClick={save} />
         </div>
       </div>
     </div>

@@ -2,7 +2,7 @@
 // Grey placeholder blocks shaped like a page header, a toolbar and cards.
 export default function AdminLoading() {
   return (
-    <div role="status" aria-live="polite" className="animate-pulse">
+    <div role="status" aria-live="polite" data-skeleton className="shine relative overflow-hidden">
       <span className="sr-only">Loading…</span>
       <div className="mb-6 flex flex-col gap-2">
         <div className="h-3 w-24 rounded bg-surface-elevated" />

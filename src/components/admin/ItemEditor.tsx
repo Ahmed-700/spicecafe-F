@@ -9,7 +9,8 @@ import type { Category, MenuItem } from "@/lib/types";
 import { DealBuilder, type PickedLine, pickedLineText, pickedTotal } from "./DealBuilder";
 import { DealHours, dealHoursFrom, type DealHoursValue } from "./DealHours";
 import { ImageUploader } from "./ImageUploader";
-import { btnPrimary, btnSecondary, Card, Field, inputCls, Switch } from "./ui";
+import { SaveButton } from "./SaveButton";
+import { btnSecondary, Card, Field, inputCls, Switch } from "./ui";
 
 type VariantRow = { key: string; id?: string; label: string; price: string; dine: string; is_available: boolean };
 
@@ -319,9 +320,7 @@ export function ItemEditor({
         <div className="sticky bottom-3 flex flex-col gap-2 rounded-xl bg-surface-card/95 p-3 ring-1 ring-border-subtle backdrop-blur">
           {error && <p role="alert" className="font-body text-body-sm text-chili-neon">{error}</p>}
           {saved && !error && <p className="font-body text-body-sm text-mint-glow">Saved. The website is updated.</p>}
-          <button type="submit" disabled={pending} className={btnPrimary}>
-            <Icon name="check" size={18} /> {pending ? "Saving…" : item ? "Save changes" : isDeal ? "Create deal" : "Create item"}
-          </button>
+          <SaveButton pending={pending} ok={saved && !error} icon="check" label={item ? "Save changes" : isDeal ? "Create deal" : "Create item"} />
         </div>
       </div>
     </form>

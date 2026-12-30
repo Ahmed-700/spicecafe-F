@@ -6,6 +6,8 @@ import { deleteAddOn, saveAddOn, saveAddOnGroup } from "@/app/admin/actions";
 import { Icon } from "@/components/Icon";
 import { formatRs } from "@/lib/format";
 import type { AddOnGroup } from "@/lib/types";
+import { useUi } from "@/store/cart";
+import { SaveButton } from "./SaveButton";
 import { Badge, btnPrimary, btnSecondary, Card, Field, inputCls, Switch } from "./ui";
 
 type Opt = { id: string; name: string };
@@ -111,9 +113,16 @@ function AddOnRow({ groupId, addOn }: { groupId: string; addOn: AddOnGroup["add_
         <button
           type="button"
           disabled={pending}
-          onClick={() => {
-            if (confirm(`Delete “${addOn.name}”?`)) start(async () => { await deleteAddOn(addOn.id); router.refresh(); });
-          }}
+          onClick={() =>
+            useUi.getState().askConfirm({
+              title: `Delete “${addOn.name}”?`,
+              message: "Customers won't be able to add it any more. This can't be undone.",
+              confirmLabel: "Hold to delete",
+              cancelLabel: "Keep it",
+              hold: true,
+              onConfirm: () => start(async () => { await deleteAddOn(addOn.id); router.refresh(); }),
+            })
+          }
           className="flex h-10 w-10 items-center justify-center rounded-lg text-text-secondary hover:bg-chili-subtle hover:text-chili-neon"
           aria-label={`Delete ${addOn.name}`}
         >
@@ -190,7 +199,7 @@ function AddOnForm({ groupId, addOn, onDone }: { groupId: string; addOn?: AddOnG
       <Switch checked={available} onChange={setAvailable} label="Available" />
       {error && <p className="text-body-sm text-chili-neon">{error}</p>}
       <div className="flex gap-2">
-        <button type="submit" disabled={pending} className={btnPrimary}>{pending ? "Saving…" : "Save option"}</button>
+        <SaveButton pending={pending} label="Save option" />
         <button type="button" onClick={onDone} className={btnSecondary}>Cancel</button>
       </div>
     </form>
@@ -274,7 +283,7 @@ function GroupForm({
       <Switch checked={f.is_active} onChange={(v) => setF({ ...f, is_active: v })} label="Group switched on" />
       {error && <p className="text-body-sm text-chili-neon">{error}</p>}
       <div className="flex gap-2">
-        <button type="submit" disabled={pending} className={btnPrimary}>{pending ? "Saving…" : "Save group"}</button>
+        <SaveButton pending={pending} label="Save group" />
         <button type="button" onClick={onDone} className={btnSecondary}>Cancel</button>
       </div>
     </form>

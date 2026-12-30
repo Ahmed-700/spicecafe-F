@@ -1,7 +1,7 @@
 "use client";
 
-import { LayoutGroup, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
+import { GlidePill } from "@/components/GlidePill";
 
 export type SectionTab = { slug: string; name: string };
 
@@ -12,6 +12,7 @@ export type SectionTab = { slug: string; name: string };
  */
 export function SectionTabs({ sections, idPrefix, label }: { sections: SectionTab[]; idPrefix: string; label: string }) {
   const [active, setActive] = useState<string | null>(null);
+  const jumping = useRef<string | null>(null); // the clicked tab, while the page is still scrolling there
   const tabsRef = useRef<HTMLDivElement>(null);
   const activeSlug = sections.some((s) => s.slug === active) ? active : (sections[0]?.slug ?? null);
   const key = sections.map((s) => s.slug).join("|");
@@ -24,6 +25,7 @@ export function SectionTabs({ sections, idPrefix, label }: { sections: SectionTa
       .filter((el): el is HTMLElement => Boolean(el));
     const observer = new IntersectionObserver(
       (entries) => {
+        if (jumping.current) return; // don't highlight the sections we pass on the way
         const top = entries
           .filter((e) => e.isIntersecting)
           .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
@@ -49,6 +51,7 @@ export function SectionTabs({ sections, idPrefix, label }: { sections: SectionTa
     setActive(slug);
     const el = document.getElementById(`${idPrefix}${slug}`);
     if (!el) return;
+    jumping.current = slug;
     const OFFSET = 130; // header + this pill bar
     const go = (behavior: ScrollBehavior) => window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - OFFSET, behavior });
     go("smooth");
@@ -57,10 +60,12 @@ export function SectionTabs({ sections, idPrefix, label }: { sections: SectionTa
     // Once the scroll stops, check where the section landed and correct it.
     let tries = 0;
     const settle = () => {
+      if (jumping.current !== slug) return; // another tab was clicked meanwhile
       if (Math.abs(el.getBoundingClientRect().top - OFFSET) > 8 && tries++ < 5) {
         go("instant");
         setTimeout(settle, 120);
       } else {
+        jumping.current = null;
         setActive(slug);
       }
     };
@@ -78,8 +83,9 @@ export function SectionTabs({ sections, idPrefix, label }: { sections: SectionTa
   if (sections.length < 2) return null;
   return (
     <div className="sticky top-14 z-30 -mx-4 glass mt-1 px-4 py-1 md:top-16 md:-mx-8 md:mt-2 md:px-8 md:py-2">
-      <LayoutGroup id={idPrefix}>
-        <div ref={tabsRef} role="tablist" aria-label={label} className="no-scrollbar relative flex gap-2 overflow-x-auto py-1">
+      <div ref={tabsRef} role="tablist" aria-label={label} className="no-scrollbar relative overflow-x-auto py-1">
+        <div role="presentation" className="group/glide relative isolate flex w-max gap-2">
+          <GlidePill activeKey={activeSlug} className="bg-primary-container" />
           {sections.map((s) => {
             const on = s.slug === activeSlug;
             return (
@@ -89,24 +95,21 @@ export function SectionTabs({ sections, idPrefix, label }: { sections: SectionTa
                 role="tab"
                 aria-selected={on}
                 data-slug={s.slug}
+                data-glide={s.slug}
                 onClick={() => jump(s.slug)}
                 className={`relative min-h-10 shrink-0 rounded-full px-4 font-label text-caption font-semibold transition-colors before:absolute before:-inset-y-0.5 before:inset-x-0 before:content-[''] ${
-                  on ? "text-on-primary-container" : "bg-surface-field text-text-secondary ring-1 ring-border-subtle hover:text-text-primary dark:ring-0"
+                  on ? "text-on-primary-container" : "text-text-secondary hover:text-text-primary"
                 }`}
               >
-                {on && (
-                  <motion.span
-                    layoutId="active-section-pill"
-                    className="absolute inset-0 rounded-full bg-primary-container"
-                    transition={{ type: "spring", stiffness: 500, damping: 38 }}
-                  />
-                )}
+                <span aria-hidden className={`absolute inset-0 -z-20 rounded-full bg-surface-field ${on ? "" : "ring-1 ring-border-subtle dark:ring-0"}`} />
+                {/* only until the gliding pill has been measured */}
+                {on && <span aria-hidden className="absolute inset-0 -z-10 rounded-full bg-primary-container group-data-[glide=ready]/glide:opacity-0" />}
                 <span className="relative">{s.name}</span>
               </button>
             );
           })}
         </div>
-      </LayoutGroup>
+      </div>
     </div>
   );
 }

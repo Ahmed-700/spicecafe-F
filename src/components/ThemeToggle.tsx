@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { GlidePill } from "@/components/GlidePill";
 import { Icon } from "@/components/Icon";
 import { getTheme, setTheme, subscribeTheme, type Theme } from "@/lib/theme";
 
@@ -38,7 +39,8 @@ export function ThemeSegmented({ className = "" }: { className?: string }) {
       <span id="appearance-label" className="font-label text-caption font-semibold uppercase text-text-secondary">
         Appearance
       </span>
-      <div role="radiogroup" aria-labelledby="appearance-label" className="flex rounded-full bg-surface-elevated p-1 ring-1 ring-border-subtle dark:ring-0">
+      <div role="radiogroup" aria-labelledby="appearance-label" className="group/glide relative isolate flex rounded-full bg-surface-elevated p-1 ring-1 ring-border-subtle dark:ring-0">
+        <GlidePill activeKey={theme} layerClassName="inset-x-0 inset-y-1 drop-shadow-sm" className="bg-surface-card dark:bg-surface-container-high" />
         {options.map((o) => {
           const active = theme === o.value;
           return (
@@ -47,9 +49,12 @@ export function ThemeSegmented({ className = "" }: { className?: string }) {
               type="button"
               role="radio"
               aria-checked={active}
+              data-glide={o.value}
               onClick={() => setTheme(o.value)}
               className={`flex min-h-11 items-center gap-1 rounded-full px-4 font-label text-caption font-semibold transition-colors ${
-                active ? "bg-surface-card text-text-primary shadow-sm dark:bg-surface-container-high" : "text-text-secondary hover:text-text-primary"
+                active
+                  ? "bg-surface-card text-text-primary shadow-sm group-data-[glide=ready]/glide:bg-transparent group-data-[glide=ready]/glide:shadow-none dark:bg-surface-container-high"
+                  : "text-text-secondary hover:text-text-primary"
               }`}
             >
               <Icon name={o.icon} size={18} fill={active} />

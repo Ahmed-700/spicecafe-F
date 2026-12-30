@@ -54,8 +54,9 @@ export function LoginForm() {
       <button
         type="submit"
         disabled={pending}
-        className="min-h-12 rounded-full bg-primary-container font-label text-label-lg text-on-primary-container disabled:opacity-60"
+        className="relative isolate min-h-12 overflow-hidden rounded-full bg-primary-container font-label text-label-lg text-on-primary-container"
       >
+        {pending && <span aria-hidden className="busy-band" />}
         {pending ? "Logging in…" : "Log in"}
       </button>
     </form>

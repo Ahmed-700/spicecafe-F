@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense } from "react";
+import { GlidePill } from "@/components/GlidePill";
 import { Icon, type IconName } from "@/components/Icon";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { ThemeIconButton } from "@/components/ThemeToggle";
@@ -59,17 +60,20 @@ function DesktopLinksWithPath() {
 }
 
 function DesktopLinks({ pathname }: { pathname: string | null }) {
+  const current = DESKTOP_NAV.find((n) => pathname != null && isActive(pathname, n.href));
   return (
-    <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
+    <nav aria-label="Main" className="group/glide relative isolate hidden items-center gap-1 md:flex">
+      <GlidePill activeKey={current?.href ?? null} className="bg-chili-subtle" />
       {DESKTOP_NAV.map((n) => {
-        const active = pathname != null && isActive(pathname, n.href);
+        const active = n === current;
         return (
           <Link
             key={n.href}
             href={n.href}
+            data-glide={n.href}
             aria-current={active ? "page" : undefined}
             className={`flex min-h-11 items-center rounded-full px-4 font-label text-body font-semibold transition-colors ${
-              active ? "bg-chili-subtle text-primary" : "text-text-secondary hover:text-text-primary"
+              active ? "bg-chili-subtle text-primary group-data-[glide=ready]/glide:bg-transparent" : "text-text-secondary hover:text-text-primary"
             }`}
           >
             {n.label}

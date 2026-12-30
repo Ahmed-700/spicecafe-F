@@ -349,6 +349,77 @@ body {
   animation: roll 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
+/* diagonal shine over something that is still loading (needs position + overflow hidden) */
+@keyframes shine {
+  from { transform: translateX(-100%); }
+  60%, to { transform: translateX(100%); }
+}
+.shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 35%, color-mix(in srgb, var(--c-surface-card) 65%, transparent) 50%, transparent 65%);
+  animation: shine 1.4s ease-in-out infinite;
+}
+[data-theme="dark"] .shine::after {
+  background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.07) 50%, transparent 65%);
+}
+
+/* photo loading (components/site/Photo.tsx): shine while waiting, then a diagonal wipe */
+@keyframes photo-wipe {
+  from { clip-path: polygon(-40% 0, 0 0, -40% 100%, -40% 100%); }
+  to { clip-path: polygon(-40% 0, 140% 0, 100% 100%, -40% 100%); }
+}
+.photo-shine {
+  display: none;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+[data-photo="waiting"] {
+  opacity: 0;
+}
+[data-photo="waiting"] + .photo-shine {
+  display: block;
+}
+[data-photo="wipe"] {
+  animation: photo-wipe 0.35s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+/* admin: a page fades in when it replaces the grey loading blocks */
+@keyframes fade-in {
+  from { opacity: 0; }
+}
+.admin-main > :not([data-skeleton]) {
+  animation: fade-in 0.25s ease-out;
+}
+
+/* admin switches: the thumb stretches as it travels (two names, so each change restarts it) */
+@keyframes squash-on {
+  40% { transform: scaleX(1.35) scaleY(0.92); }
+  75% { transform: scaleX(0.95); }
+}
+@keyframes squash-off {
+  40% { transform: scaleX(1.35) scaleY(0.92); }
+  75% { transform: scaleX(0.95); }
+}
+
+/* buttons waiting for the server: a light band moves across */
+@keyframes busy-band {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(250%); }
+}
+.busy-band {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  z-index: -1;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, rgba(0, 0, 0, 0.22), transparent);
+  animation: busy-band 1.1s ease-in-out infinite;
+}
+
 /* sections and cards fade + rise as they scroll into view */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {

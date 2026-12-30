@@ -7,7 +7,8 @@ import { removeImage, uploadImage } from "@/app/admin/actions";
 import { Icon } from "@/components/Icon";
 import { compressImage, type CompressedImage, formatBytes, ImageReadError } from "@/lib/image-compress";
 import { useUi } from "@/store/cart";
-import { btnPrimary, btnSecondary } from "./ui";
+import { SaveButton } from "./SaveButton";
+import { btnSecondary } from "./ui";
 
 type Target = "item" | "category" | "logo" | "logo_dark" | "hero";
 type Phase = "idle" | "preparing" | "preview" | "uploading";
@@ -56,6 +57,7 @@ export function ImageUploader({
   const [phase, setPhase] = useState<Phase>("idle");
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [justSaved, setJustSaved] = useState(false); // keeps the button for its check mark
   const busy = phase === "preparing" || phase === "uploading";
 
   // free the preview's memory when it's replaced or the page closes
@@ -110,6 +112,8 @@ export function ImageUploader({
       setSaved(res.data!.url);
       setDraft(null);
       setPhase("idle");
+      setJustSaved(true);
+      setTimeout(() => setJustSaved(false), 1600);
       setNotice("Saved. The website is updated.");
       router.refresh();
     } catch (e) {
@@ -223,20 +227,28 @@ export function ImageUploader({
       />
 
       <div className="flex flex-wrap gap-2">
-        {draft ? (
+        {draft || justSaved ? (
           <>
-            <button type="button" onClick={useThisPhoto} disabled={busy} className={btnPrimary}>
-              <Icon name="check" size={18} /> Use this photo
-            </button>
-            <button
-              type="button"
-              onClick={() => (draftSource === "camera" ? cameraInput : fileInput).current?.click()}
-              disabled={busy}
-              className={btnSecondary}
-            >
-              <Icon name={draftSource === "camera" ? "photo_camera" : "upload"} size={18} />
-              {draftSource === "camera" ? "Retake" : "Choose another"}
-            </button>
+            <SaveButton
+              pending={phase === "uploading"}
+              ok={justSaved}
+              disabled={busy || justSaved}
+              icon="check"
+              label="Use this photo"
+              pendingLabel="Uploading…"
+              onClick={useThisPhoto}
+            />
+            {!justSaved && (
+              <button
+                type="button"
+                onClick={() => (draftSource === "camera" ? cameraInput : fileInput).current?.click()}
+                disabled={busy}
+                className={btnSecondary}
+              >
+                <Icon name={draftSource === "camera" ? "photo_camera" : "upload"} size={18} />
+                {draftSource === "camera" ? "Retake" : "Choose another"}
+              </button>
+            )}
           </>
         ) : (
           <>

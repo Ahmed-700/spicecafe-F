@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { Icon } from "@/components/Icon";
 import { categoryIcon } from "@/lib/category-icons";
+import { Photo } from "./Photo";
 
 /**
  * Food photo, or an on-brand placeholder tile (category icon on a warm dark
@@ -12,6 +13,7 @@ export function FoodImage({
   categorySlug,
   sizes,
   priority = false,
+  reveal = !priority,
   className = "",
   iconSize = 56,
 }: {
@@ -20,12 +22,15 @@ export function FoodImage({
   categorySlug?: string;
   sizes: string;
   priority?: boolean;
+  /** shine while loading, then wipe in (off for photos that must appear at once) */
+  reveal?: boolean;
   className?: string;
   iconSize?: number;
 }) {
   if (src) {
+    const Img = reveal ? Photo : Image;
     return (
-      <Image
+      <Img
         src={src}
         alt={alt}
         fill

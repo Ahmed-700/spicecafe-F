@@ -7,6 +7,7 @@ import { Icon } from "@/components/Icon";
 import type { Category } from "@/lib/types";
 import { useUi } from "@/store/cart";
 import { ImageUploader } from "./ImageUploader";
+import { SaveButton } from "./SaveButton";
 import { Badge, btnDanger, btnPrimary, btnSecondary, Card, Field, inputCls, Switch } from "./ui";
 
 /** Built-in sections that can't be deleted (timed deals go to Happy Hour Deals). Same list as deleteCategory. */
@@ -53,7 +54,8 @@ export function CategoryManager({ categories }: { categories: Row[] }) {
     askConfirm({
       title: `Delete “${c.name}”?`,
       message: "This category is empty. It will be removed from the menu for good, with its photo. This can't be undone.",
-      confirmLabel: "Delete",
+      confirmLabel: "Hold to delete",
+      hold: true,
       cancelLabel: "Keep it",
       onConfirm: () =>
         start(async () => {
@@ -165,9 +167,7 @@ function CategoryForm({ category, onDone }: { category?: Row; onDone: () => void
       <Switch checked={f.is_active} onChange={(v) => setF({ ...f, is_active: v })} label="Show on website" />
       {error && <p className="text-body-sm text-chili-neon">{error}</p>}
       <div className="flex gap-2">
-        <button type="submit" disabled={pending} className={btnPrimary}>
-          {pending ? "Saving…" : "Save"}
-        </button>
+        <SaveButton pending={pending} label="Save" />
         <button type="button" onClick={onDone} className={btnSecondary}>
           Cancel
         </button>

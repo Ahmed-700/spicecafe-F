@@ -90,7 +90,7 @@ async function AdminShell({ children }: { children: React.ReactNode }) {
           </div>
           <AdminNav role={staff.role} canManageAccount={staff.canManageAccount} layout="top" />
         </header>
-        <main className="px-3 py-5 md:px-6 md:py-8">{children}</main>
+        <main className="admin-main px-3 py-5 md:px-6 md:py-8">{children}</main>
         {/* the site's own confirmation pop-up (e.g. "Remove this photo?") */}
         <ConfirmToast />
       </div>

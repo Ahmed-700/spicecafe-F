@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useEffect, useRef } from "react";
+import { HoldButton } from "@/components/HoldButton";
 import { Icon } from "@/components/Icon";
 import { useUi } from "@/store/cart";
 
@@ -46,6 +47,13 @@ export function ConfirmToast() {
     };
   }, [confirm, closeConfirm]);
 
+  const accept = () => {
+    confirm?.onConfirm();
+    closeConfirm();
+  };
+  const confirmCls =
+    "min-h-12 rounded-full bg-primary-container px-4 font-label text-label-lg text-on-primary-container shadow-[0_8px_24px_rgba(255,69,69,0.3)] transition hover:brightness-110 active:scale-[0.98]";
+
   return (
     <AnimatePresence>
       {confirm && (
@@ -75,7 +83,7 @@ export function ConfirmToast() {
           >
             <div className="flex items-start gap-3">
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-chili-subtle text-chili-neon">
-                <Icon name="delete" size={22} />
+                <Icon name={confirm.icon ?? "delete"} size={22} />
               </span>
               <div className="min-w-0 pt-0.5">
                 <h2 id="confirm-title" className="font-display text-headline-sm text-text-primary">
@@ -95,16 +103,15 @@ export function ConfirmToast() {
               >
                 {confirm.cancelLabel}
               </button>
-              <button
-                type="button"
-                onClick={() => {
-                  confirm.onConfirm();
-                  closeConfirm();
-                }}
-                className="min-h-12 rounded-full bg-primary-container px-4 font-label text-label-lg text-on-primary-container shadow-[0_8px_24px_rgba(255,69,69,0.3)] transition hover:brightness-110 active:scale-[0.98]"
-              >
-                {confirm.confirmLabel}
-              </button>
+              {confirm.hold ? (
+                <HoldButton hint="Keep holding" onHold={accept} onPress={accept} fillClassName="bg-black/30" className={confirmCls}>
+                  {confirm.confirmLabel}
+                </HoldButton>
+              ) : (
+                <button type="button" onClick={accept} className={confirmCls}>
+                  {confirm.confirmLabel}
+                </button>
+              )}
             </div>
           </motion.div>
         </div>

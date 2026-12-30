@@ -1,11 +1,41 @@
 "use client";
 
-import { AnimatePresence, motion, useDragControls, useReducedMotion, type PanInfo } from "motion/react";
+import { AnimatePresence, motion, useDragControls, useReducedMotion, type PanInfo, type Variants } from "motion/react";
 import { useEffect, useRef } from "react";
+import { PANEL } from "@/lib/springs";
+
+const isDesktop = () => window.matchMedia("(min-width: 48rem)").matches;
+
+/** The card or button that was clicked last outside any overlay: where a window grows from. */
+let trigger: Element | null = null;
+const GROW_FROM = 0.6;
+
+/** Where the panel waits when it is closed. Read when the animation starts, never on the server. */
+const closed: Record<"modal" | "drawer", () => { x?: number | string; y?: number | string; scale?: number; opacity?: number }> = {
+  drawer: () => (isDesktop() ? { x: "100%" } : { y: "100%" }),
+  modal: () => {
+    if (!isDesktop()) return { y: "100%" };
+    const box = trigger?.isConnected ? trigger.getBoundingClientRect() : null;
+    // The window sits in the middle of the screen. Shrinking it around the trigger's
+    // centre is the same as shrinking it in place and moving it part of the way there.
+    const pull = (center: number, middle: number) => (center - middle) * (1 - GROW_FROM);
+    return {
+      x: box ? pull(box.left + box.width / 2, window.innerWidth / 2) : 0,
+      y: box ? pull(box.top + box.height / 2, window.innerHeight / 2) : 0,
+      scale: GROW_FROM,
+      opacity: 0,
+    };
+  },
+};
+
+const PANEL_VARIANTS: Variants = {
+  closed: (v: "modal" | "drawer" | "fade") => (v === "fade" ? { opacity: 0 } : closed[v]()),
+  open: { x: 0, y: 0, scale: 1, opacity: 1 },
+};
 
 /**
  * Accessible overlay: bottom sheet on mobile (swipe down to close), centred
- * modal (variant "modal") or right drawer (variant "drawer") on desktop.
+ * modal that grows from the clicked card (variant "modal") or right drawer (variant "drawer") on desktop.
  * Traps focus, closes on Escape, locks page scroll.
  */
 export function Overlay({
@@ -24,6 +54,16 @@ export function Overlay({
   const panelRef = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
   const dragControls = useDragControls();
+
+  useEffect(() => {
+    // capture phase: runs before the click opens the window (keyboard clicks count too)
+    const remember = (e: MouseEvent) => {
+      const el = e.target instanceof Element && !e.target.closest("[data-overlay]") ? e.target.closest("article, button, a") : null;
+      if (el) trigger = el;
+    };
+    window.addEventListener("click", remember, true);
+    return () => window.removeEventListener("click", remember, true);
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -76,7 +116,7 @@ export function Overlay({
   return (
     <AnimatePresence>
       {open && (
-        <div className="fixed inset-0 z-[60]">
+        <div data-overlay className="fixed inset-0 z-[60]">
           <motion.div
             className="absolute inset-0 bg-black/65"
             initial={{ opacity: 0 }}
@@ -96,10 +136,12 @@ export function Overlay({
               className={`flex max-h-[92dvh] flex-col overflow-hidden rounded-t-2xl bg-surface-sheet shadow-float ring-1 ring-border-subtle outline-none md:h-full md:max-h-[inherit] ${
                 variant === "drawer" ? "md:rounded-none md:rounded-l-2xl" : "md:rounded-2xl"
               }`}
-              initial={reduce ? { opacity: 0 } : { y: "100%" }}
-              animate={reduce ? { opacity: 1 } : { y: 0 }}
-              exit={reduce ? { opacity: 0 } : { y: "100%" }}
-              transition={{ type: "spring", stiffness: 420, damping: 40 }}
+              variants={PANEL_VARIANTS}
+              custom={reduce ? "fade" : variant}
+              initial="closed"
+              animate="open"
+              exit="closed"
+              transition={{ ...PANEL, opacity: { duration: 0.18 } }}
               drag={reduce ? false : "y"}
               dragConstraints={{ top: 0, bottom: 0 }}
               dragElastic={{ top: 0, bottom: 0.6 }}

@@ -59,7 +59,7 @@ export function Field({
   );
 }
 
-/** Accessible on/off switch. */
+/** Accessible on/off switch. The thumb stretches while it travels (squash-* in globals.css). */
 export function Switch({
   checked,
   onChange,
@@ -82,11 +82,14 @@ export function Switch({
         className="peer sr-only"
         checked={checked}
         disabled={disabled}
-        onChange={(e) => onChange?.(e.target.checked)}
+        onChange={(e) => {
+          e.target.dataset.moved = ""; // the thumb stretches only after a real change, not on page load
+          onChange?.(e.target.checked);
+        }}
       />
       <span
         aria-hidden
-        className="relative h-6 w-11 shrink-0 rounded-full bg-surface-container-high ring-1 ring-border-interactive transition-colors peer-checked:bg-whatsapp peer-focus-visible:ring-2 peer-focus-visible:ring-primary-container after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow after:transition-transform dark:after:bg-text-primary peer-checked:after:translate-x-5"
+        className="relative h-6 w-11 shrink-0 rounded-full bg-surface-container-high ring-1 ring-border-interactive transition-colors peer-checked:bg-whatsapp peer-focus-visible:ring-2 peer-focus-visible:ring-primary-container after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow after:transition-[translate] after:duration-250 after:ease-[cubic-bezier(0.3,1.25,0.5,1)] dark:after:bg-text-primary peer-checked:after:translate-x-5 peer-data-[moved]:after:animate-[squash-off_0.25s_ease-out] peer-data-[moved]:peer-checked:after:animate-[squash-on_0.25s_ease-out]"
       />
       <span className="font-label text-label-md text-text-primary">{label}</span>
     </label>

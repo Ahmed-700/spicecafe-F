@@ -146,12 +146,13 @@ export function HeroShowcase({
             sizes="(min-width: 768px) 560px, 100vw"
             priority={index === 0}
             iconSize={120}
+            reveal={false}
           />
         </motion.div>
       </AnimatePresence>
       {preloadNext && count > 1 && next.item.image_url && (
         <div aria-hidden className="pointer-events-none absolute inset-0 opacity-0">
-          <FoodImage src={next.item.image_url} alt="" sizes="(min-width: 768px) 560px, 100vw" />
+          <FoodImage src={next.item.image_url} alt="" sizes="(min-width: 768px) 560px, 100vw" reveal={false} />
         </div>
       )}
 

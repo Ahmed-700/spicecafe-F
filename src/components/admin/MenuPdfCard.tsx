@@ -1,8 +1,10 @@
 "use client";
 
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
+import { PANEL } from "@/lib/springs";
 import { btnPrimary, btnSecondary, Card } from "./ui";
 
 type Action = "download" | "view" | "share" | "copy";
@@ -18,6 +20,8 @@ const LABEL: Record<Action, string> = { download: "Download", view: "View", shar
 /** Admin: download / share the printable menu (always made from the live menu). */
 export function MenuPdfCard({ url }: { url: string }) {
   const [pending, setPending] = useState<Action | null>(null);
+  const [originX, setOriginX] = useState(0); // the chooser grows from the button that opened it
+  const reduce = useReducedMotion();
   const [copied, setCopied] = useState<number | null>(null);
   const box = useRef<HTMLDivElement>(null);
 
@@ -51,7 +55,11 @@ export function MenuPdfCard({ url }: { url: string }) {
     setTimeout(() => setCopied(null), 2000);
   }
 
-  const toggle = (a: Action) => setPending((p) => (p === a ? null : a));
+  const toggle = (a: Action, button: HTMLElement) => {
+    const b = button.getBoundingClientRect();
+    setOriginX(b.left + b.width / 2 - (box.current?.getBoundingClientRect().left ?? 0));
+    setPending((p) => (p === a ? null : a));
+  };
 
   return (
     <Card className="mb-6">
@@ -74,7 +82,7 @@ export function MenuPdfCard({ url }: { url: string }) {
               <button
                 key={a}
                 type="button"
-                onClick={() => toggle(a)}
+                onClick={(e) => toggle(a, e.currentTarget)}
                 aria-expanded={pending === a}
                 aria-controls="menu-pdf-designs"
                 className={a === "download" ? btnPrimary : btnSecondary}
@@ -91,51 +99,62 @@ export function MenuPdfCard({ url }: { url: string }) {
           </div>
         </div>
 
-        {pending && (
-          <div id="menu-pdf-designs" className="mt-4 rounded-lg border border-border-subtle bg-surface-container p-3">
-            <p className="mb-2 font-body text-body-sm text-text-secondary">{LABEL[pending]}: which design?</p>
-            <div className="grid gap-2 sm:grid-cols-2">
-              {DESIGNS.map((d) => {
-                const link = `${url}${d.query}`;
-                const inner = (
-                  <>
-                    <span className={`h-10 w-8 shrink-0 rounded-sm border-2 ${d.swatch}`} aria-hidden />
-                    <span className="text-left">
-                      <span className="block font-body text-label-lg text-text-primary">
-                        {LABEL[pending]} {d.name}
+        <AnimatePresence mode="wait">
+          {pending && (
+            <motion.div
+              key={pending}
+              id="menu-pdf-designs"
+              style={{ originX: `${originX}px`, originY: 0 }}
+              initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.9, y: -8 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: reduce ? 1 : 0.96, transition: { duration: 0.1 } }}
+              transition={PANEL}
+              className="mt-4 rounded-lg border border-border-subtle bg-surface-container p-3"
+            >
+              <p className="mb-2 font-body text-body-sm text-text-secondary">{LABEL[pending]}: which design?</p>
+              <div className="grid gap-2 sm:grid-cols-2">
+                {DESIGNS.map((d) => {
+                  const link = `${url}${d.query}`;
+                  const inner = (
+                    <>
+                      <span className={`h-10 w-8 shrink-0 rounded-sm border-2 ${d.swatch}`} aria-hidden />
+                      <span className="text-left">
+                        <span className="block font-body text-label-lg text-text-primary">
+                          {LABEL[pending]} {d.name}
+                        </span>
+                        <span className="block font-body text-body-sm text-text-secondary">{d.note}</span>
                       </span>
-                      <span className="block font-body text-body-sm text-text-secondary">{d.note}</span>
-                    </span>
-                  </>
-                );
-                const cls = `${btnSecondary} h-auto w-full justify-start gap-3 py-2.5`;
-                if (pending === "copy")
-                  return (
-                    <button key={d.id} type="button" className={cls} onClick={() => copy(link, d.id)}>
-                      {inner}
-                    </button>
+                    </>
                   );
-                const href =
-                  pending === "download"
-                    ? `/menu.pdf${d.query ? `${d.query}&download=1` : "?download=1"}`
-                    : pending === "view"
-                      ? `/menu.pdf${d.query}`
-                      : `https://wa.me/?text=${encodeURIComponent(`Spices Cafe menu with prices 🌶️\n${link}`)}`;
-                return (
-                  <a
-                    key={d.id}
-                    href={href}
-                    className={cls}
-                    onClick={() => setPending(null)}
-                    {...(pending === "download" ? { download: d.file } : { target: "_blank", rel: "noopener noreferrer" })}
-                  >
-                    {inner}
-                  </a>
-                );
-              })}
-            </div>
-          </div>
-        )}
+                  const cls = `${btnSecondary} h-auto w-full justify-start gap-3 py-2.5`;
+                  if (pending === "copy")
+                    return (
+                      <button key={d.id} type="button" className={cls} onClick={() => copy(link, d.id)}>
+                        {inner}
+                      </button>
+                    );
+                  const href =
+                    pending === "download"
+                      ? `/menu.pdf${d.query ? `${d.query}&download=1` : "?download=1"}`
+                      : pending === "view"
+                        ? `/menu.pdf${d.query}`
+                        : `https://wa.me/?text=${encodeURIComponent(`Spices Cafe menu with prices 🌶️\n${link}`)}`;
+                  return (
+                    <a
+                      key={d.id}
+                      href={href}
+                      className={cls}
+                      onClick={() => setPending(null)}
+                      {...(pending === "download" ? { download: d.file } : { target: "_blank", rel: "noopener noreferrer" })}
+                    >
+                      {inner}
+                    </a>
+                  );
+                })}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     </Card>
   );

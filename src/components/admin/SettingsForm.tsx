@@ -3,12 +3,12 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { saveSettings, type SettingsInput } from "@/app/admin/actions";
-import { Icon } from "@/components/Icon";
 import { DAYS, DAY_LABEL, type DayKey } from "@/lib/hours";
 import { LOGO_SIZES, LogoMark } from "@/components/site/LogoMark";
 import type { LogoSize, Settings } from "@/lib/types";
 import { ImageUploader } from "./ImageUploader";
-import { btnPrimary, Card, Field, inputCls, Switch } from "./ui";
+import { SaveButton } from "./SaveButton";
+import { Card, Field, inputCls, Switch } from "./ui";
 
 
 export function SettingsForm({ settings }: { settings: Settings }) {
@@ -236,9 +236,7 @@ export function SettingsForm({ settings }: { settings: Settings }) {
       </Card>
 
       <div className="sticky bottom-3 flex flex-wrap items-center gap-3 rounded-xl bg-surface-card/95 p-3 ring-1 ring-border-subtle backdrop-blur xl:col-span-2">
-        <button type="submit" disabled={pending} className={btnPrimary}>
-          <Icon name="check" size={18} /> {pending ? "Saving…" : "Save settings"}
-        </button>
+        <SaveButton pending={pending} ok={msg?.ok} icon="check" label="Save settings" />
         {msg && <p role="status" className={`font-body text-body-sm ${msg.ok ? "text-mint-glow" : "text-chili-neon"}`}>{msg.text}</p>}
       </div>
     </form>
