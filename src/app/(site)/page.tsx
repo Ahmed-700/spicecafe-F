@@ -73,7 +73,7 @@ export default async function HomePage() {
                   href="/menu"
                   className="flex min-h-14 items-center justify-center gap-2 rounded-full bg-whatsapp px-8 font-label text-body font-semibold text-on-secondary-fixed shadow-soft transition hover:opacity-95 active:scale-[0.98]"
                 >
-                  <WhatsAppIcon size={20} /> Order via WhatsApp
+                  <WhatsAppIcon size={20} /> Order Now
                 </MagneticLink>
                 <Link
                   href="/menu"
