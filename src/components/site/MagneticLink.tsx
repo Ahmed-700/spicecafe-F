@@ -1,12 +1,13 @@
 "use client";
 
 import { motion, useReducedMotion, useSpring, useTransform } from "motion/react";
+import Link from "next/link";
 import { FOLLOW } from "@/lib/springs";
 
 const REACH = 6; // px the button moves; its label moves half as much again
 
 /** Main call-to-action link that leans towards the mouse. Touch and keyboard: a normal link. */
-export function MagneticLink({ children, className, ...link }: Omit<React.ComponentProps<"a">, "ref">) {
+export function MagneticLink({ children, className, ...link }: Omit<React.ComponentProps<typeof Link>, "ref">) {
   const reduce = useReducedMotion();
   const x = useSpring(0, FOLLOW);
   const y = useSpring(0, FOLLOW);
@@ -28,11 +29,11 @@ export function MagneticLink({ children, className, ...link }: Omit<React.Compon
 
   return (
     <motion.div style={{ x, y }} onPointerMove={follow} onPointerLeave={rest}>
-      <a {...link} className={className}>
+      <Link {...link} className={className}>
         <motion.span style={{ x: labelX, y: labelY }} className="flex items-center gap-2">
           {children}
         </motion.span>
-      </a>
+      </Link>
     </motion.div>
   );
 }

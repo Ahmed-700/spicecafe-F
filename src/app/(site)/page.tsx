@@ -10,7 +10,7 @@ import { ItemCard } from "@/components/site/ItemCard";
 import { SpiceDecor } from "@/components/site/Motion";
 import { HeroHeadline, HeroZoom, Reveal, Stagger, StaggerItem } from "@/components/site/Reveal";
 import { SectionHeading } from "@/components/site/Section";
-import { telHref, whatsappHref } from "@/lib/format";
+import { telHref } from "@/lib/format";
 import { getMenu, getSettings, getShowcase, HAPPY_HOUR_SLUG } from "@/lib/menu";
 import { findItem } from "@/lib/pricing";
 import { JsonLd } from "@/components/site/JsonLd";
@@ -70,9 +70,7 @@ export default async function HomePage() {
               </div>
               <Reveal onLoad delay={0.35} className="flex w-full flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6">
                 <MagneticLink
-                  href={whatsappHref(settings.whatsapp_number, `Assalam-o-Alaikum ${settings.cafe_name}! I would like to place an order.`)}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  href="/menu"
                   className="flex min-h-14 items-center justify-center gap-2 rounded-full bg-whatsapp px-8 font-label text-body font-semibold text-on-secondary-fixed shadow-soft transition hover:opacity-95 active:scale-[0.98]"
                 >
                   <WhatsAppIcon size={20} /> Order via WhatsApp
