@@ -128,3 +128,18 @@ export const useUi = create<UiState>()((set) => ({
   closeConfirm: () => set({ confirm: null }),
   bumpCart: () => set((s) => ({ bump: s.bump + 1 })),
 }));
+
+/** Ask before taking a dish out (trash button, or "−" when only 1 is left). Same pop-up on the menu cards and in the cart. */
+export function askRemove(line: Pick<CartLine, "key" | "name">, onRemoved?: () => void) {
+  useUi.getState().askConfirm({
+    title: `Remove ${line.name}?`,
+    message: "It will be taken out of your cart.",
+    confirmLabel: "Remove",
+    cancelLabel: "Keep it",
+    onConfirm: () => {
+      onRemoved?.();
+      useCart.getState().remove(line.key);
+      useUi.getState().showToast(`Removed ${line.name} from your cart`);
+    },
+  });
+}

@@ -12,7 +12,7 @@ import { formatRs, whatsappHref } from "@/lib/format";
 import { detailErrors } from "@/lib/order-details";
 import { findItem, priceMenuCart } from "@/lib/pricing";
 import { buildOrderMessage } from "@/lib/whatsapp-order";
-import { useCart, useUi } from "@/store/cart";
+import { askRemove, useCart, useUi } from "@/store/cart";
 import { currentDetails, useOrderDetails } from "@/store/order-details";
 import { useNowMinute } from "./DealTime";
 import { FoodImage } from "./FoodImage";
@@ -39,7 +39,6 @@ export function CartContents({ onNavigate }: { onNavigate?: () => void }) {
   const open = useStoreOpen(settings);
   const { lines, totals, count } = useCartTotals();
   const setQuantity = useCart((s) => s.setQuantity);
-  const remove = useCart((s) => s.remove);
   const clear = useCart((s) => s.clear);
   const [sent, setSent] = useState(false);
   const boxRef = useRef<HTMLDivElement>(null);
@@ -62,19 +61,6 @@ export function CartContents({ onNavigate }: { onNavigate?: () => void }) {
     const item = totals.lines[i]?.item;
     return item ? dealStatus(item, minute == null ? null : new Date(minute * 60_000), settings.timezone || "Asia/Karachi") : ({ timed: false } as const);
   };
-
-  /** Ask before taking an item out (trash button, or "−" when only 1 is left). */
-  const confirmRemove = (key: string, name: string) =>
-    askConfirm({
-      title: `Remove ${name}?`,
-      message: "It will be taken out of your cart.",
-      confirmLabel: "Remove",
-      cancelLabel: "Keep it",
-      onConfirm: () => {
-        remove(key);
-        showToast(`Removed ${name} from your cart`);
-      },
-    });
 
   const clearCart = () => {
     clear();
@@ -171,7 +157,7 @@ export function CartContents({ onNavigate }: { onNavigate?: () => void }) {
                     </div>
                     <button
                       type="button"
-                      onClick={() => confirmRemove(l.key, l.name)}
+                      onClick={() => askRemove(l)}
                       className="-mr-2 -mt-2 flex h-11 w-11 shrink-0 items-center justify-center text-text-secondary hover:text-error"
                       aria-label={`Remove ${l.name}`}
                     >
@@ -182,7 +168,7 @@ export function CartContents({ onNavigate }: { onNavigate?: () => void }) {
                     <div className="flex items-center rounded-full bg-surface-elevated">
                       <button
                         type="button"
-                        onClick={() => (l.quantity <= 1 ? confirmRemove(l.key, l.name) : setQuantity(l.key, l.quantity - 1))}
+                        onClick={() => (l.quantity <= 1 ? askRemove(l) : setQuantity(l.key, l.quantity - 1))}
                         className="flex h-10 w-10 items-center justify-center text-text-primary"
                         aria-label={`Decrease ${l.name}`}
                       >

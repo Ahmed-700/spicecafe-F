@@ -1,16 +1,17 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useShallow } from "zustand/react/shallow";
 import { Icon } from "@/components/Icon";
 import { formatRs } from "@/lib/format";
 import { fromPrice, groupsForItem, MENU_PRICE_TYPE, unitPrice } from "@/lib/pricing";
 import type { MenuItem } from "@/lib/types";
-import { useCart, useUi } from "@/store/cart";
+import { askRemove, useCart, useUi } from "@/store/cart";
 import { AnimatedPrice } from "./AnimatedPrice";
 import { ItemBadges } from "./Badges";
 import { DealTimeLine } from "./DealTime";
 import { FoodImage } from "./FoodImage";
-import { useItemDealStatus, useSite } from "./SiteProvider";
+import { useCartHydrated, useItemDealStatus, useSite } from "./SiteProvider";
 
 /** The one short line under the price on phones and tablets. */
 function shortDetail(item: MenuItem, sizeWord: string) {
@@ -19,6 +20,22 @@ function shortDetail(item: MenuItem, sizeWord: string) {
   if (item.variants.length > 1) return `${item.variants.length} ${sizeWord === "Size" ? "sizes" : "portions"}`;
   return item.description || item.serving_note || "";
 }
+
+const LAPTOP = "(min-width: 64rem)"; // Tailwind lg: from here the card has size buttons
+function useLaptop() {
+  return useSyncExternalStore(
+    (cb) => {
+      const mq = window.matchMedia(LAPTOP);
+      mq.addEventListener("change", cb);
+      return () => mq.removeEventListener("change", cb);
+    },
+    () => window.matchMedia(LAPTOP).matches,
+    () => false,
+  );
+}
+
+const STEP_BTN =
+  "flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-chili-neon transition-colors hover:bg-primary-container hover:text-on-primary-container active:scale-[0.94] disabled:cursor-not-allowed disabled:opacity-40";
 
 /**
  * Phones and tablets: every card has the same parts and the same height (photo, 2 name
@@ -37,11 +54,14 @@ export function ItemCard({
   const { menu } = useSite();
   const orderType = MENU_PRICE_TYPE;
   const add = useCart((s) => s.add);
-  const { openItem, bumpCart, showToast } = useUi.getState();
+  const setQuantity = useCart((s) => s.setQuantity);
+  const inCartLines = useCart(useShallow((s) => s.lines.filter((l) => l.itemId === item.id)));
+  const hydrated = useCartHydrated();
+  const laptop = useLaptop();
+  const { openItem, bumpCart, showToast, setCartOpen } = useUi.getState();
 
   const firstAvailable = item.variants.find((v) => v.is_available) ?? item.variants[0];
   const [variantId, setVariantId] = useState(firstAvailable.id);
-  const [added, setAdded] = useState(false);
   const variant = item.variants.find((v) => v.id === variantId) ?? firstAvailable;
   const hasExtras = groupsForItem(item, menu.addOnGroups).some((g) => g.add_ons.length > 0);
   const soldOut = !item.is_available || !item.variants.some((v) => v.is_available);
@@ -52,13 +72,27 @@ export function ItemCard({
   const showSizes = item.variants.length > 1;
   const sizeWord = /pcs/i.test(item.variants[0].label) ? "Pieces" : "Size";
 
-  function onAdd() {
-    if (unavailable) return;
-    // small cards have no size buttons: the size is chosen in the item window
-    if (hasExtras || (showSizes && !window.matchMedia("(min-width: 64rem)").matches)) {
-      openItem(item.id);
-      return;
+  // the size (or extras) are chosen in the item window: small cards have no size buttons
+  const choose = hasExtras || (showSizes && !laptop);
+  // What this card counts: the chosen size, or every version of the dish when the card can't show which
+  const mine = choose ? inCartLines : inCartLines.filter((l) => l.variantId === variant.id);
+  const quantity = hydrated ? mine.reduce((n, l) => n + l.quantity, 0) : 0;
+  const inCart = quantity > 0 && !unavailable;
+  const atLimit = !choose && mine.length === 1 && mine[0].quantity >= 50;
+
+  // "Add" and "− 1 +" replace each other: keep the keyboard on the new button
+  const slotRef = useRef<HTMLDivElement>(null);
+  const used = useRef(false);
+  useEffect(() => {
+    const focus = document.activeElement;
+    // on nothing, or still in the window or pop-up that is closing
+    if (used.current && (!focus || focus === document.body || focus.closest("[data-overlay], [role=alertdialog]"))) {
+      slotRef.current?.querySelector<HTMLElement>("button:last-of-type")?.focus({ preventScroll: true });
     }
+    used.current = false;
+  }, [inCart]);
+
+  function addOne() {
     add({
       itemId: item.id,
       variantId: variant.id,
@@ -71,9 +105,32 @@ export function ItemCard({
       imageUrl: item.image_url,
     });
     bumpCart();
+  }
+
+  function onAdd() {
+    if (unavailable) return;
+    used.current = true;
+    if (choose) {
+      openItem(item.id);
+      return;
+    }
+    addOne();
     showToast(`Added ${item.name}${showSizes ? ` (${variant.label})` : ""} to your cart`);
-    setAdded(true);
-    setTimeout(() => setAdded(false), 1300);
+  }
+
+  function onPlus() {
+    if (choose) openItem(item.id);
+    else if (mine.length === 1) {
+      setQuantity(mine[0].key, mine[0].quantity + 1);
+      bumpCart();
+    } else addOne();
+  }
+
+  function onMinus() {
+    // several versions (sizes, extras, notes): the customer picks which one in the cart
+    if (mine.length > 1) setCartOpen(true);
+    else if (mine[0].quantity > 1) setQuantity(mine[0].key, mine[0].quantity - 1);
+    else askRemove(mine[0], () => (used.current = true));
   }
 
   return (
@@ -179,45 +236,62 @@ export function ItemCard({
           </p>
         )}
 
-        <button
-          type="button"
-          onClick={onAdd}
-          disabled={unavailable}
-          aria-label={timeClosed ? undefined : soldOut ? `Sold out: ${item.name}` : hasExtras ? `Customise & add: ${item.name}` : showSizes ? undefined : `Add to cart: ${item.name}`}
-          className={`relative mt-auto flex min-h-12 w-full items-center justify-center gap-1 rounded-full px-2 font-label text-body font-semibold transition-colors active:scale-[0.97] disabled:cursor-not-allowed ${
-            added
-              ? "bg-whatsapp text-on-secondary-fixed"
-              : unavailable
-                ? "bg-surface-elevated text-text-secondary"
-                : "bg-primary-container text-on-primary-container hover:brightness-110"
-          }`}
-        >
-          <span key={added ? "added" : "add"} className={`flex items-center gap-1 ${added ? "anim-pop" : ""}`}>
-            {soldOut ? (
-              "Sold out"
-            ) : timeClosed && time.timed ? (
-              <>
-                <Icon name="schedule" size={18} />
-                <span className="lg:hidden">{time.badge}</span>
-                <span className="hidden lg:inline">{time.closedButton}</span>
-                <span className="sr-only">
-                  : {item.name}, {time.detail}
+        <div ref={slotRef} className="mt-auto flex">
+          {inCart ? (
+            <div role="group" aria-label={`${item.name} in your cart`} className="flex min-h-12 w-full items-center justify-between rounded-full bg-chili-subtle ring-1 ring-inset ring-primary-container">
+              <button type="button" onClick={onMinus} aria-label={`One less: ${item.name}`} className={STEP_BTN}>
+                <Icon name="remove" size={20} />
+              </button>
+              <span role="status" className="font-label text-body font-bold tabular-nums text-text-primary">
+                <span key={quantity} className="anim-pop inline-block">
+                  {quantity}
                 </span>
-              </>
-            ) : added ? (
-              <>
-                <Icon name="check" size={18} /> Added
-              </>
-            ) : (
-              <>
-                <Icon name={hasExtras ? "tune" : "add"} size={18} />
-                <span className="whitespace-nowrap lg:hidden">{hasExtras ? "Customise" : showSizes ? (sizeWord === "Size" ? "Choose size" : "Choose pcs") : "Add"}</span>
-                <span className="hidden lg:inline">{hasExtras ? "Customise & add" : "Add to cart"}</span>
-                {!hasExtras && showSizes && <span className="sr-only">: {item.name}</span>}
-              </>
-            )}
-          </span>
-        </button>
+                <span className="sr-only"> in your cart</span>
+              </span>
+              <button
+                type="button"
+                onClick={onPlus}
+                disabled={atLimit}
+                aria-label={choose ? `Choose another: ${item.name}` : `One more: ${item.name}`}
+                className={STEP_BTN}
+              >
+                <Icon name="add" size={20} />
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={onAdd}
+              disabled={unavailable}
+              aria-label={timeClosed ? undefined : soldOut ? `Sold out: ${item.name}` : hasExtras ? `Customise & add: ${item.name}` : showSizes ? undefined : `Add to cart: ${item.name}`}
+              className={`relative flex min-h-12 w-full items-center justify-center gap-1 rounded-full px-2 font-label text-body font-semibold transition-colors active:scale-[0.97] disabled:cursor-not-allowed ${
+                unavailable ? "bg-surface-elevated text-text-secondary" : "bg-primary-container text-on-primary-container hover:brightness-110"
+              }`}
+            >
+              <span className="flex items-center gap-1">
+                {soldOut ? (
+                  "Sold out"
+                ) : timeClosed && time.timed ? (
+                  <>
+                    <Icon name="schedule" size={18} />
+                    <span className="lg:hidden">{time.badge}</span>
+                    <span className="hidden lg:inline">{time.closedButton}</span>
+                    <span className="sr-only">
+                      : {item.name}, {time.detail}
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <Icon name={hasExtras ? "tune" : "add"} size={18} />
+                    <span className="whitespace-nowrap lg:hidden">{hasExtras ? "Customise" : showSizes ? (sizeWord === "Size" ? "Choose size" : "Choose pcs") : "Add"}</span>
+                    <span className="hidden lg:inline">{hasExtras ? "Customise & add" : "Add to cart"}</span>
+                    {!hasExtras && showSizes && <span className="sr-only">: {item.name}</span>}
+                  </>
+                )}
+              </span>
+            </button>
+          )}
+        </div>
       </div>
     </article>
   );
