@@ -1,9 +1,9 @@
 "use client";
 
-import { useId } from "react";
+import { useId, useState } from "react";
 import { Icon, type IconName } from "@/components/Icon";
-import { ORDER_TYPE_LABEL } from "@/lib/format";
-import { cleanDetails, DETAIL_MAX, type DetailField, detailLines } from "@/lib/order-details";
+import { mobileNumber, ORDER_TYPE_LABEL, typeMobile } from "@/lib/format";
+import { cleanDetails, DETAIL_MAX, type DetailField, detailLines, WRONG_PHONE } from "@/lib/order-details";
 import type { OrderType } from "@/lib/types";
 import { useUi } from "@/store/cart";
 import { currentDetails, useOrderDetails } from "@/store/order-details";
@@ -14,11 +14,14 @@ const OPTIONS: { value: OrderType; icon: IconName }[] = [
   { value: "DINE_IN", icon: "restaurant" },
 ];
 
+/** The font's own space is too thin to separate 0321 from 1234567. */
+const PHONE_GAP = "tabular-nums [word-spacing:0.3em] placeholder:[word-spacing:normal]";
+
 const inputCls =
   "w-full rounded-xl bg-surface-field px-4 py-3 font-body text-body text-text-primary ring-1 placeholder:text-text-secondary focus:outline-none focus:ring-2 focus:ring-primary-container";
 
 /**
- * Delivery / Take Away / Dine-in, name and address. Saved details show as one line with "Change".
+ * Delivery / Take Away / Dine-in, name, address and call number. Saved details show as one line with "Change".
  * The parent keeps `open` and `errors`, because its WhatsApp button checks the fields;
  * each field has data-field so that button can move the customer to the first empty one.
  */
@@ -34,6 +37,7 @@ export function OrderDetails({
   const id = useId();
   const details = useOrderDetails(currentDetails);
   const saved = useOrderDetails((s) => s.saved);
+  const [phoneLeft, setPhoneLeft] = useState(false); // a wrong number is marked as soon as they leave the field
   const { edit, forget } = useOrderDetails.getState();
 
   const clearDetails = () => {
@@ -63,7 +67,7 @@ export function OrderDetails({
             {detailLines(details).map(([label, value]) => (
               <p key={label} className="mt-1 font-body text-caption text-text-secondary [overflow-wrap:anywhere]">
                 <span className="sr-only">{label}: </span>
-                {label === "Table" ? `Table ${value}` : value}
+                <span className={label === "Call number" ? PHONE_GAP : undefined}>{label === "Table" ? `Table ${value}` : value}</span>
               </p>
             ))}
           </div>
@@ -81,8 +85,19 @@ export function OrderDetails({
     );
   }
 
-  const field = (key: "name" | "address" | "landmark" | "table", label: string, props: { placeholder: string; autoComplete?: string; optional?: boolean }) => {
-    const error = errors[key];
+  const typePhone = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const input = e.currentTarget;
+    const at = input.selectionStart ?? input.value.length;
+    const next = typeMobile(input.value, at);
+    // Delete pressed in front of the space: step over it, or the key would seem stuck
+    const stuck = next.text === details.phone && (e.nativeEvent as InputEvent).inputType === "deleteContentForward";
+    input.value = next.text;
+    input.setSelectionRange(next.caret + Number(stuck), next.caret + Number(stuck));
+    edit({ phone: next.text });
+  };
+
+  const field = (key: "name" | "address" | "phone" | "table", label: string, props: { placeholder: string; autoComplete?: string; optional?: boolean }) => {
+    const error = errors[key] ?? (key === "phone" && phoneLeft && details.phone && !mobileNumber(details.phone) ? WRONG_PHONE : undefined);
     const common = {
       id: `${id}-${key}`,
       "data-field": key,
@@ -94,7 +109,10 @@ export function OrderDetails({
       "aria-invalid": Boolean(error),
       "aria-describedby": error ? `${id}-${key}-error` : undefined,
       onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => edit({ [key]: e.target.value }),
-      onBlur: () => edit({ [key]: cleanDetails(details)[key] }),
+      onBlur: () => {
+        edit({ [key]: cleanDetails(details)[key] });
+        if (key === "phone") setPhoneLeft(true);
+      },
       className: `${inputCls} ${error ? "ring-error" : "ring-border-subtle"}`,
     };
     return (
@@ -103,7 +121,7 @@ export function OrderDetails({
           {label}
           {props.optional && " (optional)"}
         </label>
-        {key === "address" ? <textarea rows={2} {...common} /> : <input type="text" {...common} />}
+        {key === "address" ? <textarea rows={2} {...common} /> : key === "phone" ? <input type="tel" {...common} onChange={typePhone} className={`${common.className} ${PHONE_GAP}`} /> : <input type="text" {...common} />}
         {error && (
           <p id={`${id}-${key}-error`} className="font-body text-caption text-error">
             {error}
@@ -158,8 +176,8 @@ export function OrderDetails({
           {field("name", "Your name", { placeholder: "e.g. Ali", autoComplete: "name" })}
           {details.type === "DELIVERY" && (
             <>
-              {field("address", "Delivery address", { placeholder: "House, street and area", autoComplete: "street-address" })}
-              {field("landmark", "Nearby landmark", { placeholder: "e.g. near the main mosque", optional: true })}
+              {field("address", "Delivery address", { placeholder: "House, street, area or nearby landmark", autoComplete: "street-address" })}
+              {field("phone", "SIM call number", { placeholder: "e.g. 0321 1234567", autoComplete: "tel" })}
             </>
           )}
           {details.type === "DINE_IN" && field("table", "Table number", { placeholder: "e.g. 4", optional: true })}

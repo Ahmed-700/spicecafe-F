@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canTransition, normalizePhone, nextStatus, formatRs } from "./format";
+import { canTransition, mobileNumber, normalizePhone, typeMobile, nextStatus, formatRs } from "./format";
 import { isWithinHours } from "./hours";
 import { cleanDetails, detailErrors, EMPTY_DETAILS } from "./order-details";
 import { addOnPrice, priceCart, priceMenuCart, unitPrice } from "./pricing";
@@ -221,24 +221,25 @@ describe("WhatsApp order message", () => {
 
 describe("order details in the WhatsApp message", () => {
   const line = [{ name: "Zinger Burger", variantLabel: "Regular", quantity: 1, addOnNames: [], notes: "", lineTotal: 300 }];
-  const d = { ...EMPTY_DETAILS, name: " Ali ", address: "House 12\n Street 3 ", landmark: "near the mosque", table: "4" };
+  const d = { ...EMPTY_DETAILS, name: " Ali ", address: "House 12\n Street 3 ", phone: "+92 321-1234567", table: "4" };
   const end = (type: OrderType, patch = {}) => buildOrderMessage("Spices Cafe", line, 300, { ...d, type, ...patch }).split("Total: Rs 300")[1];
 
   it("adds only the lines that belong to the order type", () => {
-    expect(end("DELIVERY")).toBe("\n\n*Order type:* Delivery\n*Name:* Ali\n*Address:* House 12, Street 3\n*Landmark:* near the mosque");
+    expect(end("DELIVERY")).toBe("\n\n*Order type:* Delivery\n*Name:* Ali\n*Address:* House 12, Street 3\n*Call number:* 0321 1234567");
     expect(end("TAKEAWAY")).toBe("\n\n*Order type:* Take Away\n*Name:* Ali");
     expect(end("DINE_IN")).toBe("\n\n*Order type:* Dine-in\n*Name:* Ali\n*Table:* 4");
   });
 
   it("leaves out empty optional lines", () => {
-    expect(end("DELIVERY", { landmark: " " })).not.toContain("Landmark");
     expect(end("DINE_IN", { table: "" })).not.toContain("Table");
   });
 
   it("says what is missing, in screen order", () => {
     const fields = (x: object) => detailErrors({ ...EMPTY_DETAILS, ...x }).map((e) => e.field);
     expect(fields({})).toEqual(["type", "name"]);
-    expect(fields({ type: "DELIVERY", name: "  " })).toEqual(["name", "address"]);
+    expect(fields({ type: "DELIVERY", name: "  " })).toEqual(["name", "address", "phone"]);
+    expect(fields({ type: "DELIVERY", name: "Ali", address: "House 12", phone: "0321 123" })).toEqual(["phone"]);
+    expect(fields({ type: "DELIVERY", name: "Ali", address: "House 12", phone: "3211234567" })).toEqual([]);
     expect(fields({ type: "TAKEAWAY", name: "Ali" })).toEqual([]);
     expect(fields({ type: "DINE_IN", name: "Ali" })).toEqual([]);
   });
@@ -256,6 +257,28 @@ describe("cart prices by order type", () => {
     expect(priceMenuCart(menu, lines).subtotal).toBe(500);
     expect(priceMenuCart(menu, lines, "DELIVERY").subtotal).toBe(500);
     expect(priceMenuCart(menu, lines, "DINE_IN").subtotal).toBe(550);
+  });
+});
+
+describe("SIM call number", () => {
+  it.each(["03211234567", "0321 1234567", "0321-1234567", "+92 321 1234567", "+923211234567", "923211234567", "0092 321 1234567", "3211234567", "(0321) 123 4567", "+92 (0)321 1234567", "\u202a+92 321 1234567\u202c"])(
+    "%s is accepted",
+    (input) => expect(mobileNumber(input)).toBe("0321 1234567"),
+  );
+  it.each(["", "0321", "0321 123456", "0321 12345678", "0421 1234567", "065 1234567", "+1 321 1234567", "+44 3211234567", "+3211234567", "hello"])("%s is refused", (input) =>
+    expect(mobileNumber(input)).toBeNull(),
+  );
+
+  const typed = (keys: string) => [...keys].reduce((v, k) => typeMobile(v + k, v.length + 1).text, "");
+  it("adds the space while typing, whichever way it is written", () => {
+    expect(typed("0321")).toBe("0321");
+    expect(typed("03211")).toBe("0321 1");
+    for (const keys of ["03211234567", "0321 1234567", "0321-1234567", "+92 321 1234567", "923211234567", "0092 321 1234567"]) expect(typed(keys)).toBe("0321 1234567");
+  });
+  it("keeps the cursor on the digit being corrected", () => {
+    expect(typeMobile("032 1234567", 3)).toEqual({ text: "0321 234567", caret: 3 });
+    expect(typeMobile("0325 1234567", 4)).toEqual({ text: "0325 1234567", caret: 4 });
+    expect(typeMobile("0321 1239", 9)).toEqual({ text: "0321 1239", caret: 9 });
   });
 });
 

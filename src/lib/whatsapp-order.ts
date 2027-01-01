@@ -29,6 +29,7 @@ const HIDDEN_LABELS = new Set(["regular", "deal"]);
  *   *Order type:* Delivery
  *   *Name:* Ali
  *   *Address:* House 12, Street 3
+ *   *Call number:* 0321 1234567
  *
  * (*text* is bold in WhatsApp.)
  */

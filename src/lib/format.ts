@@ -14,6 +14,31 @@ export function normalizePhone(input: string): string | null {
   return /^03\d{9}$/.test(d) ? d : null;
 }
 
+/** Any way of writing a Pakistani mobile number (+92, 0092, 92, dashes, spaces, no first 0) -> '0321 1234567'. Anything else -> null. */
+export function mobileNumber(input: string): string | null {
+  const digits = input.replace(/\D/g, "");
+  if (/^\D*\+/.test(input) && !digits.startsWith("92")) return null; // another country
+  const n = digits.match(/^(?:(?:00)?92)?0?(3\d{9})$/)?.[1];
+  return n ? `0${n.slice(0, 3)} ${n.slice(3)}` : null;
+}
+
+/**
+ * Tidies a mobile number while it is being typed: '03211' -> '0321 1', and +92 becomes 0 once
+ * the number is complete. Also says where the cursor belongs, so digits can be fixed in the middle.
+ */
+export function typeMobile(text: string, caret: number): { text: string; caret: number } {
+  const allowed = (s: string) => s.replace(/[^\d+\s()-]/g, "");
+  const digits = text.replace(/\D/g, "");
+  const whole = mobileNumber(text);
+  if (whole && /^(00)?92/.test(digits)) return { text: whole, caret: whole.length };
+  if (!digits.startsWith("03") || text.includes("+")) return { text: allowed(text), caret: allowed(text.slice(0, caret)).length };
+  const before = text.slice(0, caret).replace(/\D/g, "").length;
+  return {
+    text: digits.length > 4 ? `${digits.slice(0, 4)} ${digits.slice(4)}` : digits,
+    caret: before > 4 ? before + 1 : before,
+  };
+}
+
 /** '0317-0078675' -> 'tel:+923170078675' */
 export function telHref(phone: string) {
   const n = normalizePhone(phone);
