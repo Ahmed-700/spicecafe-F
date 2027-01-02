@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { PRODUCTION_SITE_URL } from "@/lib/env";
 import { THEME_COLOR } from "@/lib/theme";
 
 export default function manifest(): MetadataRoute.Manifest {
@@ -10,6 +11,8 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: "/",
     scope: "/",
     display: "standalone",
+    // lets the website ask the browser "is this app already installed?" (src/lib/install.ts)
+    related_applications: [{ platform: "webapp", url: `${PRODUCTION_SITE_URL}/manifest.webmanifest` }],
     // the site opens in light mode by default
     background_color: THEME_COLOR.light,
     theme_color: THEME_COLOR.light,

@@ -9,6 +9,7 @@ import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { ThemeIconButton } from "@/components/ThemeToggle";
 import { whatsappHref } from "@/lib/format";
 import { CartButton } from "./Cart";
+import { TopInstallButton } from "./InstallButton";
 import { LogoMark, siteLogo } from "./LogoMark";
 import { useSite, useStoreOpen } from "./SiteProvider";
 
@@ -89,7 +90,7 @@ export function Header() {
   return (
     <header className="fixed inset-x-0 top-0 z-50 border-b border-border-subtle glass">
       <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-2 px-4 md:h-16 md:px-8">
-        <Link href="/" aria-label={`${settings.cafe_name} home`} className="flex min-h-11 items-center">
+        <Link href="/" aria-label={`${settings.cafe_name} home`} className="flex min-h-11 min-w-0 items-center [&_img]:min-w-0">
           <Logo />
         </Link>
 
@@ -97,8 +98,9 @@ export function Header() {
           <DesktopLinksWithPath />
         </Suspense>
 
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           <OpenBadge />
+          <TopInstallButton />
           {/* phones: the theme switch is in the footer, to keep this header uncluttered */}
           <ThemeIconButton className="hidden md:flex" />
           <a

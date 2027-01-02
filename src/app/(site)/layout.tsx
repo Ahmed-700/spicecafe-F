@@ -35,7 +35,9 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <Suspense fallback={null}>
         <FloatingCartBar />
       </Suspense>
-      <AppPrompts />
+      <Suspense fallback={null}>
+        <AppPrompts />
+      </Suspense>
       <ItemSheet />
       <CartDrawer />
       <Toast />

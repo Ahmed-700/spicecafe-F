@@ -100,6 +100,18 @@ At the top of **Menu Items** you'll find **Menu PDF**:
 
 The PDF is made from the website menu, so it always has today's prices. After changing prices, just download or share it again; the link always shows the latest version.
 
+## Share the app (link and QR code)
+
+On **Menu Items**, below Menu PDF, you'll find **Share the app**. Customers who scan the code or open **www.spices.cafe/install** can add Spices Cafe to their home screen:
+
+- **Print QR** opens an A4 page with the code and the print window. On a computer you can also choose *Save as PDF*.
+- **Download QR** saves the same page as a picture, to send to a print shop or post on Facebook, Instagram or WhatsApp Status.
+- **Share on WhatsApp** sends the install link to a customer or group.
+- **Copy link** copies the link to paste anywhere.
+- **View** shows the page customers see.
+
+The code never expires: it keeps working when you change the menu or prices. Customers always have to tap **Install** themselves (on iPhone: Share, then *Add to Home Screen*); no website can install itself.
+
 ## Change your password
 
 1. Tap **My Account** in the admin menu. (Only accounts allowed by your website developer see it.)

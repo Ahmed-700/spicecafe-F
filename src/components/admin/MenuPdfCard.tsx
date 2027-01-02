@@ -4,6 +4,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
+import { copyText } from "@/lib/copy-text";
 import { PANEL } from "@/lib/springs";
 import { btnPrimary, btnSecondary, Card } from "./ui";
 
@@ -39,17 +40,7 @@ export function MenuPdfCard({ url }: { url: string }) {
   }, [pending]);
 
   async function copy(link: string, id: number) {
-    try {
-      await navigator.clipboard.writeText(link);
-    } catch {
-      // older browsers: select-and-copy fallback
-      const t = document.createElement("textarea");
-      t.value = link;
-      document.body.appendChild(t);
-      t.select();
-      document.execCommand("copy");
-      t.remove();
-    }
+    await copyText(link);
     setPending(null);
     setCopied(id);
     setTimeout(() => setCopied(null), 2000);

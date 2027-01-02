@@ -87,10 +87,12 @@ Without `CRON_SECRET` the route refuses every call (401), so nobody else can tri
 
 ## Installable app (PWA)
 
-Customers can install the site from the browser (banner, or **Install app** in the footer). Needs HTTPS; `localhost` works for testing, but only with `npm run build && npm start` (the service worker is off in `npm run dev`).
+Customers can install the site from the browser: the banner (closing it hides it until the next visit, or 30 minutes away), **Install** in the top bar, **Install app** in the footer, or the shareable page **/install**. Needs HTTPS; `localhost` works for testing, but only with `npm run build && npm start` (the service worker is off in `npm run dev`).
 
 - `src/app/manifest.ts`: name, colours, icons. Icons are made from the logo with `npm run app-icons`.
 - `src/lib/service-worker.ts`: served at `/sw.js`. Saves only built files, icons and `public/offline.html`; never pages, prices, admin or Supabase data.
+- `src/lib/install.ts`: which way this browser can install, and when the banner shows.
+- `/install/print` and `public/install/*.png`: the QR code the owner prints from **Menu Items → Share the app**. Made with `npm run install-qr`; only needed again if the address changes.
 - `src/components/site/AppPrompts.tsx`: install banner and the "New version ready" message (shown after a new deployment, not after menu edits).
 
 ## 8. Backups

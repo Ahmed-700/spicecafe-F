@@ -10,7 +10,8 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "icons": "node scripts/gen-icons.mjs",
-    "app-icons": "node scripts/gen-app-icons.mjs"
+    "app-icons": "node scripts/gen-app-icons.mjs",
+    "install-qr": "node scripts/gen-install-qr.mjs"
   },
   "dependencies": {
     "@react-pdf/renderer": "^4.9.2",

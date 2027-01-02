@@ -2,11 +2,13 @@
 
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Image from "next/image";
+import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Icon } from "@/components/Icon";
-import { closeBanner, getInstallWay, isBannerOpen, startInstall, subscribeInstall, type InstallWay } from "@/lib/install";
+import { closeBanner, getBanner, startInstall, subscribeInstall } from "@/lib/install";
 import { APP_VERSION } from "@/lib/service-worker";
 import { useCart } from "@/store/cart";
+import { InstallSteps, useInstallWay } from "./InstallSteps";
 import { useCartHydrated } from "./SiteProvider";
 
 /** Asks a service worker which build it belongs to (null if it doesn't answer). */
@@ -87,11 +89,16 @@ const PRIMARY =
 const SECONDARY =
   "min-h-12 rounded-full bg-surface-card px-6 font-label text-caption font-semibold text-text-primary ring-1 ring-border-subtle transition hover:bg-surface-container-high active:scale-[0.98]";
 
+const QUIET_PAGES = ["/cart", "/install"];
+
 /** Small card above the bottom menu: "New version ready" or "Install the app" (one at a time). */
 export function AppPrompts() {
   const { ready, update, later } = useAppUpdate();
-  const way = useSyncExternalStore<InstallWay>(subscribeInstall, getInstallWay, () => "none");
-  const bannerOpen = useSyncExternalStore(subscribeInstall, isBannerOpen, () => false);
+  const way = useInstallWay("none");
+  const banner = useSyncExternalStore(subscribeInstall, getBanner, () => null);
+  // by itself never over the order form, or on the page that is about installing
+  const quiet = QUIET_PAGES.includes(usePathname());
+  const bannerOpen = banner === "asked" || (banner === "auto" && !quiet);
   const hasCart = useCart((s) => s.lines.length > 0);
   const cartBar = useCartHydrated() && hasCart;
 
@@ -124,11 +131,8 @@ export function AppPrompts() {
             <Image src="/icons/icon-192.png" alt="" width={48} height={48} className="rounded-xl ring-1 ring-border-subtle" />
             <div className={`min-w-0 flex-1 pr-9 ${way === "prompt" ? "md:pr-0" : ""}`}>
               <p className="font-display text-body font-bold text-text-primary">Install Spices Cafe</p>
-              {way === "ios" ? (
-                <p className="mt-1 font-body text-caption text-text-secondary">
-                  Tap Share <Icon name="ios_share" size={16} className="inline-block align-text-bottom" />, then “Add to Home
-                  Screen”. Can’t see Share? Tap ••• first.
-                </p>
+              {way !== "prompt" ? (
+                <InstallSteps way={way} />
               ) : (
                 <p className="mt-1 font-body text-caption text-text-secondary">Order faster, right from your home screen.</p>
               )}
@@ -157,7 +161,7 @@ function Card({ label, onEscape, children }: { label: string; onEscape: () => vo
   const reduce = useReducedMotion();
   const ref = useRef<HTMLElement>(null);
 
-  // opened from the footer button (keyboard or tap): read it out by moving focus here
+  // opened from an install button (keyboard or tap): read it out by moving focus here
   useEffect(() => {
     const from = document.activeElement;
     if (from instanceof HTMLElement && from.dataset.opensPrompt !== undefined) {

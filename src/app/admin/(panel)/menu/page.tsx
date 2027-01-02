@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { MenuCatalog } from "@/components/admin/MenuCatalog";
 import { MenuPdfCard } from "@/components/admin/MenuPdfCard";
+import { ShareAppCard } from "@/components/admin/ShareAppCard";
 import { btnPrimary, PageHeader } from "@/components/admin/ui";
 import { Icon } from "@/components/Icon";
 import { getAdminMenu } from "@/lib/admin-data";
@@ -26,6 +27,7 @@ export default async function AdminMenuPage() {
         }
       />
       <MenuPdfCard url={`${SITE_URL}/menu.pdf`} />
+      <ShareAppCard url={`${SITE_URL}/install`} />
       <MenuCatalog categories={categories} role={staff.role} />
     </>
   );
